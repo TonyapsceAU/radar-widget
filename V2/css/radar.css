@@ -1,0 +1,177 @@
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: var(--ff-sans, 'Google Sans Flex', -apple-system, BlinkMacSystemFont, sans-serif);
+      color: var(--on-surface, #000000);
+      overflow-y: hidden;
+    }
+
+    .widget-container {
+      width: 100%;
+      max-width: 708px;
+      margin: 0 auto;
+      padding: var(--lumi-sys-spacing--m, 12px);
+      display: flex;
+      flex-direction: column;
+      gap: var(--lumi-sys-spacing--l, 16px);
+    }
+
+    /* Card header & layout */
+    .radar-card {
+      background: var(--surface-bright, #ffffff);
+      border-radius: var(--lumi-sys-shape--xl-max, 40px);
+      padding: var(--lumi-sys-spacing--xl, 20px);
+      display: flex;
+      flex-direction: column;
+      gap: var(--lumi-sys-spacing--l, 16px);
+    }
+
+    .radar-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lumi-chart-title {
+      font-family: var(--ff-sans, 'Google Sans Flex', sans-serif);
+      font-size: 20px;
+      font-weight: 470;
+      line-height: 24px;
+      margin: 0;
+      color: var(--on-surface, #000000);
+    }
+
+    .lumi-chart-subtitle {
+      font-size: 13px;
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+      margin: 0;
+    }
+
+    /* Viewport Wrapper */
+    .widget-viewport {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      overflow: hidden;
+      border-radius: var(--lumi-sys-shape--large-max, 24px);
+    }
+
+    .widget-viewport-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Controls Deck */
+    .controls-deck {
+      display: flex;
+      flex-direction: column;
+      gap: var(--lumi-sys-spacing--m, 12px);
+      background: var(--surface-dim, #f2f0f0);
+      border-radius: var(--lumi-sys-shape--large-max, 24px);
+      padding: var(--lumi-sys-spacing--l, 16px);
+    }
+
+    .controls-row-title {
+      font-size: 13px;
+      font-weight: 540;
+      color: var(--on-surface, #000000);
+      margin: 0 0 4px 0;
+    }
+
+    .chips-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .metric-toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 8px;
+    }
+
+    .metric-toggle-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--surface-bright, #ffffff);
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .metric-toggle-btn.is-active {
+      background: var(--surface-bright, #ffffff);
+      color: var(--on-surface, #000000);
+      border-color: var(--stroke-default, #e3e3e3);
+      font-weight: 540;
+    }
+
+    .metric-toggle-btn.is-disabled {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+
+    /* Tooltip / Summary Panel */
+    .tactical-panel {
+      background: var(--surface-dim, #f2f0f0);
+      border-radius: var(--lumi-sys-shape--large, 16px);
+      padding: var(--lumi-sys-spacing--m, 12px) var(--lumi-sys-spacing--l, 16px);
+      font-size: 13px;
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+      line-height: 1.4;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .tactical-panel span {
+      color: var(--on-surface, #000000);
+      font-weight: 540;
+      margin-inline-end: 4px;
+    }
+
+    /* Standard Legend */
+    .lumi-chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .lumi-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lumi-legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .lumi-legend-label {
+      font-size: 13px;
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+    }
+  

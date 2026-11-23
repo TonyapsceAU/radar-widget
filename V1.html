@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script id="artifact-state-bridge">
+(function() {
+'use strict';
+if (window.pageVault) {
+  return;
+}
+window.__GEMINI_STATE_PRESERVER_INSTALLED__ = true;
+
+const MAX_BYTES = 64 * 1024;
+const POST_INTERVAL_MS = 100;
+const ECHO_MEMORY = 8;
+
+let map = {};
+let hostSeed = {};
+let isReady = false;
+let resolveReady = null;
+const readyPromise = new Promise(function(r) {
+  resolveReady = r;
+});
+let queued = [];
+const pending = {};
+const restoreCallbacks = [];
+const recentReports = [];
+let postTimer = null;
+let postDue = false;
+let userActivated = false;
+
+function hasOwn(o, k) {
+  return Object.prototype.hasOwnProperty.call(o, k);
+}
+function isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+function clone(v) {
+  return v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+}
+function makeError(code, msg) {
+  const e = new Error('pageVault: ' + msg);
+  e.code = code;
+  return e;
+}
+function byteLength(s) {
+  if (typeof TextEncoder === 'function') {
+    return new TextEncoder().encode(s).length;
+  }
+  return s.length;
+}
+function deepEqual(a, b) {
+  if (a === b) {
+    return true;
+  }
+  if (a === null || b === null || typeof a !== 'object' ||
+      typeof b !== 'object') {
+    return false;
+  }
+  const aArr = Array.isArray(a), bArr = Array.isArray(b);
+  if (aArr !== bArr) {
+    return false;
+  }
+  if (aArr) {
+    if (a.length !== b.length) {
+      return false;
+    }
+    for (let i = 0; i < a.length; i++) {
+      if (!deepEqual(a[i], b[i])) {
+        return false;
+      }
+    }
+    return true;
+  }
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) {
+    return false;
+  }
+  for (let j = 0; j < ka.length; j++) {
+    if (!hasOwn(b, ka[j]) || !deepEqual(a[ka[j]], b[ka[j]])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function toSeedMap(raw) {
+  if (raw === undefined || raw === null) {
+    return null;
+  }
+  if (typeof raw === 'string') {
+    if (raw.trim() === '') {
+      return {};
+    }
+    try {
+      raw = JSON.parse(raw);
+    } catch (e) {
+      return {};
+    }
+  }
+  if (!isPlainObject(raw)) {
+    return {};
+  }
+  try {
+    return JSON.parse(JSON.stringify(raw));
+  } catch (e) {
+    return {};
+  }
+}
+function unwrapSnapshotEnvelope(seed) {
+  if (seed && seed.version === 1 && isPlainObject(seed.forms) &&
+      isPlainObject(seed.scroll) && hasOwn(seed, 'custom')) {
+    return isPlainObject(seed.custom) ? seed.custom : {};
+  }
+  return seed;
+}
+function takeSeed(raw) {
+  const seed = toSeedMap(raw);
+  if (seed === null) {
+    return;
+  }
+  applySeed(
+      unwrapSnapshotEnvelope(seed), typeof raw === 'string' ? raw : undefined);
+}
+function clearConfirmedPending(seed) {
+  const keys = Object.keys(pending);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (pending[k].removed) {
+      if (!hasOwn(seed, k)) {
+        delete pending[k];
+      }
+    } else if (hasOwn(seed, k) && deepEqual(pending[k].value, seed[k])) {
+      delete pending[k];
+    }
+  }
+}
+function applySeed(seed, rawString) {
+  if (!isReady) {
+    map = seed;
+    hostSeed = clone(seed);
+    isReady = true;
+    drainQueue(Object.keys(seed));
+    resolveReady();
+    return;
+  }
+  if (rawString !== undefined && recentReports.indexOf(rawString) !== -1) {
+    hostSeed = clone(seed);
+    clearConfirmedPending(seed);
+    return;
+  }
+  if (deepEqual(seed, hostSeed)) {
+    clearConfirmedPending(seed);
+    if (userActivated && Object.keys(pending).length > 0) {
+      schedulePost();
+    }
+    return;
+  }
+  const next = {}, changed = [];
+  let k, i;
+  const seedKeys = Object.keys(seed);
+  for (i = 0; i < seedKeys.length; i++) {
+    k = seedKeys[i];
+    if (hasOwn(pending, k)) {
+      if (pending[k].removed) {
+        continue;
+      }
+      next[k] = map[k];
+      if (deepEqual(pending[k].value, seed[k])) {
+        delete pending[k];
+      }
+    } else if (hasOwn(hostSeed, k) && deepEqual(hostSeed[k], seed[k])) {
+      next[k] = hasOwn(map, k) ? map[k] : seed[k];
+    } else {
+      next[k] = seed[k];
+      if (!hasOwn(map, k) || !deepEqual(map[k], seed[k])) {
+        changed.push(k);
+      }
+    }
+  }
+  const mapKeys = Object.keys(map);
+  for (i = 0; i < mapKeys.length; i++) {
+    k = mapKeys[i];
+    if (hasOwn(next, k) || hasOwn(seed, k)) {
+      continue;
+    }
+    if ((hasOwn(pending, k) && !pending[k].removed) || !hasOwn(hostSeed, k)) {
+      next[k] = map[k];
+    } else {
+      changed.push(k);
+    }
+  }
+  const pk = Object.keys(pending);
+  for (i = 0; i < pk.length; i++) {
+    if (pending[pk[i]].removed && !hasOwn(seed, pk[i])) {
+      delete pending[pk[i]];
+    }
+  }
+  hostSeed = clone(seed);
+  if (userActivated && Object.keys(pending).length > 0) {
+    schedulePost();
+  }
+  if (changed.length === 0) {
+    return;
+  }
+  map = next;
+  changed.sort();
+  const cbs = restoreCallbacks.slice();
+  for (i = 0; i < cbs.length; i++) {
+    try {
+      cbs[i](changed.slice());
+    } catch (e) {
+      console.warn('pageVault: onRestore callback failed', e);
+    }
+  }
+}
+
+function normalizeValue(value) {
+  let text;
+  try {
+    text = JSON.stringify(value);
+  } catch (e) {
+    text = undefined;
+  }
+  if (typeof text !== 'string') {
+    return {
+      ok: false,
+      error: makeError('NOT_SERIALIZABLE', 'value is not JSON-serializable')
+    };
+  }
+  return {ok: true, value: JSON.parse(text)};
+}
+function applySave(key, value) {
+  if (hasOwn(map, key) && deepEqual(map[key], value)) {
+    if (userActivated &&
+        (!hasOwn(hostSeed, key) || !deepEqual(hostSeed[key], value)) &&
+        !(hasOwn(pending, key) && !pending[key].removed &&
+          deepEqual(pending[key].value, value))) {
+      trackEdit(key, {value: clone(value)});
+    }
+    return clone(value);
+  }
+  const next = Object.assign({}, map);
+  next[key] = value;
+  if (byteLength(JSON.stringify(next)) > MAX_BYTES) {
+    throw makeError('TOO_LARGE', 'saved data would exceed 64 KB');
+  }
+  map = next;
+  trackEdit(key, {value: clone(value)});
+  return clone(value);
+}
+function applyRemove(key) {
+  if (!hasOwn(map, key)) {
+    if (userActivated && hasOwn(hostSeed, key) &&
+        !(hasOwn(pending, key) && pending[key].removed)) {
+      trackEdit(key, {removed: true});
+    }
+    return false;
+  }
+  const next = Object.assign({}, map);
+  delete next[key];
+  map = next;
+  trackEdit(key, {removed: true});
+  return true;
+}
+function trackEdit(key, entry) {
+  if (!userActivated) {
+    return;
+  }
+  pending[key] = entry;
+  schedulePost();
+}
+function drainQueue(seededKeys) {
+  const ops = queued;
+  queued = [];
+  for (let i = 0; i < ops.length; i++) {
+    const op = ops[i];
+    try {
+      if (op.op === 'save') {
+        if (seededKeys.indexOf(op.key) !== -1) {
+          op.resolve(clone(map[op.key]));
+        } else {
+          op.resolve(applySave(op.key, op.value));
+        }
+      } else {
+        if (seededKeys.indexOf(op.key) !== -1) {
+          op.resolve(false);
+        } else {
+          op.resolve(applyRemove(op.key));
+        }
+      }
+    } catch (e) {
+      op.reject(e);
+    }
+  }
+}
+
+function schedulePost() {
+  if (!isReady) {
+    return;
+  }
+  postDue = true;
+  if (postTimer !== null) {
+    return;
+  }
+  postTimer = setTimeout(flush, POST_INTERVAL_MS);
+}
+function flush() {
+  if (postTimer !== null) {
+    clearTimeout(postTimer);
+    postTimer = null;
+  }
+  if (!postDue || !isReady || !userActivated) {
+    return;
+  }
+  postDue = false;
+  let payload;
+  try {
+    payload = JSON.stringify(map);
+  } catch (e) {
+    return;
+  }
+  recentReports.push(payload);
+  if (recentReports.length > ECHO_MEMORY) {
+    recentReports.shift();
+  }
+  try {
+    window.parent.postMessage(
+        {
+          'type': 'WIDGET_STATE_UPDATE',
+          'widgetType': 'artifact',
+          'payload': payload
+        },
+        '*');
+  } catch (e) {}
+}
+window.addEventListener('pagehide', flush);
+window.addEventListener('blur', flush);
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') {
+      flush();
+    }
+  });
+}
+
+const USER_INPUT_EVENTS = [
+  'pointerdown', 'mousedown', 'touchstart', 'keydown', 'input', 'change',
+  'click', 'paste', 'cut', 'drop', 'wheel'
+];
+function onUserInput(event) {
+  if (!event.isTrusted) {
+    return;
+  }
+  userActivated = true;
+  for (let i = 0; i < USER_INPUT_EVENTS.length; i++) {
+    window.removeEventListener(USER_INPUT_EVENTS[i], onUserInput, true);
+  }
+}
+for (let i = 0; i < USER_INPUT_EVENTS.length; i++) {
+  window.addEventListener(
+      USER_INPUT_EVENTS[i], onUserInput, {capture: true, passive: true});
+}
+
+window.addEventListener('message', function(event) {
+  if (event.source !== window.parent) {
+    return;
+  }
+  const d = event.data;
+  if (!d || typeof d !== 'object') {
+    return;
+  }
+  if (d.type === 'SUPPLEMENTAL_DATA_UPDATE') {
+    takeSeed(d.data);
+  } else if (d.type === 'RESTORE_STATE') {
+    takeSeed(d.state);
+  }
+});
+window.__onRestoreState = function(state) {
+  takeSeed(state);
+};
+window.__getWidgetState = function() {
+  return clone(map);
+};
+
+const api = {
+  ready: readyPromise,
+  load: function(key) {
+    return readyPromise.then(function() {
+      return (typeof key === 'string' && hasOwn(map, key)) ? clone(map[key]) :
+                                                             undefined;
+    });
+  },
+  save: function(key, value) {
+    if (typeof key !== 'string' || key === '') {
+      return Promise.reject(
+          makeError('INVALID_KEY', 'key must be a non-empty string'));
+    }
+    const n = normalizeValue(value);
+    if (!n.ok) {
+      return Promise.reject(n.error);
+    }
+    if (!isReady) {
+      return new Promise(function(resolve, reject) {
+        queued.push({
+          op: 'save',
+          key: key,
+          value: n.value,
+          resolve: resolve,
+          reject: reject
+        });
+      });
+    }
+    try {
+      return Promise.resolve(applySave(key, n.value));
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  },
+  remove: function(key) {
+    if (typeof key !== 'string') {
+      return Promise.resolve(false);
+    }
+    if (!isReady) {
+      return new Promise(function(resolve, reject) {
+        queued.push({op: 'remove', key: key, resolve: resolve, reject: reject});
+      });
+    }
+    return Promise.resolve(applyRemove(key));
+  },
+  keys: function() {
+    return readyPromise.then(function() {
+      return Object.keys(map);
+    });
+  },
+  onRestore: function(cb) {
+    if (typeof cb !== 'function') {
+      return function() {};
+    }
+    restoreCallbacks.push(cb);
+    return function() {
+      const i = restoreCallbacks.indexOf(cb);
+      if (i !== -1) {
+        restoreCallbacks.splice(i, 1);
+      }
+    };
+  }
+};
+Object.freeze(api);
+window.pageVault = api;
+
+const embeddedSeed = window.__artifact_seed;
+if (embeddedSeed !== undefined && embeddedSeed !== null) {
+  takeSeed(embeddedSeed);
+} else {
+  takeSeed({});
+}
+})();
+</script>
+<script id="lumi-canvas-guard">
+(function() {
+  if (window.__lumiCanvasGuard) return;
+  window.__lumiCanvasGuard = true;
+  var MAX_PX = 4096, MIN_FONT_PX = 12;
+  try {
+    var CP = HTMLCanvasElement.prototype;
+    var BOX = {width: 'clientWidth', height: 'clientHeight'}, D = {};
+    Object.keys(BOX).forEach(function(p) {
+      D[p] = Object.getOwnPropertyDescriptor(CP, p);
+    });
+    var tracking = function(el, p) {
+      var box = el[BOX[p]];
+      return !el.style[p] && box > 0 && box === D[p].get.call(el) &&
+          box === el['__lumiLast' + p];
+    };
+    var MAX = {width: 'maxWidth', height: 'maxHeight'};
+    var PAD = {width: ['paddingLeft', 'paddingRight'],
+               height: ['paddingTop', 'paddingBottom']};
+    var avail = function(el, p) {
+      var pe = el.parentElement;
+      if (!pe) return 0;
+      var cs = getComputedStyle(pe);
+      return pe[BOX[p]] - parseFloat(cs[PAD[p][0]]) -
+          parseFloat(cs[PAD[p][1]]);
+    };
+    Object.keys(BOX).forEach(function(p) {
+      var d = D[p];
+      if (!d || !d.set || !d.get) return;
+      Object.defineProperty(CP, p, {
+        configurable: true, enumerable: d.enumerable, get: d.get,
+        set: function(v) {
+          var n = +v, box = this[BOX[p]];
+          if (n > MAX_PX) n = MAX_PX;
+          if (n > box && tracking(this, p)) {
+            var el = this, pins = {};
+            Object.keys(BOX).forEach(function(q) {
+              if (tracking(el, q)) pins[q] = avail(el, q) ||
+                  el['__lumiBox' + q];
+            });
+            Object.keys(pins).forEach(function(q) {
+              el.style[q] = '100%';
+              el.style[MAX[q]] = pins[q] + 'px';
+            });
+            n = box;
+          }
+          this['__lumiBox' + p] = box;
+          this['__lumiLast' + p] = n;
+          d.set.call(this, isNaN(n) ? v : n);
+        }
+      });
+    });
+  } catch (e) {}
+  try {
+    var XP = CanvasRenderingContext2D.prototype;
+    var px = /(\d*\.?\d+)px/;
+    var floorFont = function(ctx) {
+      var f = ctx.font, m = px.exec(f);
+      if (m && +m[1] >= 4 && +m[1] < MIN_FONT_PX) ctx.font = f.replace(px, MIN_FONT_PX + 'px');
+    };
+    ['fillText', 'strokeText', 'measureText'].forEach(function(k) {
+      var o = XP[k];
+      if (typeof o !== 'function') return;
+      XP[k] = function() { floorFont(this); return o.apply(this, arguments); };
+    });
+  } catch (e) {}
+})();
+</script>
+
+<style id="lumi-runtime">
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
+
+:root {
+  color-scheme: light;
+  --body-bg: transparent;
+  --ff-sans: 'Google Sans Flex', 'Google Sans Text', 'Google Sans', sans-serif;
+  --ff-mono: 'Google Sans Code', 'Google Sans Mono', monospace;
+
+  --lumi-sys-spacing--xxs: 2px;
+  --lumi-sys-spacing--xs: 4px;
+  --lumi-sys-spacing--s: 8px;
+  --lumi-sys-spacing--m: 12px;
+  --lumi-sys-spacing--l: 16px;
+  --lumi-sys-spacing--xl: 20px;
+  --lumi-sys-spacing--xxl: 24px;
+  --lumi-sys-spacing--3xl: 28px;
+  --lumi-sys-spacing--4xl: 36px;
+
+  --lumi-sys-shape--small: 8px;
+  --lumi-sys-shape--medium: 12px;
+  --lumi-sys-shape--large: 16px;
+  --lumi-sys-shape--large-max: 24px;
+  --lumi-sys-shape--xl: 28px;
+  --lumi-sys-shape--xl-max: 40px;
+  --lumi-sys-shape--full: 999px;
+
+  --lumi-sys-color--surface: #fdfcfc;
+  --lumi-sys-color--surface-dim: #f2f0f0;
+  --lumi-sys-color--surface-bright: #ffffff;
+  --lumi-sys-color--surface-container: #f2f0f0;
+  --lumi-sys-color--surface-container-high: #e6e6e6;
+  --lumi-sys-color--on-surface: #000000;
+  --lumi-sys-color--on-surface-default: #000000;
+  --lumi-sys-color--on-surface-variant: rgba(0, 0, 0, 0.62);
+  --lumi-sys-color--on-surface-low: rgba(0, 0, 0, 0.08);
+  --lumi-sys-color--accent: #9dd2ff;
+  --lumi-sys-color--accent-container: #dcf1ff;
+  --lumi-sys-color--accent-fixed: #3186ff;
+  --lumi-sys-color--primary: #3186ff;
+  --lumi-sys-color--stroke-default: #e3e3e3;
+
+  --lumi-sys-color--chart-series-1: #2575fc;
+  --lumi-sys-color--chart-series-2: #5b6e9e;
+  --lumi-sys-color--chart-series-3: #228a49;
+  --lumi-sys-color--chart-series-4: #62991b;
+  --lumi-sys-color--chart-series-5: #1e564d;
+  --lumi-sys-color--chart-series-6: #526a45;
+  --lumi-sys-color--chart-series-7: #2780c4;
+  --lumi-sys-color--chart-series-8: #997112;
+  --lumi-sys-color--chart-series-9: #705ec2;
+  --lumi-sys-color--chart-series-10: #c84288;
+}
+
+:root[data-theme="dark"],
+:root:not([data-theme="light"]):has(> body.dark-mode),
+body.dark-mode,
+:root[data-theme="dark"] body {
+  color-scheme: dark;
+  --lumi-sys-color--surface: #0f0f0f;
+  --lumi-sys-color--surface-dim: #141414;
+  --lumi-sys-color--surface-bright: #1c1c1c;
+  --lumi-sys-color--surface-container: #141414;
+  --lumi-sys-color--surface-container-high: #1c1c1c;
+  --lumi-sys-color--on-surface: #e0e0e0;
+  --lumi-sys-color--on-surface-default: #e0e0e0;
+  --lumi-sys-color--on-surface-variant: rgba(255, 255, 255, 0.55);
+  --lumi-sys-color--on-surface-low: rgba(255, 255, 255, 0.12);
+  --lumi-sys-color--accent: #1f3b9b;
+  --lumi-sys-color--accent-container: #192967;
+  --lumi-sys-color--accent-fixed: #3186ff;
+  --lumi-sys-color--primary: #9dd2ff;
+  --lumi-sys-color--stroke-default: #2d2f38;
+
+  --lumi-sys-color--chart-series-1: #9dd2ff;
+  --lumi-sys-color--chart-series-2: #96a7d6;
+  --lumi-sys-color--chart-series-3: #50e389;
+  --lumi-sys-color--chart-series-4: #c8f585;
+  --lumi-sys-color--chart-series-5: #f5f2e6;
+  --lumi-sys-color--chart-series-6: #dcd8c0;
+  --lumi-sys-color--chart-series-7: #82c7ff;
+  --lumi-sys-color--chart-series-8: #f5d77f;
+  --lumi-sys-color--chart-series-9: #d9ceff;
+  --lumi-sys-color--chart-series-10: #ffa6d7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --lumi-sys-color--surface: #0f0f0f;
+    --lumi-sys-color--surface-dim: #141414;
+    --lumi-sys-color--surface-bright: #1c1c1c;
+    --lumi-sys-color--surface-container: #141414;
+    --lumi-sys-color--surface-container-high: #1c1c1c;
+    --lumi-sys-color--on-surface: #e0e0e0;
+    --lumi-sys-color--on-surface-default: #e0e0e0;
+    --lumi-sys-color--on-surface-variant: rgba(255, 255, 255, 0.55);
+    --lumi-sys-color--on-surface-low: rgba(255, 255, 255, 0.12);
+    --lumi-sys-color--accent: #1f3b9b;
+    --lumi-sys-color--accent-container: #192967;
+    --lumi-sys-color--accent-fixed: #3186ff;
+    --lumi-sys-color--primary: #9dd2ff;
+    --lumi-sys-color--stroke-default: #2d2f38;
+
+    --lumi-sys-color--chart-series-1: #9dd2ff;
+    --lumi-sys-color--chart-series-2: #96a7d6;
+    --lumi-sys-color--chart-series-3: #50e389;
+    --lumi-sys-color--chart-series-4: #c8f585;
+    --lumi-sys-color--chart-series-5: #f5f2e6;
+    --lumi-sys-color--chart-series-6: #dcd8c0;
+    --lumi-sys-color--chart-series-7: #82c7ff;
+    --lumi-sys-color--chart-series-8: #f5d77f;
+    --lumi-sys-color--chart-series-9: #d9ceff;
+    --lumi-sys-color--chart-series-10: #ffa6d7;
+  }
+}
+
+:root {
+  --surface: var(--lumi-sys-color--surface, #fdfcfc);
+  --surface-dim: var(--lumi-sys-color--surface-dim, #f2f0f0);
+  --surface-bright: var(--lumi-sys-color--surface-bright, #ffffff);
+  --surface-container: var(--lumi-sys-color--surface-container, #f2f0f0);
+  --surface-container-high: var(--lumi-sys-color--surface-container-high, #e6e6e6);
+  --on-surface: var(--lumi-sys-color--on-surface, #000000);
+  --on-surface-variant: var(--lumi-sys-color--on-surface-variant, rgba(0, 0, 0, 0.62));
+  --on-surface-low: var(--lumi-sys-color--on-surface-low, rgba(0, 0, 0, 0.08));
+  --primary: var(--lumi-sys-color--primary, #3186ff);
+  --accent: var(--lumi-sys-color--accent, #9dd2ff);
+  --accent-container: var(--lumi-sys-color--accent-container, #dcf1ff);
+  --stroke-default: var(--lumi-sys-color--stroke-default, #e3e3e3);
+  --chart-1: var(--lumi-sys-color--chart-series-1, #2575fc);
+  --chart-2: var(--lumi-sys-color--chart-series-2, #5b6e9e);
+  --chart-3: var(--lumi-sys-color--chart-series-3, #228a49);
+  --chart-4: var(--lumi-sys-color--chart-series-4, #62991b);
+  --chart-5: var(--lumi-sys-color--chart-series-5, #1e564d);
+  --chart-6: var(--lumi-sys-color--chart-series-6, #526a45);
+  --chart-7: var(--lumi-sys-color--chart-series-7, #2780c4);
+  --chart-8: var(--lumi-sys-color--chart-series-8, #997112);
+  --chart-9: var(--lumi-sys-color--chart-series-9, #705ec2);
+  --chart-10: var(--lumi-sys-color--chart-series-10, #c84288);
+  --r-l: var(--lumi-sys-shape--large-max, 24px);
+  --r-m: var(--lumi-sys-shape--large, 16px);
+  --r-full: var(--lumi-sys-shape--full, 999px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  color: var(--on-surface, #000000) !important;
+  font-family: var(--ff-sans, 'Google Sans Flex', -apple-system, BlinkMacSystemFont, sans-serif);
+  overflow-y: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lumi-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 16px;
+  font-family: var(--ff-sans, 'Google Sans Flex', sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--on-surface, #1f1f1f);
+  background: var(--surface-dim, #f2f0f0);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.lumi-chip:hover {
+  background: var(--surface-container-high, #e6e6e6);
+}
+
+.lumi-chip.is-active {
+  color: var(--on-surface, #000000);
+  background: var(--accent-container, #dcf1ff);
+  border-color: var(--primary, #3186ff);
+  font-weight: 600;
+}
+
+.lumi-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(100% + 28px);
+  margin-left: -14px;
+  margin-right: -14px;
+  height: 34px;
+  background: transparent;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.lumi-slider:focus {
+  outline: none;
+}
+
+.lumi-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  --thumb-center: calc(14px + (100% - 28px) * (var(--progress, 50%) / 100%));
+  --active-end: calc(var(--thumb-center) - 8px + (var(--progress, 50%) / 100%) * 6px);
+  background-image:
+    radial-gradient(circle at calc(100% - 18px) center, var(--on-surface-variant, #757575) 2px, transparent 2.5px),
+    linear-gradient(
+      to right,
+      transparent 0,
+      transparent 14px,
+      var(--on-surface, #000000) 14px,
+      var(--on-surface, #000000) var(--active-end),
+      transparent var(--active-end),
+      transparent calc(var(--thumb-center) + 8px),
+      var(--stroke-default, rgba(0, 0, 0, 0.12)) calc(var(--thumb-center) + 8px),
+      var(--stroke-default, rgba(0, 0, 0, 0.12)) calc(100% - 16px),
+      transparent calc(100% - 16px),
+      transparent 100%
+    );
+  border-radius: 999px;
+}
+
+.lumi-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect x='12' y='5' width='4' height='18' rx='2' fill='%23000000'/%3E%3C/svg%3E");
+  background-size: 28px 28px;
+  background-repeat: no-repeat;
+  background-position: center center;
+  margin-top: -12px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+:root[data-theme="dark"] .lumi-slider::-webkit-slider-thumb,
+body.dark-mode .lumi-slider::-webkit-slider-thumb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect x='12' y='5' width='4' height='18' rx='2' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lumi-slider::-webkit-slider-thumb {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect x='12' y='5' width='4' height='18' rx='2' fill='%23ffffff'/%3E%3C/svg%3E");
+  }
+}
+
+.lumi-slider:hover::-webkit-slider-thumb {
+  background-color: var(--on-surface-low, rgba(0, 0, 0, 0.08));
+}
+
+:focus-visible {
+  outline: 2px solid var(--on-surface, #000000) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+</style>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>七邊形勢力戰力雷達圖與維度微調</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"
+    onerror="let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';document.head.appendChild(s)"></script>
+
+  <style>
+    .widget-container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: var(--lumi-sys-spacing--m, 12px);
+      display: flex;
+      flex-direction: column;
+      gap: var(--lumi-sys-spacing--l, 16px);
+    }
+
+    .radar-card {
+      background: var(--surface-bright, #ffffff);
+      border-radius: var(--lumi-sys-shape--xl-max, 40px);
+      padding: var(--lumi-sys-spacing--xl, 20px);
+      display: flex;
+      flex-direction: column;
+      gap: var(--lumi-sys-spacing--l, 16px);
+    }
+
+    .radar-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .radar-header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lumi-chart-title {
+      font-family: var(--ff-sans, 'Google Sans Flex', sans-serif);
+      font-size: 20px;
+      font-weight: 470;
+      line-height: 24px;
+      margin: 0;
+      color: var(--on-surface, #000000);
+    }
+
+    .lumi-chart-subtitle {
+      font-size: 13px;
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+      margin: 0;
+    }
+
+    .summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--r-full, 999px);
+      background: var(--surface-dim, #f2f0f0);
+      font-size: 12px;
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+    }
+
+    .summary-pill strong {
+      font-family: var(--ff-mono, monospace);
+      color: var(--on-surface, #000000);
+      font-weight: 600;
+    }
+
+    .main-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--lumi-sys-spacing--l, 16px);
+    }
+
+    @media (min-width: 660px) {
+      .main-split {
+        grid-template-columns: minmax(280px, 1fr) 268px;
+      }
+    }
+
+    .viz-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .widget-viewport {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      overflow: hidden;
+      border-radius: var(--lumi-sys-shape--large-max, 24px);
+      background: var(--surface-dim, #f2f0f0);
+      padding: 8px;
+    }
+
+    .widget-viewport-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .lumi-chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      padding-top: 2px;
+    }
+
+    .lumi-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 8px;
+      border-radius: var(--r-full, 999px);
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .lumi-legend-item:hover {
+      background: var(--surface-dim, #f2f0f0);
+    }
+
+    .lumi-legend-item.is-editing {
+      background: var(--accent-container, #dcf1ff);
+    }
+
+    .lumi-legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .lumi-legend-label {
+      font-size: 13px;
+      color: var(--on-surface, #000000);
+    }
+
+    /* Dimension Slider Controls Panel (from Indicator_value_adjuster) */
+    .editor-panel {
+      background: var(--surface-dim, #f2f0f0);
+      border-radius: var(--lumi-sys-shape--large-max, 24px);
+      padding: var(--lumi-sys-spacing--m, 12px) var(--lumi-sys-spacing--l, 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 386px;
+      overflow-y: auto;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--stroke-default, rgba(0, 0, 0, 0.08));
+      padding-bottom: 8px;
+    }
+
+    .editor-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .editor-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--on-surface, #000000);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .editor-sum {
+      font-family: var(--ff-mono, monospace);
+      font-size: 11px;
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+    }
+
+    .reset-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--stroke-default, #e3e3e3);
+      background: var(--surface-bright, #ffffff);
+      color: var(--on-surface, #000000);
+      border-radius: var(--r-full, 999px);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .reset-btn:hover {
+      background: var(--surface-container-high, #e6e6e6);
+    }
+
+    .sliders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .slider-label {
+      color: var(--on-surface, #000000);
+    }
+
+    .slider-label.is-hidden-metric {
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.5));
+    }
+
+    .slider-val-badge {
+      font-family: var(--ff-mono, monospace);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--on-surface, #000000);
+      background: var(--surface-bright, #ffffff);
+      padding: 1px 6px;
+      border-radius: 6px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    /* Tactical Tooltip / Summary Panel */
+    .tactical-panel {
+      background: var(--surface-dim, #f2f0f0);
+      border-radius: var(--lumi-sys-shape--large, 16px);
+      padding: var(--lumi-sys-spacing--m, 12px) var(--lumi-sys-spacing--l, 16px);
+      font-size: 13px;
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+      line-height: 1.4;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .tactical-panel span {
+      color: var(--on-surface, #000000);
+      font-weight: 540;
+      margin-inline-end: 4px;
+    }
+
+    /* Controls Deck */
+    .controls-deck {
+      display: flex;
+      flex-direction: column;
+      gap: var(--lumi-sys-spacing--m, 12px);
+      background: var(--surface-dim, #f2f0f0);
+      border-radius: var(--lumi-sys-shape--large-max, 24px);
+      padding: var(--lumi-sys-spacing--l, 16px);
+    }
+
+    .controls-row-title {
+      font-size: 13px;
+      font-weight: 540;
+      color: var(--on-surface, #000000);
+      margin: 0 0 6px 0;
+    }
+
+    .chips-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .metric-toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 8px;
+    }
+
+    .metric-toggle-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 12px;
+      padding: 4px 10px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--surface-bright, #ffffff);
+      color: var(--on-surface-variant, rgba(0, 0, 0, 0.62));
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .metric-toggle-btn.is-active {
+      background: var(--surface-bright, #ffffff);
+      color: var(--on-surface, #000000);
+      border-color: var(--stroke-default, #e3e3e3);
+      font-weight: 540;
+    }
+
+    .metric-toggle-btn.is-disabled {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+  </style>
+
+<script id="lumi-os-theme-init">
+(function() {
+  function syncBody() {
+    var dt = document.documentElement.getAttribute('data-theme');
+    if (document.body && (dt === 'dark' || dt === 'light')) {
+      document.body.classList.toggle('dark-mode', dt === 'dark');
+    }
+  }
+  function syncTheme(theme) {
+    if (theme !== 'dark' && theme !== 'light') return;
+    document.documentElement.setAttribute('data-theme', theme);
+    syncBody();
+  }
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(syncBody).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme']
+    });
+  }
+  if (typeof document.addEventListener === 'function') {
+    document.addEventListener('DOMContentLoaded', syncBody);
+  }
+  try {
+    var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq) {
+      var cur = document.documentElement.getAttribute('data-theme');
+      if (!cur) {
+        syncTheme(mq.matches ? 'dark' : 'light');
+      } else {
+        syncTheme(cur);
+      }
+      if (mq.addEventListener) {
+        mq.addEventListener('change', function(e) {
+          syncTheme(e.matches ? 'dark' : 'light');
+        });
+      }
+    }
+  } catch (e) {}
+  window.addEventListener('message', function(e) {
+    if (e.data && (e.data.type === 'set-theme' || e.data.type === 'APPLY_THEME') && e.data.theme) {
+      syncTheme(e.data.theme);
+    }
+  });
+})();
+</script>
+</head>
+<body>
+  <div class="widget-container">
+    <div class="radar-card">
+      <div class="radar-header">
+        <div class="radar-header-text">
+          <h2 class="lumi-chart-title" id="chart-heading">超自然勢力 7 邊形戰力雷達對比</h2>
+          <p class="lumi-chart-subtitle">多維度戰力矩陣比較、維度微調與戰術偏向分析</p>
+        </div>
+        <div class="summary-pill">
+          <span>編輯主體總分:</span>
+          <strong id="headerTotalScore">-- / 70</strong>
+        </div>
+      </div>
+
+      <div class="main-split">
+        <div class="viz-column">
+          <div class="widget-viewport" id="chart-zone">
+            <div class="widget-viewport-inner">
+              <canvas id="radarCanvas" role="application" aria-label="超自然勢力 7 邊形戰力雷達對比. Use Left and Right arrow keys to navigate data points."></canvas>
+            </div>
+          </div>
+
+          <div class="lumi-chart-legend" id="radarLegend" aria-hidden="true"></div>
+        </div>
+
+        <!-- Dimension Slider Controls for Active Faction -->
+        <div class="editor-panel" aria-label="維度滑桿微調面板">
+          <div class="editor-header">
+            <div class="editor-title-wrap">
+              <span class="editor-title" id="activeEditorName">編輯: 女性高階魔法</span>
+              <span class="editor-sum" id="activeEditorSum">總分: 44 / 70</span>
+            </div>
+            <button type="button" class="reset-btn" id="resetScoresBtn" title="重設目前勢力數值">重設</button>
+          </div>
+          <div class="sliders-list" id="dimensionSliders"></div>
+        </div>
+      </div>
+
+      <div class="tactical-panel" id="tacticalBanner">
+        <div><span>戰術情報:</span> 請選擇勢力、調整維度滑桿或懸停戰力節點以檢視詳細分析。</div>
+      </div>
+
+      <div class="controls-deck">
+        <div>
+          <div class="controls-row-title">選擇比對勢力 (最多 3 項，點擊切換編輯主體)</div>
+          <div class="chips-group" id="systemChips"></div>
+        </div>
+
+        <div>
+          <div class="controls-row-title">維度過濾 (至少保留 3 項)</div>
+          <div class="metric-toggles-grid" id="metricToggles"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_METRICS = [
+      "破壞威能",
+      "環境適性",
+      "精神干涉",
+      "續航與修復",
+      "覆蓋範圍",
+      "戰術機變",
+      "穩定代價比"
+    ];
+
+    const SYSTEM_PROFILES = {
+      "女性高階魔法": {
+        scores: [9, 5, 7, 4, 8, 7, 4],
+        colorIndex: 0,
+        desc: "擁有極高毀滅威力與廣域覆蓋，但施展代價高昂且續航能力有限。"
+      },
+      "男性魔導器具": {
+        scores: [8, 6, 1, 5, 6, 5, 9],
+        colorIndex: 1,
+        desc: "高度穩定且高性價比，缺乏精神干涉手段，火力表現扎實。"
+      },
+      "鍊金與官僚後勤": {
+        scores: [4, 7, 3, 6, 4, 8, 10],
+        colorIndex: 2,
+        desc: "戰術穩定度極致，極高的資源轉換與後勤效益，單體爆發較弱。"
+      },
+      "血族 (吸血鬼)": {
+        scores: [6, 7, 8, 9, 5, 9, 6],
+        colorIndex: 3,
+        desc: "兼具卓越的肉體修復與精神控制，機變性強，善於持久單挑。"
+      },
+      "深淵海族": {
+        scores: [7, 10, 4, 9, 9, 8, 3],
+        colorIndex: 4,
+        desc: "具備極致的環境適應力與廣域控制能力，遠離水域後代價劇增。"
+      },
+      "狼人勢力": {
+        scores: [6, 8, 10, 7, 7, 7, 5],
+        colorIndex: 5,
+        desc: "精神壓迫感極強，近戰適應度與野性機敏度高，綜合表現均衡。"
+      },
+      "神話異種 (如溫迪哥)": {
+        scores: [10, 9, 8, 8, 9, 4, 2],
+        colorIndex: 6,
+        desc: "天災級強大破壞力與適應力，但戰術缺乏靈活性且極度不穩定。"
+      }
+    };
+
+    const customScores = {};
+    Object.keys(SYSTEM_PROFILES).forEach((sysName) => {
+      customScores[sysName] = [...SYSTEM_PROFILES[sysName].scores];
+    });
+
+    const state = {
+      activeSystems: ["女性高階魔法", "血族 (吸血鬼)"],
+      editingSystem: "女性高階魔法",
+      enabledMetrics: [true, true, true, true, true, true, true]
+    };
+
+    let radarChart = null;
+
+    function getActiveScores(sysName) {
+      return customScores[sysName] || SYSTEM_PROFILES[sysName].scores;
+    }
+
+    function ensureEditingSystemValid() {
+      if (!state.activeSystems.includes(state.editingSystem)) {
+        state.editingSystem = state.activeSystems[0] || Object.keys(SYSTEM_PROFILES)[0];
+      }
+    }
+
+    function getLumiChartTokens() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        fontFamily: cs.getPropertyValue('--ff-sans').trim() || "'Google Sans Flex', sans-serif",
+        monoFamily: cs.getPropertyValue('--ff-mono').trim() || "'Google Sans Code', monospace",
+        textColor: cs.getPropertyValue('--on-surface').trim() || '#000000',
+        deEmphasisColor: cs.getPropertyValue('--on-surface-variant').trim() || 'rgba(0,0,0,0.62)',
+        gridColor: cs.getPropertyValue('--stroke-default').trim() || 'rgba(0,0,0,0.08)',
+        surfaceColor: cs.getPropertyValue('--surface-bright').trim() || '#ffffff',
+        series: [
+          cs.getPropertyValue('--chart-1').trim() || '#2575fc',
+          cs.getPropertyValue('--chart-2').trim() || '#5b6e9e',
+          cs.getPropertyValue('--chart-3').trim() || '#228a49',
+          cs.getPropertyValue('--chart-4').trim() || '#62991b',
+          cs.getPropertyValue('--chart-5').trim() || '#1e564d',
+          cs.getPropertyValue('--chart-6').trim() || '#526a45',
+          cs.getPropertyValue('--chart-7').trim() || '#2780c4',
+          cs.getPropertyValue('--chart-8').trim() || '#997112',
+          cs.getPropertyValue('--chart-9').trim() || '#705ec2',
+          cs.getPropertyValue('--chart-10').trim() || '#c84288'
+        ],
+        alpha: function(c, a) {
+          if (typeof c !== 'string') return 'transparent';
+          c = c.trim();
+          if (c.charAt(0) === '#') {
+            var h = c.slice(1);
+            if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+            return 'rgba(' + parseInt(h.slice(0,2),16) + ',' + parseInt(h.slice(2,4),16) + ',' + parseInt(h.slice(4,6),16) + ',' + a + ')';
+          }
+          if (c.slice(0,3) === 'rgb') {
+            var p = c.slice(c.indexOf('(')+1, c.indexOf(')')).split(',');
+            return 'rgba(' + (p[0]||'0').trim() + ',' + (p[1]||'0').trim() + ',' + (p[2]||'0').trim() + ',' + a + ')';
+          }
+          return c;
+        }
+      };
+    }
+
+    function enableChartKeyboardA11y(chart) {
+      const cv = chart && chart.canvas;
+      if (!cv || cv.dataset.lumiChartKeyBound) return;
+      cv.dataset.lumiChartKeyBound = '1';
+      cv.setAttribute('tabindex', '0');
+      cv.setAttribute('role', 'application');
+      cv.setAttribute('aria-roledescription', 'interactive chart');
+
+      let live = document.getElementById('lumi-chart-live');
+      if (!live) {
+        live = document.createElement('div');
+        live.id = 'lumi-chart-live';
+        live.setAttribute('role', 'status');
+        live.setAttribute('aria-live', 'polite');
+        live.setAttribute('aria-atomic', 'true');
+        live.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+        document.body.appendChild(live);
+      }
+
+      let idx = -1;
+      cv.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented) return;
+        if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'].includes(e.key)) return;
+
+        if (e.key === 'Escape') {
+          idx = -1;
+          chart.setActiveElements([]);
+          if (chart.tooltip) chart.tooltip.setActiveElements([], { x: 0, y: 0 });
+          chart.update('none');
+          return;
+        }
+
+        const dsList = chart.data.datasets || [];
+        const visDs = dsList.map((_, d) => d).filter(d => chart.isDatasetVisible(d) && (dsList[d].data || []).length);
+        if (!visDs.length) return;
+
+        const steps = [];
+        const len = Math.max(...visDs.map(d => dsList[d].data.length));
+        for (let i = 0; i < len; i++) {
+          steps.push(visDs.filter(d => dsList[d].data[i] != null).map(d => ({ datasetIndex: d, index: i })));
+        }
+
+        if (!steps.length) return;
+        e.preventDefault();
+
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') idx = (idx + 1) % steps.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') idx = idx <= 0 ? steps.length - 1 : idx - 1;
+        else if (e.key === 'Home') idx = 0;
+        else if (e.key === 'End') idx = steps.length - 1;
+
+        const active = steps[idx];
+        const meta = chart.getDatasetMeta(active[0].datasetIndex);
+        const el = meta && meta.data && meta.data[active[0].index];
+        const pos = el && el.tooltipPosition ? el.tooltipPosition() : { x: 0, y: 0 };
+
+        chart.setActiveElements(active);
+        if (chart.tooltip) chart.tooltip.setActiveElements(active, pos);
+        chart.update('none');
+
+        const tt = chart.tooltip;
+        const msg = (tt && tt.body && tt.body.length)
+          ? ((tt.title || []).join(' ') ? (tt.title.join(' ') + ': ') : '') + tt.body.map(b => (b.lines || []).join(' ')).join('; ')
+          : active.map(a => `${dsList[a.datasetIndex].label || 'Value'}: ${JSON.stringify(dsList[a.datasetIndex].data[a.index])}`).join(', ');
+        live.replaceChildren(document.createTextNode(`${msg} (${idx + 1} of ${steps.length})`));
+      });
+    }
+
+    function whenReady(globalName, init, zoneId, tries = 100) {
+      if (typeof window[globalName] !== 'undefined') {
+        Promise.resolve().then(init).catch(err => showErrorFallback(zoneId, err));
+        return;
+      }
+      if (tries <= 0) {
+        showErrorFallback(zoneId, new Error(globalName + ' failed to load'));
+        return;
+      }
+      setTimeout(() => whenReady(globalName, init, zoneId, tries - 1), 30);
+    }
+
+    function showErrorFallback(containerId, error) {
+      console.error(`Render error in ${containerId}:`, error);
+      const container = document.getElementById(containerId);
+      if (container) {
+        const card = document.createElement('div');
+        card.style.cssText = 'padding: var(--lumi-sys-spacing--l, 16px); background: var(--surface-dim, #f2f0f0); border-radius: 16px; text-align: center; color: var(--on-surface-variant, rgba(0,0,0,0.62));';
+        const title = document.createElement('p');
+        title.style.margin = '0';
+        title.textContent = '無法載入圖表';
+        const sub = document.createElement('p');
+        sub.style.margin = '4px 0 0 0';
+        sub.style.fontSize = '13px';
+        sub.textContent = '渲染雷達圖組件時發生錯誤。';
+        card.append(title, sub);
+        container.replaceChildren(card);
+      }
+    }
+
+    function prepareChartData() {
+      const tokens = getLumiChartTokens();
+      const filteredLabels = ALL_METRICS.filter((_, idx) => state.enabledMetrics[idx]);
+
+      const datasets = state.activeSystems.map((sysName) => {
+        const sys = SYSTEM_PROFILES[sysName];
+        const color = tokens.series[sys.colorIndex % tokens.series.length];
+        const scores = getActiveScores(sysName);
+        const filteredScores = scores.filter((_, idx) => state.enabledMetrics[idx]);
+        const isEditing = sysName === state.editingSystem;
+
+        return {
+          label: sysName,
+          data: filteredScores,
+          borderColor: color,
+          backgroundColor: tokens.alpha(color, isEditing ? 0.28 : 0.14),
+          borderWidth: isEditing ? 2.75 : 1.75,
+          pointBackgroundColor: tokens.surfaceColor,
+          pointBorderColor: color,
+          pointBorderWidth: 2,
+          pointRadius: isEditing ? 4.5 : 3.5,
+          pointHoverRadius: 6,
+          pointHoverBorderWidth: 2
+        };
+      });
+
+      return { labels: filteredLabels, datasets };
+    }
+
+    function updateScoreSummary() {
+      ensureEditingSystemValid();
+      const scores = getActiveScores(state.editingSystem);
+      const total = scores.reduce((acc, v) => acc + v, 0);
+      const maxTotal = ALL_METRICS.length * 10;
+      document.getElementById('headerTotalScore').textContent = `${total} / ${maxTotal}`;
+      document.getElementById('activeEditorName').textContent = `編輯: ${state.editingSystem}`;
+      document.getElementById('activeEditorSum').textContent = `總分: ${total} / ${maxTotal}`;
+    }
+
+    function renderLegend() {
+      const legendContainer = document.getElementById('radarLegend');
+      const tokens = getLumiChartTokens();
+      legendContainer.replaceChildren();
+
+      state.activeSystems.forEach((sysName) => {
+        const sys = SYSTEM_PROFILES[sysName];
+        const color = tokens.series[sys.colorIndex % tokens.series.length];
+        const isEditing = sysName === state.editingSystem;
+
+        const item = document.createElement('div');
+        item.className = `lumi-legend-item ${isEditing ? 'is-editing' : ''}`;
+        item.title = '點擊設為滑桿編輯主體';
+
+        const dot = document.createElement('span');
+        dot.className = 'lumi-legend-dot';
+        dot.style.backgroundColor = color;
+
+        const label = document.createElement('span');
+        label.className = 'lumi-legend-label';
+        label.textContent = sysName + (isEditing ? ' (編輯中)' : '');
+
+        item.append(dot, label);
+        item.addEventListener('click', () => {
+          state.editingSystem = sysName;
+          updateViz({ rebuildSliders: true });
+        });
+        legendContainer.appendChild(item);
+      });
+    }
+
+    function renderDimensionSliders() {
+      const container = document.getElementById('dimensionSliders');
+      container.replaceChildren();
+
+      ensureEditingSystemValid();
+      const sysName = state.editingSystem;
+      const scores = getActiveScores(sysName);
+
+      ALL_METRICS.forEach((metricName, idx) => {
+        const val = scores[idx];
+        const isMetricEnabled = state.enabledMetrics[idx];
+
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+
+        const meta = document.createElement('div');
+        meta.className = 'slider-meta';
+
+        const lbl = document.createElement('span');
+        lbl.className = `slider-label ${isMetricEnabled ? '' : 'is-hidden-metric'}`;
+        lbl.textContent = metricName + (isMetricEnabled ? '' : ' (已隱藏)');
+
+        const badge = document.createElement('span');
+        badge.className = 'slider-val-badge';
+        badge.id = `dim-slider-val-${idx}`;
+        badge.textContent = val;
+
+        meta.append(lbl, badge);
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.className = 'lumi-slider';
+        slider.min = '1';
+        slider.max = '10';
+        slider.step = '1';
+        slider.value = String(val);
+        slider.style.setProperty('--progress', `${((val - 1) / 9) * 100}%`);
+        slider.setAttribute('aria-label', `${sysName} ${metricName}`);
+
+        slider.addEventListener('input', (e) => {
+          const nextVal = Math.min(10, Math.max(1, parseInt(e.target.value, 10) || 1));
+          customScores[sysName][idx] = nextVal;
+          badge.textContent = String(nextVal);
+          slider.style.setProperty('--progress', `${((nextVal - 1) / 9) * 100}%`);
+          updateScoreSummary();
+          updateViz({ rebuildSliders: false });
+        });
+
+        row.append(meta, slider);
+        container.appendChild(row);
+      });
+    }
+
+    function initCharts() {
+      const tokens = getLumiChartTokens();
+      Chart.defaults.font.family = tokens.fontFamily;
+      Chart.defaults.color = tokens.deEmphasisColor;
+      Chart.defaults.animation.duration = 200;
+
+      const ctx = document.getElementById('radarCanvas').getContext('2d');
+      const data = prepareChartData();
+
+      radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { top: 14, right: 14, bottom: 14, left: 14 }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: tokens.surfaceColor,
+              titleColor: tokens.textColor,
+              bodyColor: tokens.deEmphasisColor,
+              borderColor: tokens.gridColor,
+              borderWidth: 1,
+              cornerRadius: 8,
+              padding: 10,
+              callbacks: {
+                label: function(context) {
+                  return ` ${context.dataset.label}: ${context.raw} / 10`;
+                }
+              }
+            }
+          },
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              beginAtZero: true,
+              ticks: {
+                stepSize: 2,
+                display: false
+              },
+              grid: {
+                color: tokens.gridColor
+              },
+              angleLines: {
+                color: tokens.gridColor
+              },
+              pointLabels: {
+                font: {
+                  family: tokens.fontFamily,
+                  size: 12,
+                  weight: '400'
+                },
+                color: tokens.textColor
+              }
+            }
+          },
+          onHover: (event, activeElements) => {
+            const banner = document.getElementById('tacticalBanner');
+            if (activeElements && activeElements.length > 0) {
+              const el = activeElements[0];
+              const sysName = radarChart.data.datasets[el.datasetIndex].label;
+              const metricName = radarChart.data.labels[el.index];
+              const score = radarChart.data.datasets[el.datasetIndex].data[el.index];
+              const profile = SYSTEM_PROFILES[sysName];
+
+              banner.replaceChildren();
+              const span = document.createElement('span');
+              span.textContent = `[${sysName} - ${metricName}: ${score}/10]`;
+              banner.appendChild(span);
+              banner.appendChild(document.createTextNode(` ${profile.desc}`));
+            }
+          }
+        }
+      });
+
+      document.getElementById('resetScoresBtn').addEventListener('click', () => {
+        ensureEditingSystemValid();
+        const sysName = state.editingSystem;
+        customScores[sysName] = [...SYSTEM_PROFILES[sysName].scores];
+        updateViz({ rebuildSliders: true });
+      });
+
+      enableChartKeyboardA11y(radarChart);
+      updateScoreSummary();
+      renderLegend();
+      renderDimensionSliders();
+      renderControls();
+    }
+
+    function updateViz({ rebuildSliders = true, persist = true } = {}) {
+      ensureEditingSystemValid();
+      updateScoreSummary();
+
+      if (radarChart) {
+        const tokens = getLumiChartTokens();
+        radarChart.options.scales.r.grid.color = tokens.gridColor;
+        radarChart.options.scales.r.angleLines.color = tokens.gridColor;
+        radarChart.options.scales.r.pointLabels.color = tokens.textColor;
+
+        const data = prepareChartData();
+        radarChart.data.labels = data.labels;
+        radarChart.data.datasets = data.datasets;
+        radarChart.update(rebuildSliders ? undefined : 'none');
+      }
+
+      renderLegend();
+      if (rebuildSliders) {
+        renderDimensionSliders();
+      }
+      renderControls();
+      if (persist) {
+        saveUserState();
+      }
+    }
+
+    function renderControls() {
+      const chipsContainer = document.getElementById('systemChips');
+      chipsContainer.replaceChildren();
+
+      Object.keys(SYSTEM_PROFILES).forEach((sysName) => {
+        const isSelected = state.activeSystems.includes(sysName);
+        const isEditing = state.editingSystem === sysName;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `lumi-chip ${isSelected ? 'is-active' : ''}`;
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        btn.textContent = sysName + (isSelected && isEditing ? ' · 編輯中' : '');
+
+        btn.addEventListener('click', () => {
+          if (isSelected) {
+            if (!isEditing) {
+              state.editingSystem = sysName;
+            } else if (state.activeSystems.length > 1) {
+              state.activeSystems = state.activeSystems.filter((s) => s !== sysName);
+              state.editingSystem = state.activeSystems[0];
+            }
+          } else {
+            if (state.activeSystems.length < 3) {
+              state.activeSystems.push(sysName);
+            } else {
+              state.activeSystems.shift();
+              state.activeSystems.push(sysName);
+            }
+            state.editingSystem = sysName;
+          }
+          updateViz({ rebuildSliders: true });
+        });
+
+        chipsContainer.appendChild(btn);
+      });
+
+      const metricContainer = document.getElementById('metricToggles');
+      metricContainer.replaceChildren();
+
+      ALL_METRICS.forEach((metricName, idx) => {
+        const isEnabled = state.enabledMetrics[idx];
+        const activeCount = state.enabledMetrics.filter(Boolean).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `metric-toggle-btn ${isEnabled ? 'is-active' : 'is-disabled'}`;
+        btn.textContent = metricName;
+
+        btn.addEventListener('click', () => {
+          if (isEnabled && activeCount <= 3) {
+            return;
+          }
+          state.enabledMetrics[idx] = !state.enabledMetrics[idx];
+          updateViz({ rebuildSliders: true });
+        });
+
+        metricContainer.appendChild(btn);
+      });
+    }
+
+    function applySavedState(raw) {
+      if (typeof raw === 'string') {
+        try { raw = JSON.parse(raw); } catch (_) { return false; }
+      }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+
+      if (Array.isArray(raw.activeSystems) && raw.activeSystems.length > 0) {
+        const validSystems = raw.activeSystems.filter((sys) => SYSTEM_PROFILES[sys]).slice(0, 3);
+        if (validSystems.length > 0) {
+          state.activeSystems = validSystems;
+        }
+      }
+      if (typeof raw.editingSystem === 'string' && SYSTEM_PROFILES[raw.editingSystem]) {
+        state.editingSystem = raw.editingSystem;
+      }
+      if (Array.isArray(raw.enabledMetrics) && raw.enabledMetrics.length === ALL_METRICS.length) {
+        const nextMetrics = raw.enabledMetrics.map(Boolean);
+        if (nextMetrics.filter(Boolean).length >= 3) {
+          state.enabledMetrics = nextMetrics;
+        }
+      }
+      if (raw.customScores && typeof raw.customScores === 'object' && !Array.isArray(raw.customScores)) {
+        Object.keys(SYSTEM_PROFILES).forEach((sysName) => {
+          const arr = raw.customScores[sysName];
+          if (Array.isArray(arr) && arr.length === ALL_METRICS.length) {
+            customScores[sysName] = arr.map((v, i) => {
+              const parsed = parseInt(v, 10);
+              return Number.isFinite(parsed)
+                ? Math.min(10, Math.max(1, parsed))
+                : SYSTEM_PROFILES[sysName].scores[i];
+            });
+          }
+        });
+      }
+      ensureEditingSystemValid();
+      updateViz({ rebuildSliders: true, persist: false });
+      return true;
+    }
+
+    function saveUserState() {
+      if (window.pageVault?.save) {
+        window.pageVault.save('viz.state', {
+          activeSystems: [...state.activeSystems],
+          editingSystem: state.editingSystem,
+          enabledMetrics: [...state.enabledMetrics],
+          customScores: JSON.parse(JSON.stringify(customScores))
+        }).catch(() => {});
+      }
+    }
+
+    (async function hydrateState() {
+      if (!window.pageVault) return;
+      window.pageVault.onRestore?.(async () => {
+        const next = await window.pageVault.load('viz.state');
+        if (next !== undefined) applySavedState(next);
+      });
+      try {
+        await window.pageVault.ready;
+        const saved = await window.pageVault.load('viz.state');
+        if (saved !== undefined) applySavedState(saved);
+      } catch (_) {}
+    })();
+
+    whenReady('Chart', () => document.fonts.ready.then(initCharts), 'chart-zone');
+
+    const applyTheme = (t) => {
+      document.documentElement.setAttribute('data-theme', t);
+      if (radarChart) updateViz({ rebuildSliders: false, persist: false });
+    };
+    if (!document.documentElement.hasAttribute('data-theme') && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+      applyTheme('dark');
+    }
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === 'set-theme' || e.data?.type === 'APPLY_THEME') applyTheme(e.data.theme);
+    });
+
+    (function autoResize() {
+      function notifyHeight() {
+        const root = document.querySelector('.widget-container') || document.body;
+        const h = Math.ceil(Math.max(root.getBoundingClientRect().bottom, root.scrollHeight));
+        window.parent.postMessage({ type: 'widget-resize', height: h }, '*');
+      }
+      window.addEventListener('load', () => setTimeout(notifyHeight, 120));
+      new ResizeObserver(notifyHeight).observe(document.documentElement);
+    })();
+  </script>
+
+  <script>/*luminous-slider-normalizer*/(function(){function f(r){if(!r||r.type!=='range')return;var mn=parseFloat(r.min||'0'),mx=parseFloat(r.max||'100'),v=parseFloat(r.value);if(isNaN(v))v=(mn+mx)/2;var p=mx>mn?((v-mn)/(mx-mn))*100:50;r.style.setProperty('--progress',p+'%');r.style.removeProperty('--slider-fill');}function all(){document.querySelectorAll('input[type="range"], .lumi-slider').forEach(f);}document.addEventListener('input',function(e){f(e.target);});document.addEventListener('change',function(e){f(e.target);});window.addEventListener('message',function(e){var d=e&&e.data;if(d&&(d.type==='SUPPLEMENTAL_DATA_UPDATE'||d.type==='RESTORE_STATE')){all();setTimeout(all,0);setTimeout(all,50);}});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){all();setTimeout(all,0);});else{all();setTimeout(all,0);}})();</script>
+</body>
+</html>
