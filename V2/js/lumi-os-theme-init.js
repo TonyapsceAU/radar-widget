@@ -1,4 +1,3 @@
-
 (function() {
   function syncBody() {
     var dt = document.documentElement.getAttribute('data-theme');

@@ -1,4 +1,3 @@
-
 (function() {
   if (window.__lumiCanvasGuard) return;
   window.__lumiCanvasGuard = true;
