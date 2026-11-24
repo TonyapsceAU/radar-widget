@@ -39,6 +39,8 @@ const SYSTEM_PROFILES = {
   }
 };
 
+const STORAGE_KEY = 'radar_widget_state_v1';
+
 // State Management
 const state = {
   activeSystems: ["女性高階魔法", "血族 (吸血鬼)"],
@@ -47,11 +49,10 @@ const state = {
 
 let radarChart = null;
 
-function getLumiChartTokens() {
+function getChartTokens() {
   const cs = getComputedStyle(document.documentElement);
   return {
     fontFamily: cs.getPropertyValue('--ff-sans').trim() || "'Google Sans Flex', sans-serif",
-    monoFamily: cs.getPropertyValue('--ff-mono').trim() || "'Google Sans Code', monospace",
     textColor: cs.getPropertyValue('--on-surface').trim() || '#000000',
     deEmphasisColor: cs.getPropertyValue('--on-surface-variant').trim() || 'rgba(0,0,0,0.62)',
     gridColor: cs.getPropertyValue('--stroke-default').trim() || 'rgba(0,0,0,0.08)',
@@ -72,13 +73,13 @@ function getLumiChartTokens() {
       if (typeof c !== 'string') return 'transparent';
       c = c.trim();
       if (c.charAt(0) === '#') {
-        var h = c.slice(1);
-        if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
-        return 'rgba(' + parseInt(h.slice(0,2),16) + ',' + parseInt(h.slice(2,4),16) + ',' + parseInt(h.slice(4,6),16) + ',' + a + ')';
+        let h = c.slice(1);
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
       }
-      if (c.slice(0,3) === 'rgb') {
-        var p = c.slice(c.indexOf('(')+1, c.indexOf(')')).split(',');
-        return 'rgba(' + (p[0]||'0').trim() + ',' + (p[1]||'0').trim() + ',' + (p[2]||'0').trim() + ',' + a + ')';
+      if (c.slice(0, 3) === 'rgb') {
+        const p = c.slice(c.indexOf('(') + 1, c.indexOf(')')).split(',');
+        return 'rgba(' + (p[0] || '0').trim() + ',' + (p[1] || '0').trim() + ',' + (p[2] || '0').trim() + ',' + a + ')';
       }
       return c;
     }
@@ -87,16 +88,16 @@ function getLumiChartTokens() {
 
 function enableChartKeyboardA11y(chart) {
   const cv = chart && chart.canvas;
-  if (!cv || cv.dataset.lumiChartKeyBound) return;
-  cv.dataset.lumiChartKeyBound = '1';
+  if (!cv || cv.dataset.chartKeyBound) return;
+  cv.dataset.chartKeyBound = '1';
   cv.setAttribute('tabindex', '0');
   cv.setAttribute('role', 'application');
   cv.setAttribute('aria-roledescription', 'interactive chart');
-  
-  let live = document.getElementById('lumi-chart-live');
+
+  let live = document.getElementById('radar-chart-live');
   if (!live) {
     live = document.createElement('div');
-    live.id = 'lumi-chart-live';
+    live.id = 'radar-chart-live';
     live.setAttribute('role', 'status');
     live.setAttribute('aria-live', 'polite');
     live.setAttribute('aria-atomic', 'true');
@@ -108,7 +109,7 @@ function enableChartKeyboardA11y(chart) {
   cv.addEventListener('keydown', (e) => {
     if (e.defaultPrevented) return;
     if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'].includes(e.key)) return;
-    
+
     if (e.key === 'Escape') {
       idx = -1;
       chart.setActiveElements([]);
@@ -139,7 +140,7 @@ function enableChartKeyboardA11y(chart) {
     const meta = chart.getDatasetMeta(active[0].datasetIndex);
     const el = meta && meta.data && meta.data[active[0].index];
     const pos = el && el.tooltipPosition ? el.tooltipPosition() : { x: 0, y: 0 };
-    
+
     chart.setActiveElements(active);
     if (chart.tooltip) chart.tooltip.setActiveElements(active, pos);
     chart.update('none');
@@ -169,27 +170,22 @@ function showErrorFallback(containerId, error) {
   const container = document.getElementById(containerId);
   if (container) {
     const card = document.createElement('div');
-    card.className = 'error-fallback-card';
-    card.style.cssText = 'padding: var(--lumi-sys-spacing--l, 16px); background: var(--surface-dim, #f2f0f0); border-radius: 16px; text-align: center; color: var(--on-surface-variant, rgba(0,0,0,0.62));';
+    card.style.cssText = 'padding: 16px; background: var(--surface-dim, #f2f0f0); border-radius: 16px; text-align: center; color: var(--on-surface-variant, rgba(0,0,0,0.62));';
     const title = document.createElement('p');
-    title.className = 'lumi-body-m';
     title.style.margin = '0';
-    if (title) title.textContent = '無法載入圖表';
+    title.textContent = '無法載入圖表';
     const sub = document.createElement('p');
-    sub.className = 'lumi-body-s';
     sub.style.margin = '4px 0 0 0';
-    if (sub) sub.textContent = '渲染雷達圖組件時發生錯誤。';
+    sub.textContent = '渲染雷達圖組件時發生錯誤。';
     card.append(title, sub);
     container.replaceChildren(card);
   }
 }
 
-// Build Data Configuration
 function prepareChartData() {
-  const tokens = getLumiChartTokens();
-  
+  const tokens = getChartTokens();
   const filteredLabels = ALL_METRICS.filter((_, idx) => state.enabledMetrics[idx]);
-  
+
   const datasets = state.activeSystems.map((sysName) => {
     const sys = SYSTEM_PROFILES[sysName];
     const color = tokens.series[sys.colorIndex % tokens.series.length];
@@ -215,7 +211,7 @@ function prepareChartData() {
 
 function renderLegend() {
   const legendContainer = document.getElementById('radarLegend');
-  const tokens = getLumiChartTokens();
+  const tokens = getChartTokens();
   legendContainer.replaceChildren();
 
   state.activeSystems.forEach((sysName) => {
@@ -231,7 +227,7 @@ function renderLegend() {
 
     const label = document.createElement('span');
     label.className = 'lumi-legend-label';
-    if (label) label.textContent = sysName;
+    label.textContent = sysName;
 
     item.appendChild(dot);
     item.appendChild(label);
@@ -240,7 +236,7 @@ function renderLegend() {
 }
 
 function initCharts() {
-  const tokens = getLumiChartTokens();
+  const tokens = getChartTokens();
   Chart.defaults.font.family = tokens.fontFamily;
   Chart.defaults.color = tokens.deEmphasisColor;
   Chart.defaults.animation.duration = 200;
@@ -310,7 +306,7 @@ function initCharts() {
 
           banner.replaceChildren();
           const span = document.createElement('span');
-          if (span) span.textContent = `[${sysName} - ${metricName}: ${score}/10]`;
+          span.textContent = `[${sysName} - ${metricName}: ${score}/10]`;
           banner.appendChild(span);
           banner.appendChild(document.createTextNode(` ${profile.desc}`));
         }
@@ -325,9 +321,19 @@ function initCharts() {
 
 function updateViz() {
   if (!radarChart) return;
+  const tokens = getChartTokens();
   const data = prepareChartData();
+
   radarChart.data.labels = data.labels;
   radarChart.data.datasets = data.datasets;
+  radarChart.options.plugins.tooltip.backgroundColor = tokens.surfaceColor;
+  radarChart.options.plugins.tooltip.titleColor = tokens.textColor;
+  radarChart.options.plugins.tooltip.bodyColor = tokens.deEmphasisColor;
+  radarChart.options.plugins.tooltip.borderColor = tokens.gridColor;
+  radarChart.options.scales.r.grid.color = tokens.gridColor;
+  radarChart.options.scales.r.angleLines.color = tokens.gridColor;
+  radarChart.options.scales.r.pointLabels.color = tokens.textColor;
+
   radarChart.update();
   renderLegend();
   renderControls();
@@ -335,7 +341,6 @@ function updateViz() {
 }
 
 function renderControls() {
-  // System selection chips
   const chipsContainer = document.getElementById('systemChips');
   chipsContainer.replaceChildren();
 
@@ -344,7 +349,7 @@ function renderControls() {
     const btn = document.createElement('button');
     btn.className = `lumi-chip ${isSelected ? 'is-active' : ''}`;
     btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-    if (btn) btn.textContent = sysName;
+    btn.textContent = sysName;
 
     btn.addEventListener('click', () => {
       if (isSelected) {
@@ -355,7 +360,6 @@ function renderControls() {
         if (state.activeSystems.length < 3) {
           state.activeSystems.push(sysName);
         } else {
-          // Replace second element to stay max 3
           state.activeSystems.shift();
           state.activeSystems.push(sysName);
         }
@@ -366,21 +370,20 @@ function renderControls() {
     chipsContainer.appendChild(btn);
   });
 
-  // Metric Toggles
   const metricContainer = document.getElementById('metricToggles');
   metricContainer.replaceChildren();
 
   ALL_METRICS.forEach((metricName, idx) => {
     const isEnabled = state.enabledMetrics[idx];
     const activeCount = state.enabledMetrics.filter(Boolean).length;
-    
+
     const btn = document.createElement('button');
     btn.className = `metric-toggle-btn ${isEnabled ? 'is-active' : 'is-disabled'}`;
-    if (btn) btn.textContent = metricName;
+    btn.textContent = metricName;
 
     btn.addEventListener('click', () => {
       if (isEnabled && activeCount <= 3) {
-        return; // Keep at least 3 metrics for valid radar shape
+        return;
       }
       state.enabledMetrics[idx] = !state.enabledMetrics[idx];
       updateViz();
@@ -390,61 +393,29 @@ function renderControls() {
   });
 }
 
-// State Persistence Implementation
-function applySavedState(raw) {
-  if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (_) { return false; } }
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
-  
-  if (Array.isArray(raw.activeSystems) && raw.activeSystems.length > 0) {
-    state.activeSystems = raw.activeSystems.filter(sys => SYSTEM_PROFILES[sys]);
-  }
-  if (Array.isArray(raw.enabledMetrics) && raw.enabledMetrics.length === ALL_METRICS.length) {
-    state.enabledMetrics = raw.enabledMetrics.map(Boolean);
-  }
-  updateViz();
-  return true;
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+
+    if (Array.isArray(parsed.activeSystems) && parsed.activeSystems.length > 0) {
+      const valid = parsed.activeSystems.filter(sys => SYSTEM_PROFILES[sys]).slice(0, 3);
+      if (valid.length > 0) state.activeSystems = valid;
+    }
+    if (Array.isArray(parsed.enabledMetrics) && parsed.enabledMetrics.length === ALL_METRICS.length) {
+      const bools = parsed.enabledMetrics.map(Boolean);
+      if (bools.filter(Boolean).length >= 3) state.enabledMetrics = bools;
+    }
+  } catch (_) {}
 }
 
 function saveUserState() {
-  if (window.pageVault?.save) {
-    window.pageVault.save('viz.state', { ...state }).catch(() => {});
-  }
-}
-
-(async function hydrateState() {
-  if (!window.pageVault) return;
-  window.pageVault.onRestore?.(async () => {
-    const next = await window.pageVault.load('viz.state');
-    if (next !== undefined) applySavedState(next);
-  });
   try {
-    await window.pageVault.ready;
-    const saved = await window.pageVault.load('viz.state');
-    if (saved !== undefined) applySavedState(saved);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (_) {}
-})();
-
-// Initialize Readiness Gate
-whenReady('Chart', () => document.fonts.ready.then(initCharts), 'chart-zone');
-
-// Theme & Dynamic Resize Handling
-const applyTheme = t => {
-  document.documentElement.setAttribute('data-theme', t);
-  if (radarChart) updateViz();
-};
-if (!document.documentElement.hasAttribute('data-theme') && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-  applyTheme('dark');
 }
-window.addEventListener('message', e => {
-  if (e.data?.type === 'set-theme' || e.data?.type === 'APPLY_THEME') applyTheme(e.data.theme);
-});
 
-(function autoResize() {
-  function notifyHeight() {
-    const root = document.querySelector('.widget-container') || document.body;
-    const h = Math.ceil(Math.max(root.getBoundingClientRect().bottom, root.scrollHeight));
-    window.parent.postMessage({ type: 'widget-resize', height: h }, '*');
-  }
-  window.addEventListener('load', () => setTimeout(notifyHeight, 120));
-  new ResizeObserver(notifyHeight).observe(document.documentElement);
-})();
+loadSavedState();
+whenReady('Chart', () => document.fonts.ready.then(initCharts), 'chart-zone');

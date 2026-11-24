@@ -1,24 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <link rel="stylesheet" href="./css/lumi-runtime.css" />
-  <link rel="stylesheet" href="./css/lumi-surface-button-fallbacks.css" />
-  <link rel="stylesheet" href="./css/radar.css" />
-
-  <script src="./js/artifact-state-bridge.js" defer></script>
-  <script src="./js/lumi-canvas-guard.js" defer></script>
-  <script src="./js/lumi-os-theme-init.js" defer></script>
-  <script src="./js/lumi-a11y-normalizer.js" defer></script>
-  <script src="./js/radar.js" defer></script>
-  <script src="./js/luminous-slider-normalizer.js" defer></script>
-
-  
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>七邊形勢力戰力雷達圖</title>
-  <!-- Chart.js 4.4.1 -->
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"
     onerror="let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';document.head.appendChild(s)"></script>
+
+  <link rel="stylesheet" href="./css/radar.css">
 </head>
 <body>
   <div class="widget-container">
@@ -28,22 +18,18 @@
         <p class="lumi-chart-subtitle">多維度戰力矩陣比較與戰術偏向分析</p>
       </div>
 
-      <!-- Canvas Viewport Wrapper -->
       <div class="widget-viewport" id="chart-zone">
         <div class="widget-viewport-inner">
-          <canvas id="radarCanvas" role="application" aria-label="超自然勢力 7 邊形戰力雷達對比. Use Left and Right arrow keys to navigate data points."></canvas>
+          <canvas id="radarCanvas"></canvas>
         </div>
       </div>
 
-      <!-- Legend -->
       <div class="lumi-chart-legend" id="radarLegend" aria-hidden="true"></div>
 
-      <!-- Tactical Tooltip Banner -->
       <div class="tactical-panel" id="tacticalBanner">
         <div><span>戰術情報:</span> 請選擇勢力或懸停戰力節點以檢視詳細分析。</div>
       </div>
 
-      <!-- Interactive Controls -->
       <div class="controls-deck">
         <div>
           <div class="controls-row-title">選擇比對勢力 (最多 3 項)</div>
@@ -57,5 +43,7 @@
       </div>
     </div>
   </div>
+
+  <script src="./js/radar.js"></script>
 </body>
 </html>
