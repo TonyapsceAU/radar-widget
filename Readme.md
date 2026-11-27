@@ -12,3 +12,31 @@ https://share.gemini.google/fmeM8CuUrXYw
         - re-name
         - discriptions
     - add and remove factions
+
+
+
+
+# Features
+- json
+    - system configs : system settings
+    - radar configs : factions, classes , metrics and sub-metrics
+    - datas : datas
+- radar 
+    - display
+        - intail
+            - point and show
+            - detail intail
+        - compares
+            - factions
+            - metrics
+- sub radar
+- 3d 
+- editor
+    - edit values (slider)
+    - edit "METRICS"
+        - add and remove "METRICS" ,(allow more than 7 axis)
+        - re-name
+        - discriptions
+    - add and remove factions
+
+is it posible to draw beond the graph (to display the power is out of chart/out of the world)

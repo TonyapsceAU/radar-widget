@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "limits": {
+    "maxSelectedFactions": 3,
+    "minActiveMetrics": 3,
+    "scoreMin": 0,
+    "scoreMax": 10,
+    "scoreStep": 1,
+    "classHeightMin": 1,
+    "classHeightMax": 10,
+    "classHeightStep": 1
+  },
+  "defaults": {
+    "activeFactionClasses": {
+      "mage-order": "apprentice",
+      "wolverine-clan": "cub-blooded"
+    },
+    "subMetricCalculation": "weighted",
+    "classHeightMode": "display"
+  }
+}
