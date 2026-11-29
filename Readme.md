@@ -27,6 +27,7 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ system configs : system settings
         ✅ radar configs : factions, classes , metrics and sub-metrics
         ✅ datas : datas
+            - different level/classes(current scores/*.json only have the valuse of all faction's all branch's valuse , missing classes )
     ✅ implement json format
 - radar 
     ✅ basic display
@@ -37,6 +38,10 @@ https://share.gemini.google/fmeM8CuUrXYw
             ✅ systems and branches (including branches from one system)
             ✅ metrics
     ✅ sub radar
+    - expand mode : radar of all sub metrics
+    - different levels
+        - can compare with different factions's different baranch's differen classes
+            - but not crowd with huge piles of buttons
     - 3d 
 - editor
     - edit values (slider)
