@@ -3,6 +3,9 @@
   "name": "狼人",
   "colorIndex": 5,
   "desc": "天生具備強大野性肉體與精神壓迫，擅長以獸潮與群體頻段作戰；不同部落各自悟出不同情緒與作戰風格，高階分化為御獸戰術（首領）與情緒操控（祭司）。",
+  "scoreProfileNames": {
+    "werewolf-pack-standard": "狼人標準型"
+  },
   "classes": [
     {
       "id": "werewolf-beast",

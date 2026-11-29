@@ -3,6 +3,9 @@
   "name": "鍊金／魔導",
   "colorIndex": 1,
   "desc": "透過機械改造、藥劑煉金或雙修融合突破凡人極限，從見習生一路邁向機械飛升、賢者之石或人形重裝巔峰。",
+  "scoreProfileNames": {
+    "arcanotech-artifact": "魔導器具"
+  },
   "classes": [
     {
       "id": "arcanotech-intern",

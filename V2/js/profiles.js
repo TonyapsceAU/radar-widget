@@ -42,6 +42,8 @@ export async function loadRadarData() {
 
 export function getVariantName(faction, variantId) {
   const definition = faction.definition;
+  const profileName = definition.scoreProfileNames && definition.scoreProfileNames[variantId];
+  if (profileName) return profileName;
   const normalizedId = variantId.replace(/-school$/, '');
   const variant = [...(definition.classes || []), ...(definition.branches || [])]
     .find((item) => item.id === variantId || item.id === normalizedId);
@@ -50,34 +52,49 @@ export function getVariantName(faction, variantId) {
     : variantId.replace(/(^|-)([a-z])/g, (_, separator, letter) => `${separator}${letter.toUpperCase()}`).replace(/-/g, ' ');
 }
 
+export function getProfileKey(factionId, variantId) {
+  return `${factionId}:${variantId}`;
+}
+
+export function getSelectableProfiles(data) {
+  return data.factions.flatMap((faction) =>
+    Object.keys(faction.scores.classes || {}).map((variantId) => ({
+      factionId: faction.definition.id,
+      variantId,
+      key: getProfileKey(faction.definition.id, variantId),
+      label: `${faction.definition.name} · ${getVariantName(faction, variantId)}`
+    }))
+  );
+}
+
 export function createDefaultState(data) {
-  const maxFactions = data.systemConfig.limits.maxSelectedFactions;
+  const maxProfiles = data.systemConfig.limits.maxSelectedFactions;
   const configuredDefaults = data.systemConfig.defaults.activeFactionClasses || {};
-  const factionsById = new Map(data.factions.map((faction) => [faction.definition.id, faction]));
-  const activeFactions = Object.keys(configuredDefaults)
-    .filter((factionId) => factionsById.has(factionId))
-    .slice(0, maxFactions);
+  const selectableProfiles = getSelectableProfiles(data);
+  const activeProfiles = [];
+  const addProfile = (profile) => {
+    if (profile && activeProfiles.length < maxProfiles &&
+      !activeProfiles.some((active) => active.key === profile.key)) {
+      activeProfiles.push(profile);
+    }
+  };
 
-  for (const faction of data.factions) {
-    if (activeFactions.length >= Math.min(2, maxFactions)) break;
-    const factionId = faction.definition.id;
-    if (!activeFactions.includes(factionId)) activeFactions.push(factionId);
-  }
-
-  const activeClasses = {};
-  data.factions.forEach((faction) => {
-    const factionId = faction.definition.id;
-    const variants = Object.keys(faction.scores.classes || {});
-    if (variants.length === 0) return;
-    const configuredVariant = configuredDefaults[factionId];
-    activeClasses[factionId] = variants.includes(configuredVariant)
-      ? configuredVariant
-      : variants[0];
+  Object.entries(configuredDefaults).forEach(([factionId, variantId]) => {
+    const configuredProfile = selectableProfiles.find((profile) =>
+      profile.factionId === factionId && profile.variantId === variantId);
+    addProfile(configuredProfile || selectableProfiles.find((profile) => profile.factionId === factionId));
   });
 
+  for (const faction of data.factions) {
+    const factionId = faction.definition.id;
+    if (!activeProfiles.some((profile) => profile.factionId === factionId)) {
+      addProfile(selectableProfiles.find((profile) => profile.factionId === factionId));
+    }
+    if (activeProfiles.length >= Math.min(2, maxProfiles)) break;
+  }
+
   return {
-    activeFactions,
-    activeClasses,
+    activeProfiles: activeProfiles.map(({ factionId, variantId }) => ({ factionId, variantId })),
     enabledMetrics: data.metrics.filter((metric) => metric.enabled !== false).map((metric) => metric.id),
     selectedMetricId: null
   };

@@ -3,6 +3,9 @@
   "name": "血族",
   "colorIndex": 3,
   "desc": "活躍於內陸帝國陰影的古老貴族，「靈肉合一」免疫被動精神操控，擅長腐蝕貴族、瘟疫與血僕海滲透。",
+  "scoreProfileNames": {
+    "blood-noble": "血族貴族"
+  },
   "classes": [
     {
       "id": "blood-thrall",

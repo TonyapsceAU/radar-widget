@@ -34,7 +34,7 @@ https://share.gemini.google/fmeM8CuUrXYw
             ✅ point and show
             ✅ detail intail
         ✅ compares
-            ✅ factions
+            ✅ systems and branches (including branches from one system)
             ✅ metrics
     ✅ sub radar
     - 3d 
@@ -46,12 +46,6 @@ https://share.gemini.google/fmeM8CuUrXYw
         - discriptions
     - add and remove factions
 
-# Road Map
-    - should allow user to compare same faction's different barnch
-        - all branch options on 選擇比對勢力
-    - faction is actuall 體系 not 勢力
-    - text of 主指標篩選 out of bound
-
 
 # Structur
 
@@ -60,13 +54,13 @@ system-config.json{
 
   
   "limits": {系統數值與操作限制
-    "maxSelectedFactions":  雷達圖上同時最多可選擇比較的勢力數量,
+    "maxSelectedFactions":  雷達圖上同時最多可選擇比較的體系／分支數量,
     "minActiveMetrics":     雷達圖最少需保留的啟用維度數量（至少 3 軸才能構成多邊形）,
     "scoreMin":             單項指標分數的預設最小值,
     "scoreMax":             單項指標分數的常規上限（超過此值可視為「超界／破表」）,
     "scoreStep":            編輯器調整分數滑桿時的最小步進單位
-    "classHeightMin":       勢力職業／階級「高度（強度層級）」的最小值,
-    "classHeightMax":       勢力職業／階級「高度（強度層級）」的常規最大值,
+    "classHeightMin":       體系職業／階級「高度（強度層級）」的最小值,
+    "classHeightMax":       體系職業／階級「高度（強度層級）」的常規最大值,
     "classHeightStep":      編輯器調整階級高度滑桿時的步進單位
   },
 
@@ -85,9 +79,9 @@ different branch will effect differnt metrics valuse
 
 data/
 ├── system-config.json     # 系統設定
-├── radar-manifest.json    # 雷達資料入口（指向指標、勢力定義與分數檔）
+├── radar-manifest.json    # 雷達資料入口（指向指標、體系定義與分數檔）
 ├── metrics.json           # 6 大主指標與 24 個次級指標
-├── factions/              # 勢力名稱、階級與分支定義
-└── scores/                # 各勢力階級／分支的主指標與子指標分數
+├── factions/              # 體系名稱、階級與分支定義
+└── scores/                # 各體系階級／分支的主指標與子指標分數
 
-V2 會從 `radar-manifest.json` 載入其餘 JSON；請透過本機網站伺服器開啟 `V2/index.html`，避免瀏覽器封鎖 `file://` 的資料請求。
+體系定義可用 `scoreProfileNames` 為分數檔中未直接對應階級／分支 ID 的比較項提供顯示名稱。V2 會從 `radar-manifest.json` 載入其餘 JSON；請透過本機網站伺服器開啟 `V2/index.html`，避免瀏覽器封鎖 `file://` 的資料請求。

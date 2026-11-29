@@ -19,21 +19,19 @@ function waitForChart(data, state, tries = 100) {
       .then(() => document.fonts.ready)
       .then(() => {
         const handlers = {
-          onToggleFaction(factionId) {
-            const isSelected = state.activeFactions.includes(factionId);
-            if (isSelected) {
-              if (state.activeFactions.length > 1) {
-                state.activeFactions = state.activeFactions.filter((id) => id !== factionId);
-              }
+          onToggleProfile(profile) {
+            const selectedIndex = state.activeProfiles.findIndex((active) =>
+              active.factionId === profile.factionId && active.variantId === profile.variantId);
+            if (selectedIndex !== -1) {
+              if (state.activeProfiles.length > 1) state.activeProfiles.splice(selectedIndex, 1);
             } else {
               const maxSelected = data.systemConfig.limits.maxSelectedFactions;
-              if (state.activeFactions.length >= maxSelected) state.activeFactions.shift();
-              state.activeFactions.push(factionId);
+              if (state.activeProfiles.length >= maxSelected) state.activeProfiles.shift();
+              state.activeProfiles.push({
+                factionId: profile.factionId,
+                variantId: profile.variantId
+              });
             }
-            handleStateChange();
-          },
-          onSelectClass(factionId, variantId) {
-            state.activeClasses[factionId] = variantId;
             handleStateChange();
           },
           onToggleMetric(metricId) {

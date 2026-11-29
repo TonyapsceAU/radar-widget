@@ -1,47 +1,24 @@
-import { getVariantName } from './profiles.js';
+import { getSelectableProfiles } from './profiles.js';
 
 export function renderControls(data, state, handlers) {
-  const factionContainer = document.getElementById('systemChips');
-  if (factionContainer) {
-    factionContainer.replaceChildren();
-    data.factions.forEach((faction) => {
-      const { id, name } = faction.definition;
-      const isSelected = state.activeFactions.includes(id);
+  const profileContainer = document.getElementById('profileOptions');
+  if (profileContainer) {
+    profileContainer.replaceChildren();
+    getSelectableProfiles(data).forEach((profile) => {
+      const isSelected = state.activeProfiles.some((active) =>
+        active.factionId === profile.factionId && active.variantId === profile.variantId);
       const button = document.createElement('button');
       button.className = `lumi-chip ${isSelected ? 'is-active' : ''}`;
       button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-      button.textContent = name;
-      button.addEventListener('click', () => handlers.onToggleFaction(id));
-      factionContainer.appendChild(button);
+      button.textContent = profile.label;
+      button.addEventListener('click', () => handlers.onToggleProfile(profile));
+      profileContainer.appendChild(button);
     });
   }
 
-  const profileContainer = document.getElementById('factionProfiles');
-  if (profileContainer) {
-    profileContainer.replaceChildren();
-    state.activeFactions.forEach((factionId) => {
-      const faction = data.factions.find((item) => item.definition.id === factionId);
-      if (!faction) return;
-
-      const label = document.createElement('label');
-      label.className = 'profile-select';
-      const title = document.createElement('span');
-      title.textContent = faction.definition.name;
-      const select = document.createElement('select');
-      select.setAttribute('aria-label', `${faction.definition.name}評比階級或分支`);
-
-      Object.keys(faction.scores.classes || {}).forEach((variantId) => {
-        const option = document.createElement('option');
-        option.value = variantId;
-        option.textContent = getVariantName(faction, variantId);
-        option.selected = state.activeClasses[factionId] === variantId;
-        select.appendChild(option);
-      });
-
-      select.addEventListener('change', () => handlers.onSelectClass(factionId, select.value));
-      label.append(title, select);
-      profileContainer.appendChild(label);
-    });
+  const compareTitle = document.getElementById('profileOptionsTitle');
+  if (compareTitle) {
+    compareTitle.textContent = `選擇比較體系／分支（最多 ${data.systemConfig.limits.maxSelectedFactions} 項）`;
   }
 
   const metricContainer = document.getElementById('metricToggles');

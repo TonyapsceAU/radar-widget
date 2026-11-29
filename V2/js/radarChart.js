@@ -62,13 +62,12 @@ function getScore(data, faction, variantId, metric, subMetric) {
 function buildChartData(data, state) {
   const tokens = getChartTokens();
   const metrics = getVisibleMetrics(data, state);
-  const datasets = state.activeFactions.map((factionId) => {
-    const faction = data.factions.find((item) => item.definition.id === factionId);
+  const datasets = state.activeProfiles.map((profile, profileIndex) => {
+    const faction = data.factions.find((item) => item.definition.id === profile.factionId);
     if (!faction) return null;
-    const variantId = state.activeClasses[factionId];
+    const variantId = profile.variantId;
     const variantName = getVariantName(faction, variantId);
-    const colorIndex = faction.definition.colorIndex || 0;
-    const color = tokens.series[colorIndex % tokens.series.length];
+    const color = tokens.series[profileIndex % tokens.series.length];
     const chartData = metrics.map((metric) => {
       const parentMetric = state.selectedMetricId
         ? data.metrics.find((item) => item.id === state.selectedMetricId)
@@ -88,7 +87,7 @@ function buildChartData(data, state) {
       pointRadius: 4,
       pointHoverRadius: 6,
       pointHoverBorderWidth: 2,
-      _factionId: factionId,
+      _factionId: profile.factionId,
       _variantId: variantId
     };
   }).filter(Boolean);
@@ -204,11 +203,10 @@ export function renderLegend(data, state) {
   const tokens = getChartTokens();
   legendContainer.replaceChildren();
 
-  state.activeFactions.forEach((factionId) => {
-    const faction = data.factions.find((item) => item.definition.id === factionId);
+  state.activeProfiles.forEach((profile, profileIndex) => {
+    const faction = data.factions.find((item) => item.definition.id === profile.factionId);
     if (!faction) return;
-    const colorIndex = faction.definition.colorIndex || 0;
-    const color = tokens.series[colorIndex % tokens.series.length];
+    const color = tokens.series[profileIndex % tokens.series.length];
     const item = document.createElement('div');
     item.className = 'lumi-legend-item';
 
@@ -218,7 +216,7 @@ export function renderLegend(data, state) {
 
     const label = document.createElement('span');
     label.className = 'lumi-legend-label';
-    label.textContent = `${faction.definition.name} · ${getVariantName(faction, state.activeClasses[factionId])}`;
+    label.textContent = `${faction.definition.name} · ${getVariantName(faction, profile.variantId)}`;
     item.append(dot, label);
     legendContainer.appendChild(item);
   });

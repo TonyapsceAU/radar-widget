@@ -3,6 +3,9 @@
   "name": "畸變海族",
   "colorIndex": 4,
   "desc": "深海與海岸線的蜂巢群體生物，低階無自我意識，靠吞噬與基因重組適應戰場，直至高階誕生獨立意識；不同海潮代表古神在各維度進行的深淵實驗。",
+  "scoreProfileNames": {
+    "sea-collective": "畸變海族集群型"
+  },
   "classes": [
     {
       "id": "sea-mutant",
