@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "metrics": "./metrics.json",
+  "factions": [
+    {
+      "id": "mage-order",
+      "definition": "./factions/mage-order.json",
+      "scores": "./scores/mage-order.json"
+    },
+    {
+      "id": "alchemy-arcanotech",
+      "definition": "./factions/alchemy-arcanotech.json",
+      "scores": "./scores/alchemy-arcanotech.json"
+    },
+    {
+      "id": "werewolf-pack",
+      "definition": "./factions/werewolf-pack.json",
+      "scores": "./scores/werewolf-pack.json"
+    },
+    {
+      "id": "blood-clan",
+      "definition": "./factions/blood-clan.json",
+      "scores": "./scores/blood-clan.json"
+    },
+    {
+      "id": "aberrant-sea-clan",
+      "definition": "./factions/aberrant-sea-clan.json",
+      "scores": "./scores/aberrant-sea-clan.json"
+    },
+    {
+      "id": "mythic-species",
+      "definition": "./factions/mythic-species.json",
+      "scores": "./scores/mythic-species.json"
+    }
+  ]
+}

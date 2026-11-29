@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "factionId": "mythic-species",
+  "classes": {
+    "mythic-apex": {
+      "energy-sustainability": {
+        "value": 10.0,
+        "subMetrics": {
+          "core-energy-pool": 10.0,
+          "recharge-regeneration-rate": 10.0,
+          "transduction-efficiency": 10.0,
+          "consumable-load-adaptivity": 10.0
+        }
+      },
+      "strike-quality-penetration": {
+        "value": 9.75,
+        "subMetrics": {
+          "peak-burst-power": 10.0,
+          "penetration-deconstruction": 10.0,
+          "sustained-pressure-firepower": 9.0,
+          "authority-law-interference": 10.0
+        }
+      },
+      "tempo-processing-load": {
+        "value": 8.5,
+        "subMetrics": {
+          "activation-latency": 8.0,
+          "multithreading-parallel-control": 8.5,
+          "recovery-backlash-resilience": 9.0,
+          "interrupt-resistance-chain-tempo": 8.5
+        }
+      },
+      "spatial-boundary-vector-control": {
+        "value": 9.75,
+        "subMetrics": {
+          "effective-range-reach": 9.5,
+          "aoe-scale-domain-coverage": 10.0,
+          "trajectory-spatial-vector": 9.5,
+          "environmental-adaptation-alteration": 10.0
+        }
+      },
+      "structural-hardiness-resilience": {
+        "value": 10.0,
+        "subMetrics": {
+          "ward-external-armor": 10.0,
+          "physical-somatic-tolerance": 10.0,
+          "regenerative-phase-shift-repair": 10.0,
+          "undying-system-purge": 10.0
+        }
+      },
+      "information-dominance-tactical-utility": {
+        "value": 9.38,
+        "subMetrics": {
+          "scouting-deconstruction": 10.0,
+          "stealth-countermeasures": 8.5,
+          "crowd-control-mind-erasure": 10.0,
+          "tactical-versatility-strategy": 9.0
+        }
+      }
+    }
+  }
+}

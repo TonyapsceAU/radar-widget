@@ -8,6 +8,8 @@ export const ALL_METRICS = [
   "穩定代價比"
 ];
 
+// 每個作戰系統的雷達圖資料、圖例顏色順序及文字摘要。
+// scores 陣列的每個數值依序對應 ALL_METRICS 中的指標。
 export const SYSTEM_PROFILES = {
   "女性高階魔法": {
     scores: [9, 5, 7, 4, 8, 7, 4],

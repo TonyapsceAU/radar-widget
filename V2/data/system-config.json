@@ -5,7 +5,7 @@
     "minActiveMetrics": 3,
     "scoreMin": 0,
     "scoreMax": 10,
-    "scoreStep": 1,
+    "scoreStep": 0.5,
     "classHeightMin": 1,
     "classHeightMax": 10,
     "classHeightStep": 1

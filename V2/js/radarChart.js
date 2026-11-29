@@ -2,6 +2,7 @@ import { ALL_METRICS, SYSTEM_PROFILES } from './profiles.js';
 
 let radarChart = null;
 
+// 從 CSS 自訂屬性取得字型與圖表配色，讓圖表外觀跟隨主題。
 function getChartTokens() {
   const cs = getComputedStyle(document.documentElement);
   return {
@@ -41,6 +42,7 @@ function getChartTokens() {
 
 function buildChartData(state) {
   const tokens = getChartTokens();
+  // labels 與各資料集的數值都必須依相同順序篩選，否則指標名稱會對錯分數。
   const labels = ALL_METRICS.filter((_, idx) => state.enabledMetrics[idx]);
 
   const datasets = state.activeSystems.map((sysName) => {
@@ -69,6 +71,7 @@ function buildChartData(state) {
 function enableChartKeyboardA11y(chart) {
   const cv = chart && chart.canvas;
   if (!cv || cv.dataset.chartKeyBound) return;
+  // 設定 canvas 可由鍵盤聚焦，並標示其為互動式圖表。
   cv.dataset.chartKeyBound = '1';
   cv.setAttribute('tabindex', '0');
   cv.setAttribute('role', 'application');
@@ -76,6 +79,7 @@ function enableChartKeyboardA11y(chart) {
 
   let live = document.getElementById('radar-chart-live');
   if (!live) {
+    // 建立螢幕閱讀器專用的即時訊息區，不會在畫面上占用版面。
     live = document.createElement('div');
     live.id = 'radar-chart-live';
     live.setAttribute('role', 'status');
@@ -91,6 +95,7 @@ function enableChartKeyboardA11y(chart) {
     if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'].includes(e.key)) return;
 
     if (e.key === 'Escape') {
+      // Escape 清除目前選取與提示框。
       idx = -1;
       chart.setActiveElements([]);
       if (chart.tooltip) chart.tooltip.setActiveElements([], { x: 0, y: 0 });
@@ -105,12 +110,14 @@ function enableChartKeyboardA11y(chart) {
     const steps = [];
     const len = Math.max(...visDs.map((d) => dsList[d].data.length));
     for (let i = 0; i < len; i++) {
+      // 每個步驟包含指定指標軸上的所有可見資料集。
       steps.push(visDs.filter((d) => dsList[d].data[i] != null).map((d) => ({ datasetIndex: d, index: i })));
     }
 
     if (!steps.length) return;
     e.preventDefault();
 
+    // 方向鍵循環移動，Home／End 跳至首尾指標。
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') idx = (idx + 1) % steps.length;
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') idx = idx <= 0 ? steps.length - 1 : idx - 1;
     else if (e.key === 'Home') idx = 0;

@@ -1,0 +1,197 @@
+{
+"version": 1,
+"metrics": [
+    {
+    "id": "energy-sustainability",
+    "name": "能量容量與戰術續航",
+    "desc": "個體進行持續交戰、過載輸出與後勤自給的底層資源總量與轉換效率。",
+    "enabled": true,
+    "subMetrics": [
+        {
+        "id": "core-energy-pool",
+        "name": "核心儲備總量",
+        "desc": "魔力容量、魔素/晶核能源儲量、賢者之石/能量儲備量、血核質能容量、無機物能量萃取率、生物質能儲量。",
+        "weight": 0.25
+        },
+        {
+        "id": "recharge-regeneration-rate",
+        "name": "自給與恢復速率",
+        "desc": "回能速率、吸血恢復率、自體閉環供能系統、耗材自給率、微觀質能轉化率（吸收外界熱能/靈魂）。",
+        "weight": 0.25
+        },
+        {
+        "id": "transduction-efficiency",
+        "name": "轉換與導能效率",
+        "desc": "資源轉換率、靜/動能轉換率、等價交換損耗率、導魔劑熱散逸率、形態躍遷能量消耗比。",
+        "weight": 0.25
+        },
+        {
+        "id": "consumable-load-adaptivity",
+        "name": "補給相容與過載耐受",
+        "desc": "藥劑/魔晶補給耐受、多源能源相容性、藥物過載與毒性負載、劣質替代品轉化率。",
+        "weight": 0.25
+        }
+    ]
+    },
+    {
+    "id": "strike-quality-penetration",
+    "name": "打擊品質與概念貫穿",
+    "desc": "單位時間內造成的物理、元素、微觀分子解離或概念級破壞的峰值與穿透力。",
+    "enabled": true,
+    "subMetrics": [
+        {
+        "id": "peak-burst-power",
+        "name": "瞬時爆發峰值",
+        "desc": "瞬時爆發 (Burst Capacity)、瞬時爆發衝壓 (Overdrive)、瞬間輸出功率 (Burst Wattage)、肌肉爆發與咬合力。",
+        "weight": 0.25
+        },
+        {
+        "id": "penetration-deconstruction",
+        "name": "防禦貫穿與解離強度",
+        "desc": "破甲與穿透、萬物解析與解構（分子/化學鍵解離）、血晶切割強度、弱點標定打擊。",
+        "weight": 0.25
+        },
+        {
+        "id": "sustained-pressure-firepower",
+        "name": "飽和度與持續壓制",
+        "desc": "基礎威力、持續傷害 (DoT)、飽和交叉火力密度、屬性轉換靈活性、獸潮/血僕飽和衝鋒。",
+        "weight": 0.25
+        },
+        {
+        "id": "authority-law-interference",
+        "name": "權柄與規則干涉",
+        "desc": "始祖權柄連結、血威絕對階級壓制、權柄雛形竊取/模仿、規則排異與干涉。",
+        "weight": 0.25
+        }
+    ]
+    },
+    {
+    "id": "tempo-processing-load",
+    "name": "戰術節奏與頻寬負載",
+    "desc": "發動打擊的反應時長、多線操作的思維頻寬、組件/神經過載耐受與冷卻僵直。",
+    "enabled": true,
+    "subMetrics": [
+        {
+        "id": "activation-latency",
+        "name": "前搖與施法/啟動延遲",
+        "desc": "吟唱前搖、陣式免描繪度、訊號延遲與傳導速率、神經義肢延遲 (Neural Latency)、指令延遲。",
+        "weight": 0.25
+        },
+        {
+        "id": "multithreading-parallel-control",
+        "name": "多線平行運算與微操",
+        "desc": "併發符文執行數、浮游單元平行微操數、多目標追蹤鎖定、獸潮/血僕節點連線容量與微操精細度。",
+        "weight": 0.25
+        },
+        {
+        "id": "recovery-backlash-resilience",
+        "name": "冷卻、後搖與反噬",
+        "desc": "施法後搖/CD、術式反噬承受與轉嫁、思維過載耐性、心靈反噬豁免、靈魂諧振排斥率。",
+        "weight": 0.25
+        },
+        {
+        "id": "interrupt-resistance-chain-tempo",
+        "name": "打斷抗性與連招節奏",
+        "desc": "壓制與打斷抗性（鋼鐵專注）、連招壓制節奏、動態反射與閃避率、戰鬥中模組切換/熱開關速度。",
+        "weight": 0.25
+        }
+    ]
+    },
+    {
+    "id": "spatial-boundary-vector-control",
+    "name": "空間邊界與打擊軸線",
+    "desc": "打擊與影響力所能覆蓋的物理/精神體積、打擊彈道靈活性以及地形/環境掌控力。",
+    "enabled": true,
+    "subMetrics": [
+        {
+        "id": "effective-range-reach",
+        "name": "有效射程與打擊視界",
+        "desc": "有效射程（視距內 vs 超視距）、血僕/無人機通訊與中繼半徑、落單追獵半徑。",
+        "weight": 0.25
+        },
+        {
+        "id": "aoe-scale-domain-coverage",
+        "name": "覆蓋面積與規模",
+        "desc": "覆蓋面積（單體/小隊/軍團/城池級）、精神共振覆蓋率、狂亂/精神污染輻射半徑、環境異化半徑。",
+        "weight": 0.25
+        },
+        {
+        "id": "trajectory-spatial-vector",
+        "name": "立體彈道與空間軸線",
+        "desc": "曲射/無視障礙空間召喚、非預設打擊（獨立軌跡）、立體交叉火力網、領域移動。",
+        "weight": 0.25
+        },
+        {
+        "id": "environmental-adaptation-alteration",
+        "name": "地形重塑與環境主場化",
+        "desc": "水文地形流體重塑（沼澤/水下化）、極端天候利用（濃霧/暴雪）、茂密森林/暗夜潛行。",
+        "weight": 0.25
+        }
+    ]
+    },
+    {
+    "id": "structural-hardiness-resilience",
+    "name": "結構硬度與生存韌性",
+    "desc": "承受物理/元素打擊、精神侵蝕、自我修復再生以及極限生存的防禦體系。",
+    "enabled": true,
+    "subMetrics": [
+        {
+        "id": "ward-external-armor",
+        "name": "護盾與外部裝甲",
+        "desc": "結界/護盾強度、機械結構防護係數、皮下角質/複合裝甲防禦力、記憶合金修復率、立體防禦網。",
+        "weight": 0.25
+        },
+        {
+        "id": "physical-somatic-tolerance",
+        "name": "本體硬度與承載極限",
+        "desc": "本體耐受度、骨架/肌肉撕裂抗性、衝擊吸收與震動消散、節點扭力極限、熱應力與金屬疲勞。",
+        "weight": 0.25
+        },
+        {
+        "id": "regenerative-phase-shift-repair",
+        "name": "組織再生與相變修復",
+        "desc": "組織超常自癒、細胞再生速度、形態相變（局部血霧/非實體化）、極速形態躍遷/融合、機械旁路切換。",
+        "weight": 0.25
+        },
+        {
+        "id": "undying-system-purge",
+        "name": "不朽、抗性與根基",
+        "desc": "抗性與解控、生物排斥/毒性耐受、魔力過載抗性、銀/聖術抗性、再生與重組根除閾值、核心備用錨點。",
+        "weight": 0.25
+        }
+    ]
+    },
+    {
+    "id": "information-dominance-tactical-utility",
+    "name": "資訊感知與戰術主導",
+    "desc": "獲取戰場情報、破譯敵方機制、隱蔽自身波幅以及在戰術/戰略層面引導局勢的能力。",
+    "enabled": true,
+    "subMetrics": [
+        {
+        "id": "scouting-deconstruction",
+        "name": "情報偵查與解構破譯",
+        "desc": "情報與感知、解構與破譯速度、萬物解析/解構眼、全景掃描解析度、敵情偵察與情報黑箱。",
+        "weight": 0.25
+        },
+        {
+        "id": "stealth-countermeasures",
+        "name": "匿蹤、擬態與防衛",
+        "desc": "靈魂波幅零化、共鳴吞噬半徑、偽裝與擬態、反干擾與EMI屏蔽、痕跡消除與反追蹤。",
+        "weight": 0.25
+        },
+        {
+        "id": "crowd-control-mind-erasure",
+        "name": "控場與心靈侵蝕",
+        "desc": "戰場控場 (CC)、情感植入/恐慌連鎖、靈魂覆寫、認知破壞與狂亂、契約與意志奴役。",
+        "weight": 0.25
+        },
+        {
+        "id": "tactical-versatility-strategy",
+        "name": "戰術彈性與機制解題",
+        "desc": "派系廣度、臨場配方研發/戰場應變煉成、補給線切斷與誘敵、代際疊代（基因補丁編譯）、連鎖災厄潛力。",
+        "weight": 0.25
+        }
+    ]
+    }
+]
+}

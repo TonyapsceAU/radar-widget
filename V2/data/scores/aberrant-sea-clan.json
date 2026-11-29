@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "factionId": "aberrant-sea-clan",
+  "classes": {
+    "sea-collective": {
+      "energy-sustainability": {
+        "value": 9.5,
+        "subMetrics": {
+          "core-energy-pool": 9.5,
+          "recharge-regeneration-rate": 10.0,
+          "transduction-efficiency": 8.5,
+          "consumable-load-adaptivity": 10.0
+        }
+      },
+      "strike-quality-penetration": {
+        "value": 8.0,
+        "subMetrics": {
+          "peak-burst-power": 8.0,
+          "penetration-deconstruction": 7.5,
+          "sustained-pressure-firepower": 9.5,
+          "authority-law-interference": 7.0
+        }
+      },
+      "tempo-processing-load": {
+        "value": 5.88,
+        "subMetrics": {
+          "activation-latency": 5.5,
+          "multithreading-parallel-control": 8.5,
+          "recovery-backlash-resilience": 4.5,
+          "interrupt-resistance-chain-tempo": 5.0
+        }
+      },
+      "spatial-boundary-vector-control": {
+        "value": 7.88,
+        "subMetrics": {
+          "effective-range-reach": 6.0,
+          "aoe-scale-domain-coverage": 9.5,
+          "trajectory-spatial-vector": 6.5,
+          "environmental-adaptation-alteration": 9.5
+        }
+      },
+      "structural-hardiness-resilience": {
+        "value": 8.5,
+        "subMetrics": {
+          "ward-external-armor": 8.0,
+          "physical-somatic-tolerance": 8.5,
+          "regenerative-phase-shift-repair": 9.5,
+          "undying-system-purge": 8.0
+        }
+      },
+      "information-dominance-tactical-utility": {
+        "value": 7.25,
+        "subMetrics": {
+          "scouting-deconstruction": 5.5,
+          "stealth-countermeasures": 7.5,
+          "crowd-control-mind-erasure": 7.0,
+          "tactical-versatility-strategy": 9.0
+        }
+      }
+    }
+  }
+}
