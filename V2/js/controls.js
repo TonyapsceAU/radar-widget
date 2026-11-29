@@ -1,10 +1,12 @@
 import { getSelectableProfiles } from './profiles.js';
 
+// 依資料清單與目前狀態重建比較選項及指標篩選按鈕。
 export function renderControls(data, state, handlers) {
   const profileContainer = document.getElementById('profileOptions');
   if (profileContainer) {
     profileContainer.replaceChildren();
     getSelectableProfiles(data).forEach((profile) => {
+      // 每個比較按鈕代表一組體系／分支，因此同體系仍可選多個分支。
       const isSelected = state.activeProfiles.some((active) =>
         active.factionId === profile.factionId && active.variantId === profile.variantId);
       const button = document.createElement('button');
@@ -33,6 +35,7 @@ export function renderControls(data, state, handlers) {
       button.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
       button.textContent = metric.name;
       button.addEventListener('click', () => {
+        // 避免關閉指標後，雷達圖少於形成多邊形所需的軸數。
         if (isEnabled && state.enabledMetrics.length <= minActive) return;
         handlers.onToggleMetric(metric.id);
       });
@@ -46,6 +49,7 @@ export function renderChartNavigation(data, state, onBack) {
   const backButton = document.getElementById('chartBack');
   const selectedMetric = data.metrics.find((metric) => metric.id === state.selectedMetricId);
 
+  // 有選取主指標時顯示子指標頁名與返回按鈕，否則維持總覽提示。
   if (title) {
     title.textContent = selectedMetric
       ? `子指標：${selectedMetric.name}`
@@ -67,6 +71,7 @@ export function renderTacticalBanner(info) {
     return;
   }
 
+  // 使用文字節點呈現資料，避免描述文字被當成 HTML 插入。
   const title = document.createElement('span');
   title.textContent = `[${info.factionName} · ${info.variantName} · ${info.metricName}: ${info.score ?? '—'}/10]`;
   banner.append(title, document.createTextNode(` ${info.description || '尚無指標說明。'}`));

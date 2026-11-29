@@ -4,6 +4,7 @@ let radarChart = null;
 let radarData = null;
 let currentState = null;
 
+// 優先使用 CSS 主題色，並提供缺少變數時的安全預設值。
 function getChartTokens() {
   const cs = getComputedStyle(document.documentElement);
   return {
@@ -25,6 +26,7 @@ function getChartTokens() {
       cs.getPropertyValue('--chart-10').trim() || '#c84288'
     ],
     alpha(color, opacity) {
+      // 將主題色轉成半透明填色，支援常見的 hex 與 rgb 格式。
       if (typeof color !== 'string') return 'transparent';
       color = color.trim();
       if (color.charAt(0) === '#') {
@@ -43,6 +45,7 @@ function getChartTokens() {
 
 function getVisibleMetrics(data, state) {
   const selectedMetric = data.metrics.find((metric) => metric.id === state.selectedMetricId);
+  // 下鑽時顯示該主指標的子項；總覽只顯示目前啟用的主指標。
   return selectedMetric
     ? selectedMetric.subMetrics
     : data.metrics.filter((metric) => state.enabledMetrics.includes(metric.id));
@@ -56,9 +59,11 @@ function getScore(data, faction, variantId, metric, subMetric) {
     const value = metricScore.subMetrics && metricScore.subMetrics[subMetric.id];
     return Number.isFinite(value) ? value : null;
   }
+  // 主指標依設定以加權、平均或手動分數計算。
   return calculateMetricScore(data, metricScore, metric);
 }
 
+// 將目前檢視中的指標與已選體系／分支轉成 Chart.js 所需資料。
 function buildChartData(data, state) {
   const tokens = getChartTokens();
   const metrics = getVisibleMetrics(data, state);
@@ -67,8 +72,10 @@ function buildChartData(data, state) {
     if (!faction) return null;
     const variantId = profile.variantId;
     const variantName = getVariantName(faction, variantId);
+    // 每個比較項使用獨立顏色，包含同一體系的多個分支。
     const color = tokens.series[profileIndex % tokens.series.length];
     const chartData = metrics.map((metric) => {
+      // 子指標分數仍從所屬主指標的分數物件讀取。
       const parentMetric = state.selectedMetricId
         ? data.metrics.find((item) => item.id === state.selectedMetricId)
         : null;
@@ -95,6 +102,7 @@ function buildChartData(data, state) {
   return { labels: metrics.map((metric) => metric.name), datasets, metrics };
 }
 
+// 將圖表節點對應回描述資料，供戰術資訊區顯示。
 function getNodeInfo(dataset, metric, score) {
   const faction = radarData.factions.find((item) => item.definition.id === dataset._factionId);
   const variantName = getVariantName(faction, dataset._variantId);
@@ -113,6 +121,7 @@ function getNodeInfo(dataset, metric, score) {
   };
 }
 
+// 讓圖表可用鍵盤瀏覽，並透過隱藏即時區播報目前節點資訊。
 function enableChartKeyboardA11y(chart, onMetricSelect) {
   const canvas = chart && chart.canvas;
   if (!canvas || canvas.dataset.chartKeyBound) return;
@@ -123,6 +132,7 @@ function enableChartKeyboardA11y(chart, onMetricSelect) {
 
   let live = document.getElementById('radar-chart-live');
   if (!live) {
+    // 螢幕閱讀器專用的即時訊息區，不佔用可見版面。
     live = document.createElement('div');
     live.id = 'radar-chart-live';
     live.setAttribute('role', 'status');
@@ -137,6 +147,7 @@ function enableChartKeyboardA11y(chart, onMetricSelect) {
     if (event.defaultPrevented) return;
 
     if (event.key === 'Enter' || event.key === ' ') {
+      // 鍵盤選中主指標後可用 Enter／空白鍵開啟子指標檢視。
       if (index >= 0 && !currentState.selectedMetricId) {
         const metric = getVisibleMetrics(radarData, currentState)[index];
         if (metric) {
@@ -165,6 +176,7 @@ function enableChartKeyboardA11y(chart, onMetricSelect) {
     const steps = [];
     const maxLength = Math.max(...visibleDatasets.map((datasetIndex) => chartDatasets[datasetIndex].data.length));
     for (let pointIndex = 0; pointIndex < maxLength; pointIndex++) {
+      // 每次移動聚焦同一指標軸上的所有可見體系曲線。
       const active = visibleDatasets
         .filter((datasetIndex) => chartDatasets[datasetIndex].data[pointIndex] != null)
         .map((datasetIndex) => ({ datasetIndex, index: pointIndex }));
@@ -173,6 +185,7 @@ function enableChartKeyboardA11y(chart, onMetricSelect) {
     if (!steps.length) return;
     event.preventDefault();
 
+    // 方向鍵循環移動，Home／End 移至首尾，Escape 清除焦點提示。
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') index = (index + 1) % steps.length;
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') index = index <= 0 ? steps.length - 1 : index - 1;
     else if (event.key === 'Home') index = 0;
@@ -197,6 +210,7 @@ function enableChartKeyboardA11y(chart, onMetricSelect) {
   });
 }
 
+// 圖例使用與雷達資料集相同的顏色與體系／分支名稱。
 export function renderLegend(data, state) {
   const legendContainer = document.getElementById('radarLegend');
   if (!legendContainer) return;
@@ -222,6 +236,7 @@ export function renderLegend(data, state) {
   });
 }
 
+// 建立 Chart.js 雷達圖，並連結節點懸停、點選與鍵盤操作。
 export function initRadarChart(data, state, onNodeHover, onMetricSelect) {
   radarData = data;
   currentState = state;
@@ -235,6 +250,7 @@ export function initRadarChart(data, state, onNodeHover, onMetricSelect) {
   const context = canvas.getContext('2d');
   const chartData = buildChartData(data, state);
 
+  // 建立雷達圖並依系統設定套用分數範圍、工具提示及主題樣式。
   radarChart = new Chart(context, {
     type: 'radar',
     data: { labels: chartData.labels, datasets: chartData.datasets },
@@ -281,6 +297,7 @@ export function initRadarChart(data, state, onNodeHover, onMetricSelect) {
         if (metric) onNodeHover(getNodeInfo(dataset, metric, dataset.data[element.index]));
       },
       onClick(_, activeElements) {
+        // 只有總覽中的主指標節點會觸發子指標下鑽。
         if (currentState.selectedMetricId || !activeElements || activeElements.length === 0) return;
         const metric = getVisibleMetrics(radarData, currentState)[activeElements[0].index];
         if (metric) onMetricSelect(metric.id);
@@ -292,6 +309,7 @@ export function initRadarChart(data, state, onNodeHover, onMetricSelect) {
   renderLegend(data, state);
 }
 
+// 狀態改變時重建資料集並套用最新的主題色與分數範圍。
 export function updateRadarChart(data, state) {
   if (!radarChart) return;
   radarData = data;
@@ -311,6 +329,7 @@ export function updateRadarChart(data, state) {
   radarChart.options.scales.r.angleLines.color = tokens.gridColor;
   radarChart.options.scales.r.pointLabels.color = tokens.textColor;
 
+  // 更新資料與主題後重繪圖表，同步更新比較圖例。
   radarChart.update();
   renderLegend(data, state);
 }
