@@ -1,14 +1,11 @@
-import { ALL_METRICS, SYSTEM_PROFILES } from './profiles.js';
+const STORAGE_KEY = 'radar_widget_state_v2';
 
-// 所有儀表板設定統一儲存在這個 localStorage 鍵值下。
-const STORAGE_KEY = 'radar_widget_state_v1';
-
-// 載入並驗證已儲存的設定，避免舊資料或損壞資料影響畫面。
-export function loadSavedState(defaultState) {
-  // 先複製預設值，再在需要時覆蓋有效欄位，避免直接修改預設物件。
+export function loadSavedState(defaultState, data) {
   const nextState = {
-    activeSystems: [...defaultState.activeSystems],
-    enabledMetrics: [...defaultState.enabledMetrics]
+    activeFactions: [...defaultState.activeFactions],
+    activeClasses: { ...defaultState.activeClasses },
+    enabledMetrics: [...defaultState.enabledMetrics],
+    selectedMetricId: null
   };
 
   try {
@@ -16,28 +13,43 @@ export function loadSavedState(defaultState) {
     if (!raw) return nextState;
 
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return nextState;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return nextState;
+
+    const factionIds = new Set(data.factions.map((faction) => faction.definition.id));
+    const maxFactions = data.systemConfig.limits.maxSelectedFactions;
+    if (Array.isArray(parsed.activeFactions)) {
+      const activeFactions = [...new Set(parsed.activeFactions)]
+        .filter((factionId) => factionIds.has(factionId))
+        .slice(0, maxFactions);
+      if (activeFactions.length > 0) nextState.activeFactions = activeFactions;
     }
 
-    if (Array.isArray(parsed.activeSystems)) {
-      // 只保留存在於設定檔中的系統名稱，並限制最多三個。
-      const validSystems = parsed.activeSystems
-        .filter((sys) => Object.prototype.hasOwnProperty.call(SYSTEM_PROFILES, sys))
-        .slice(0, 3);
-      if (validSystems.length > 0) {
-        nextState.activeSystems = validSystems;
+    if (parsed.activeClasses && typeof parsed.activeClasses === 'object' && !Array.isArray(parsed.activeClasses)) {
+      data.factions.forEach((faction) => {
+        const factionId = faction.definition.id;
+        const variants = faction.scores.classes || {};
+        const variantId = parsed.activeClasses[factionId];
+        if (Object.prototype.hasOwnProperty.call(variants, variantId)) {
+          nextState.activeClasses[factionId] = variantId;
+        }
+      });
+    }
+
+    if (Array.isArray(parsed.enabledMetrics)) {
+      const metricIds = new Set(data.metrics.map((metric) => metric.id));
+      const enabledMetrics = [...new Set(parsed.enabledMetrics)]
+        .filter((metricId) => metricIds.has(metricId));
+      if (enabledMetrics.length >= data.systemConfig.limits.minActiveMetrics) {
+        nextState.enabledMetrics = enabledMetrics;
       }
     }
 
-    if (Array.isArray(parsed.enabledMetrics) && parsed.enabledMetrics.length === ALL_METRICS.length) {
-      const bools = parsed.enabledMetrics.map(Boolean);
-      if (bools.filter(Boolean).length >= 3) {
-        nextState.enabledMetrics = bools;
-      }
+    if (data.metrics.some((metric) =>
+      metric.id === parsed.selectedMetricId && nextState.enabledMetrics.includes(metric.id))) {
+      nextState.selectedMetricId = parsed.selectedMetricId;
     }
-  } catch (_) {
-    // 儲存資料格式異常時，不中斷程式，改用預設狀態。
+  } catch (error) {
+    console.warn('Unable to restore saved radar settings; using defaults.', error);
   }
   return nextState;
 }
@@ -45,7 +57,7 @@ export function loadSavedState(defaultState) {
 export function saveUserState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (_) {
-    // 瀏覽器可能停用儲存或超出配額；此時仍允許當次畫面正常操作。
+  } catch (error) {
+    console.warn('Unable to save radar settings in this browser.', error);
   }
 }

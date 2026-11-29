@@ -1,74 +1,89 @@
-import { ALL_METRICS, SYSTEM_PROFILES } from './profiles.js';
+import { createDefaultState, loadRadarData } from './profiles.js';
 import { loadSavedState, saveUserState } from './storage.js';
 import { initRadarChart, updateRadarChart } from './radarChart.js';
-import { renderControls, renderTacticalBanner } from './controls.js';
+import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls.js';
 
-// 預設顯示狀態：初次開啟或無有效儲存資料時使用。
-const DEFAULT_STATE = {
-  activeSystems: ["女性高階魔法", "血族 (吸血鬼)"],
-  enabledMetrics: ALL_METRICS.map(() => true)
-};
-
-// 啟動時從 localStorage 載入設定；找不到時套用上述預設值。
-let state = loadSavedState(DEFAULT_STATE);
-
-// 集中處理每次雷達圖狀態變更：先保存，再更新圖表與控制介面。
-function handleStateChange() {
-  saveUserState(state);
-  updateRadarChart(state);
-  renderControls(state, controlHandlers);
-}
-
-// 將使用者操作轉換成 state 的變更。
-const controlHandlers = {
-  onToggleSystem(sysName) {
-    // 系統只允許三個；若已選取且不是最後一個，則移除該系統。
-    const isSelected = state.activeSystems.includes(sysName);
-    if (isSelected) {
-      if (state.activeSystems.length > 1) {
-        state.activeSystems = state.activeSystems.filter((s) => s !== sysName);
-      }
-    // 尚未選取且少於三個時直接加入。
-    } else if (state.activeSystems.length < 3) {
-      state.activeSystems.push(sysName);
-    // 選滿三個時，以「先進先出」方式移除最早選取的系統並加入新系統。
-    } else {
-      state.activeSystems.shift();
-      state.activeSystems.push(sysName);
-    }
-    handleStateChange();
-  },
-  onToggleMetric(idx) {
-    state.enabledMetrics[idx] = !state.enabledMetrics[idx];
-    handleStateChange();
-  }
-};
-
-// 顯示圖表初始化失敗的使用者友善提示。
-function showErrorFallback(zoneId, err) {
-  console.error(`Render error in ${zoneId}:`, err);
-  const container = document.getElementById(zoneId);
+function showErrorFallback(message, error) {
+  console.error(message, error);
+  const container = document.getElementById('chart-zone');
   if (!container) return;
-  container.innerHTML = '<div style="padding:16px;text-align:center;">無法載入圖表，請重新整理頁面。</div>';
+  const notice = document.createElement('div');
+  notice.style.cssText = 'padding:16px;text-align:center;';
+  notice.textContent = message;
+  container.replaceChildren(notice);
 }
 
-// 等待 Chart.js 載入完成；最多嘗試一百次，避免頁面無限等待。
-function waitForChart(tries = 100) {
+function waitForChart(data, state, tries = 100) {
   if (typeof window.Chart !== 'undefined') {
     Promise.resolve()
       .then(() => document.fonts.ready)
       .then(() => {
-        initRadarChart(state, renderTacticalBanner);
-        renderControls(state, controlHandlers);
+        const handlers = {
+          onToggleFaction(factionId) {
+            const isSelected = state.activeFactions.includes(factionId);
+            if (isSelected) {
+              if (state.activeFactions.length > 1) {
+                state.activeFactions = state.activeFactions.filter((id) => id !== factionId);
+              }
+            } else {
+              const maxSelected = data.systemConfig.limits.maxSelectedFactions;
+              if (state.activeFactions.length >= maxSelected) state.activeFactions.shift();
+              state.activeFactions.push(factionId);
+            }
+            handleStateChange();
+          },
+          onSelectClass(factionId, variantId) {
+            state.activeClasses[factionId] = variantId;
+            handleStateChange();
+          },
+          onToggleMetric(metricId) {
+            const isEnabled = state.enabledMetrics.includes(metricId);
+            state.enabledMetrics = isEnabled
+              ? state.enabledMetrics.filter((id) => id !== metricId)
+              : [...state.enabledMetrics, metricId];
+            if (!state.enabledMetrics.includes(state.selectedMetricId)) {
+              state.selectedMetricId = null;
+            }
+            handleStateChange();
+          },
+          onSelectMetric(metricId) {
+            state.selectedMetricId = metricId;
+            handleStateChange();
+          }
+        };
+
+        function handleStateChange() {
+          saveUserState(state);
+          updateRadarChart(data, state);
+          renderControls(data, state, handlers);
+          renderChartNavigation(data, state, () => {
+            state.selectedMetricId = null;
+            handleStateChange();
+          });
+        }
+
+        initRadarChart(data, state, renderTacticalBanner, handlers.onSelectMetric);
+        renderControls(data, state, handlers);
+        renderChartNavigation(data, state, () => {
+          state.selectedMetricId = null;
+          handleStateChange();
+        });
       })
-      .catch((err) => showErrorFallback('chart-zone', err));
+      .catch((error) => showErrorFallback('無法初始化雷達圖，請重新整理頁面。', error));
     return;
   }
+
   if (tries <= 0) {
-    showErrorFallback('chart-zone', new Error('Chart failed to load'));
+    showErrorFallback('圖表函式庫載入失敗，請檢查網路後重新整理頁面。', new Error('Chart.js failed to load'));
     return;
   }
-  setTimeout(() => waitForChart(tries - 1), 30);
+  setTimeout(() => waitForChart(data, state, tries - 1), 30);
 }
 
-waitForChart();
+loadRadarData()
+  .then((data) => {
+    const defaults = createDefaultState(data);
+    const state = loadSavedState(defaults, data);
+    waitForChart(data, state);
+  })
+  .catch((error) => showErrorFallback('無法載入雷達資料，請確認 data 資料夾內的 JSON 檔案。', error));

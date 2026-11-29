@@ -1,49 +1,108 @@
-export const ALL_METRICS = [
-  "破壞威能",
-  "環境適性",
-  "精神干涉",
-  "續航與修復",
-  "覆蓋範圍",
-  "戰術機變",
-  "穩定代價比"
-];
+const DATA_DIRECTORY = new URL('../data/', import.meta.url);
 
-// 每個作戰系統的雷達圖資料、圖例顏色順序及文字摘要。
-// scores 陣列的每個數值依序對應 ALL_METRICS 中的指標。
-export const SYSTEM_PROFILES = {
-  "女性高階魔法": {
-    scores: [9, 5, 7, 4, 8, 7, 4],
-    colorIndex: 0,
-    desc: "擁有極高毀滅威力與廣域覆蓋，但施展代價高昂且續航能力有限。"
-  },
-  "男性魔導器具": {
-    scores: [8, 6, 1, 5, 6, 5, 9],
-    colorIndex: 1,
-    desc: "高度穩定且高性價比，缺乏精神干涉手段，火力表現扎實。"
-  },
-  "鍊金與官僚後勤": {
-    scores: [4, 7, 3, 6, 4, 8, 10],
-    colorIndex: 2,
-    desc: "戰術穩定度極致，極高的資源轉換與後勤效益，單體爆發較弱。"
-  },
-  "血族 (吸血鬼)": {
-    scores: [6, 7, 8, 9, 5, 9, 6],
-    colorIndex: 3,
-    desc: "兼具卓越的肉體修復與精神控制，機變性強，善於持久單挑。"
-  },
-  "深淵海族": {
-    scores: [7, 10, 4, 9, 9, 8, 3],
-    colorIndex: 4,
-    desc: "具備極致的環境適應力與廣域控制能力，遠離水域後代價劇增。"
-  },
-  "狼人勢力": {
-    scores: [6, 8, 10, 7, 7, 7, 5],
-    colorIndex: 5,
-    desc: "精神壓迫感極強，近戰適應度與野性機敏度高，綜合表現均衡。"
-  },
-  "神話異種 (如溫迪哥)": {
-    scores: [10, 9, 8, 8, 9, 4, 2],
-    colorIndex: 6,
-    desc: "天災級強大破壞力與適應力，但戰術缺乏靈活性且極度不穩定。"
+async function fetchJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Unable to load ${url.pathname}: HTTP ${response.status}`);
   }
-};
+  return response.json();
+}
+
+export async function loadRadarData() {
+  const manifestUrl = new URL('radar-manifest.json', DATA_DIRECTORY);
+  const [manifest, systemConfig] = await Promise.all([
+    fetchJson(manifestUrl),
+    fetchJson(new URL('system-config.json', DATA_DIRECTORY))
+  ]);
+
+  if (!Array.isArray(manifest.factions) || !manifest.metrics) {
+    throw new Error('The radar manifest must define metrics and factions.');
+  }
+
+  const [metricData, factions] = await Promise.all([
+    fetchJson(new URL(manifest.metrics, manifestUrl)),
+    Promise.all(manifest.factions.map(async (entry) => {
+      const [definition, scores] = await Promise.all([
+        fetchJson(new URL(entry.definition, manifestUrl)),
+        fetchJson(new URL(entry.scores, manifestUrl))
+      ]);
+      if (definition.id !== entry.id || scores.factionId !== entry.id) {
+        throw new Error(`Faction data does not match manifest entry "${entry.id}".`);
+      }
+      return { definition, scores };
+    }))
+  ]);
+
+  if (!Array.isArray(metricData.metrics) || factions.length === 0) {
+    throw new Error('Radar data must include at least one faction and metric.');
+  }
+
+  return { metrics: metricData.metrics, factions, systemConfig };
+}
+
+export function getVariantName(faction, variantId) {
+  const definition = faction.definition;
+  const normalizedId = variantId.replace(/-school$/, '');
+  const variant = [...(definition.classes || []), ...(definition.branches || [])]
+    .find((item) => item.id === variantId || item.id === normalizedId);
+  return variant
+    ? variant.name
+    : variantId.replace(/(^|-)([a-z])/g, (_, separator, letter) => `${separator}${letter.toUpperCase()}`).replace(/-/g, ' ');
+}
+
+export function createDefaultState(data) {
+  const maxFactions = data.systemConfig.limits.maxSelectedFactions;
+  const configuredDefaults = data.systemConfig.defaults.activeFactionClasses || {};
+  const factionsById = new Map(data.factions.map((faction) => [faction.definition.id, faction]));
+  const activeFactions = Object.keys(configuredDefaults)
+    .filter((factionId) => factionsById.has(factionId))
+    .slice(0, maxFactions);
+
+  for (const faction of data.factions) {
+    if (activeFactions.length >= Math.min(2, maxFactions)) break;
+    const factionId = faction.definition.id;
+    if (!activeFactions.includes(factionId)) activeFactions.push(factionId);
+  }
+
+  const activeClasses = {};
+  data.factions.forEach((faction) => {
+    const factionId = faction.definition.id;
+    const variants = Object.keys(faction.scores.classes || {});
+    if (variants.length === 0) return;
+    const configuredVariant = configuredDefaults[factionId];
+    activeClasses[factionId] = variants.includes(configuredVariant)
+      ? configuredVariant
+      : variants[0];
+  });
+
+  return {
+    activeFactions,
+    activeClasses,
+    enabledMetrics: data.metrics.filter((metric) => metric.enabled !== false).map((metric) => metric.id),
+    selectedMetricId: null
+  };
+}
+
+export function calculateMetricScore(data, score, metric) {
+  const mode = data.systemConfig.defaults.subMetricCalculation;
+  if (mode === 'manual') return Number.isFinite(score.value) ? score.value : null;
+
+  const values = metric.subMetrics
+    .map((subMetric) => ({
+      value: score.subMetrics && score.subMetrics[subMetric.id],
+      weight: subMetric.weight
+    }))
+    .filter((item) => Number.isFinite(item.value));
+  if (values.length === 0) return Number.isFinite(score.value) ? score.value : null;
+
+  let total;
+  if (mode === 'average') {
+    total = values.reduce((sum, item) => sum + item.value, 0) / values.length;
+  } else {
+    const weightedValues = values.filter((item) => Number.isFinite(item.weight) && item.weight > 0);
+    const totalWeight = weightedValues.reduce((sum, item) => sum + item.weight, 0);
+    if (totalWeight === 0) return Number.isFinite(score.value) ? score.value : null;
+    total = weightedValues.reduce((sum, item) => sum + item.value * item.weight, 0) / totalWeight;
+  }
+  return Math.round(total * 100) / 100;
+}

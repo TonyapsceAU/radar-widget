@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>七邊形勢力戰力雷達圖</title>
+  <title>超自然勢力戰力雷達圖</title>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"
     onerror="let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';document.head.appendChild(s)"></script>
@@ -14,8 +14,8 @@
   <div class="widget-container">
     <div class="radar-card">
       <div class="radar-header">
-        <h2 class="lumi-chart-title" id="chart-heading">超自然勢力 7 邊形戰力雷達對比</h2>
-        <p class="lumi-chart-subtitle">多維度戰力矩陣比較與戰術偏向分析</p>
+        <h2 class="lumi-chart-title" id="chart-heading">超自然勢力戰力雷達圖</h2>
+        <p class="lumi-chart-subtitle">比較各勢力階級的主指標，點選圖表節點可檢視子指標。</p>
       </div>
 
       <div class="widget-viewport" id="chart-zone">
@@ -24,10 +24,15 @@
         </div>
       </div>
 
+      <div class="chart-view-toolbar">
+        <span id="chartViewTitle" aria-live="polite">主指標</span>
+        <button id="chartBack" type="button" hidden>返回主指標</button>
+      </div>
+
       <div class="lumi-chart-legend" id="radarLegend" aria-hidden="true"></div>
 
       <div class="tactical-panel" id="tacticalBanner">
-        <div><span>戰術情報:</span> 請選擇勢力或懸停戰力節點以檢視詳細分析。</div>
+        <div>戰術情報：懸停或使用鍵盤選取圖表節點以查看指標說明。</div>
       </div>
 
       <div class="controls-deck">
@@ -37,7 +42,12 @@
         </div>
 
         <div>
-          <div class="controls-row-title">維度過濾</div>
+          <div class="controls-row-title">選擇比對階級／分支</div>
+          <div class="profile-selects" id="factionProfiles"></div>
+        </div>
+
+        <div>
+          <div class="controls-row-title">主指標篩選</div>
           <div class="metric-toggles-grid" id="metricToggles"></div>
         </div>
       </div>

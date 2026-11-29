@@ -1,4 +1,4 @@
-## Road Map
+## References
 
 https://share.gemini.google/fmeM8CuUrXYw
 
@@ -21,27 +21,13 @@ https://share.gemini.google/fmeM8CuUrXYw
 神話異種 : https://share.gemini.google/ShCvdF0c8nF4 
 
 
-- refector use json to store values
-    - 3d (hight as life level)
-    - add multy layer METRICS
-- editor
-    - edit values (slider)
-    - edit "METRICS"
-        - add and remove "METRICS" ,(allow more than 7 axis)
-        - re-name
-        - discriptions
-    - add and remove factions
-
-
-
-
 # Features
 - json
     ✅ create
         ✅ system configs : system settings
         ✅ radar configs : factions, classes , metrics and sub-metrics
         ✅ datas : datas
-    - implement json format
+    ✅ implement json format
 - radar 
     ✅ basic display
         ✅ intail
@@ -50,7 +36,7 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ compares
             ✅ factions
             ✅ metrics
-    - sub radar
+    ✅ sub radar
     - 3d 
 - editor
     - edit values (slider)
@@ -60,7 +46,14 @@ https://share.gemini.google/fmeM8CuUrXYw
         - discriptions
     - add and remove factions
 
+# Road Map
+    - should allow user to compare same faction's different barnch
+        - all branch options on 選擇比對勢力
+    - faction is actuall 體系 not 勢力
+    - text of 主指標篩選 out of bound
 
+
+# Structur
 
 system-config.json{
   "version": 設定檔版本號，方便日後資料結構升級與相容性檢查,
@@ -90,15 +83,11 @@ system-config.json{
 
 different branch will effect differnt metrics valuse
 
-
 data/
 ├── system-config.json     # 系統設定
-├── radar-config.json      # 雷達設定入口（指向 metrics.json 與各勢力檔）
+├── radar-manifest.json    # 雷達資料入口（指向指標、勢力定義與分數檔）
 ├── metrics.json           # 6 大主指標與 24 個次級指標
-├── datas.json             # 實際數值資料
-└── factions/
-    ├── mage-order.json          # 魔法師
-    ├── alchemy-arcanotech.json  # 鍊金／魔導
-    ├── werewolf-pack.json       # 狼人
-    ├── blood-clan.json          # 血族
-    └── aberrant-sea-clan.json   # 畸變海族
+├── factions/              # 勢力名稱、階級與分支定義
+└── scores/                # 各勢力階級／分支的主指標與子指標分數
+
+V2 會從 `radar-manifest.json` 載入其餘 JSON；請透過本機網站伺服器開啟 `V2/index.html`，避免瀏覽器封鎖 `file://` 的資料請求。
