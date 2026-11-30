@@ -187,6 +187,10 @@ html, body {
   background: var(--surface-dim);
 }
 
+.widget-viewport.is-expanded {
+  height: clamp(520px, 72vw, 760px);
+}
+
 .widget-viewport-inner {
   position: relative;
   width: 100%;
@@ -525,5 +529,9 @@ html, body {
 
   .profile-slot-grid {
     grid-template-columns: 1fr;
+  }
+
+  .widget-viewport.is-expanded {
+    height: 560px;
   }
 }

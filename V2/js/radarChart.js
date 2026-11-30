@@ -45,6 +45,16 @@ function getChartTokens() {
 
 function getVisibleMetrics(data, state) {
   const selectedMetric = data.metrics.find((metric) => metric.id === state.selectedMetricId);
+  if (state.showAllSubMetrics) {
+    return data.metrics.flatMap((parentMetric) =>
+      parentMetric.subMetrics.map((subMetric) => ({
+        ...subMetric,
+        parentMetricId: parentMetric.id,
+        parentMetricName: parentMetric.name,
+        name: subMetric.name
+      }))
+    );
+  }
   // 下鑽時顯示該主指標的子項；總覽只顯示目前啟用的主指標。
   return selectedMetric
     ? selectedMetric.subMetrics
@@ -75,11 +85,10 @@ function buildChartData(data, state) {
     // 每個比較項使用獨立顏色，包含同一體系的不同分支與階位。
     const color = tokens.series[profileIndex % tokens.series.length];
     const chartData = metrics.map((metric) => {
-      // 子指標分數仍從所屬主指標的分數物件讀取。
-      const parentMetric = state.selectedMetricId
-        ? data.metrics.find((item) => item.id === state.selectedMetricId)
-        : null;
-      return getScore(data, faction, branchId, classId, parentMetric || metric, parentMetric ? metric : null);
+      const parentMetric = data.metrics.find((item) =>
+        item.id === (state.selectedMetricId || metric.parentMetricId));
+      const subMetric = parentMetric ? metric : null;
+      return getScore(data, faction, branchId, classId, parentMetric || metric, subMetric);
     });
 
     return {
@@ -109,14 +118,16 @@ function getNodeInfo(dataset, metric, score) {
   const profileName = getProfileName(faction, dataset._branchId, dataset._classId);
   const parentMetric = currentState.selectedMetricId
     ? radarData.metrics.find((item) => item.id === currentState.selectedMetricId)
+    : currentState.showAllSubMetrics
+      ? radarData.metrics.find((item) => item.id === metric.parentMetricId)
     : null;
-  const subMetric = parentMetric ? metric : null;
-  const description = subMetric ? subMetric.desc : metric.desc;
+  const isSubMetric = Boolean(parentMetric);
+  const description = metric.desc;
 
   return {
     factionName: faction.definition.name,
     variantName: profileName,
-    metricName: subMetric ? `${parentMetric.name} · ${subMetric.name}` : metric.name,
+    metricName: isSubMetric ? `${parentMetric.name} · ${metric.name}` : metric.name,
     score,
     description
   };
@@ -149,7 +160,7 @@ function enableChartKeyboardA11y(chart, onMetricSelect) {
 
     if (event.key === 'Enter' || event.key === ' ') {
       // 鍵盤選中主指標後可用 Enter／空白鍵開啟子指標檢視。
-      if (index >= 0 && !currentState.selectedMetricId) {
+      if (index >= 0 && !currentState.selectedMetricId && !currentState.showAllSubMetrics) {
         const metric = getVisibleMetrics(radarData, currentState)[index];
         if (metric) {
           event.preventDefault();
@@ -285,7 +296,7 @@ export function initRadarChart(data, state, onNodeHover, onMetricSelect) {
           grid: { color: tokens.gridColor },
           angleLines: { color: tokens.gridColor },
           pointLabels: {
-            font: { family: tokens.fontFamily, size: 12, weight: '400' },
+            font: { family: tokens.fontFamily, size: state.showAllSubMetrics ? 10 : 12, weight: '400' },
             color: tokens.textColor
           }
         }
@@ -299,7 +310,8 @@ export function initRadarChart(data, state, onNodeHover, onMetricSelect) {
       },
       onClick(_, activeElements) {
         // 只有總覽中的主指標節點會觸發子指標下鑽。
-        if (currentState.selectedMetricId || !activeElements || activeElements.length === 0) return;
+        if (currentState.selectedMetricId || currentState.showAllSubMetrics ||
+          !activeElements || activeElements.length === 0) return;
         const metric = getVisibleMetrics(radarData, currentState)[activeElements[0].index];
         if (metric) onMetricSelect(metric.id);
       }
@@ -329,6 +341,7 @@ export function updateRadarChart(data, state) {
   radarChart.options.scales.r.grid.color = tokens.gridColor;
   radarChart.options.scales.r.angleLines.color = tokens.gridColor;
   radarChart.options.scales.r.pointLabels.color = tokens.textColor;
+  radarChart.options.scales.r.pointLabels.font.size = state.showAllSubMetrics ? 10 : 12;
 
   // 更新資料與主題後重繪圖表，同步更新比較圖例。
   radarChart.update();

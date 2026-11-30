@@ -97,6 +97,11 @@ function waitForChart(data, state, tries = 100) {
           onSelectMetric(metricId) {
             state.selectedMetricId = metricId;
             handleStateChange();
+          },
+          onToggleAllSubMetrics() {
+            state.showAllSubMetrics = !state.showAllSubMetrics;
+            state.selectedMetricId = null;
+            handleStateChange();
           }
         };
 
@@ -105,13 +110,18 @@ function waitForChart(data, state, tries = 100) {
           saveUserState(state);
           updateRadarChart(data, state);
           renderControls(data, state, handlers);
-          renderChartNavigation(data, state, () => {
-            state.selectedMetricId = null;
-            handleStateChange();
-          });
+          renderChartNavigation(data, state, returnToOverview);
+        }
+
+        function returnToOverview() {
+          state.selectedMetricId = null;
+          state.showAllSubMetrics = false;
+          handleStateChange();
         }
 
         initRadarChart(data, state, renderTacticalBanner, handlers.onSelectMetric);
+        const expandButton = document.getElementById('chartExpand');
+        if (expandButton) expandButton.addEventListener('click', handlers.onToggleAllSubMetrics);
         const themeToggle = document.getElementById('themeToggle');
         if (themeToggle) {
           themeToggle.addEventListener('click', () => {
@@ -129,10 +139,7 @@ function waitForChart(data, state, tries = 100) {
           });
         }
         renderControls(data, state, handlers);
-        renderChartNavigation(data, state, () => {
-          state.selectedMetricId = null;
-          handleStateChange();
-        });
+        renderChartNavigation(data, state, returnToOverview);
       })
       .catch((error) => showErrorFallback('無法初始化雷達圖，請重新整理頁面。', error));
     return;

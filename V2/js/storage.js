@@ -9,7 +9,8 @@ export function loadSavedState(defaultState, data) {
   const nextState = {
     activeProfiles: defaultState.activeProfiles.map((profile) => ({ ...profile })),
     enabledMetrics: [...defaultState.enabledMetrics],
-    selectedMetricId: null
+    selectedMetricId: null,
+    showAllSubMetrics: false
   };
 
   try {
@@ -56,6 +57,7 @@ export function loadSavedState(defaultState, data) {
       metric.id === parsed.selectedMetricId && nextState.enabledMetrics.includes(metric.id))) {
       nextState.selectedMetricId = parsed.selectedMetricId;
     }
+    nextState.showAllSubMetrics = parsed.showAllSubMetrics === true;
   } catch (error) {
     console.warn('Unable to restore saved radar settings; using defaults.', error);
   }
