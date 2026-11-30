@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.8.0
+✅metricToggles also effect expand mode. expand mode show those enableed sub metrics
+
 ## v2.7.0
 ✅color or add prefix to the sub metrics labes
 

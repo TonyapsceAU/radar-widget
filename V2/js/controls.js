@@ -219,9 +219,10 @@ export function renderChartNavigation(data, state, onBack) {
 
   // 有選取主指標時顯示子指標頁名與返回按鈕，否則維持總覽提示。
   if (title) {
-    const subMetricCount = data.metrics.reduce((count, metric) => count + metric.subMetrics.length, 0);
+    const enabledMetrics = data.metrics.filter((metric) => state.enabledMetrics.includes(metric.id));
+    const subMetricCount = enabledMetrics.reduce((count, metric) => count + metric.subMetrics.length, 0);
     title.textContent = state.showAllSubMetrics
-      ? `全部子指標（${subMetricCount} 項）`
+      ? `已啟用主指標的子指標（${subMetricCount} 項）`
       : selectedMetric
         ? `子指標：${selectedMetric.name}`
         : '主指標（點選圖表節點查看子指標）';
@@ -240,6 +241,7 @@ export function renderChartNavigation(data, state, onBack) {
     if (state.showAllSubMetrics) {
       const styles = getComputedStyle(document.documentElement);
       data.metrics.forEach((metric, index) => {
+        if (!state.enabledMetrics.includes(metric.id)) return;
         const item = document.createElement('span');
         item.className = 'metric-group-legend-item';
         const swatch = document.createElement('span');

@@ -48,14 +48,16 @@ function getChartTokens() {
 function getVisibleMetrics(data, state) {
   const selectedMetric = data.metrics.find((metric) => metric.id === state.selectedMetricId);
   if (state.showAllSubMetrics) {
-    return data.metrics.flatMap((parentMetric) =>
-      parentMetric.subMetrics.map((subMetric) => ({
-        ...subMetric,
-        parentMetricId: parentMetric.id,
-        parentMetricName: parentMetric.name,
-        name: subMetric.name
-      }))
-    );
+    return data.metrics
+      .filter((parentMetric) => state.enabledMetrics.includes(parentMetric.id))
+      .flatMap((parentMetric) =>
+        parentMetric.subMetrics.map((subMetric) => ({
+          ...subMetric,
+          parentMetricId: parentMetric.id,
+          parentMetricName: parentMetric.name,
+          name: subMetric.name
+        }))
+      );
   }
   // 下鑽時顯示該主指標的子項；總覽只顯示目前啟用的主指標。
   return selectedMetric

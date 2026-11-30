@@ -41,6 +41,7 @@ https://share.gemini.google/fmeM8CuUrXYw
     ✅ expand mode : all sub metrics
         ✅ 展開全部主指標的子指標（目前共 24 項），可同時比較所選體系／分支／階位
         ✅ color or add prefix to the sub metrics labes
+        ✅ 主指標篩選同步套用至展開模式，只顯示已啟用主指標所屬的子指標
     ✅ different levels
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
