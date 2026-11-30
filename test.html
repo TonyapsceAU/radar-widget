@@ -1,0 +1,648 @@
+這裡是一份可直接存成 `selector-demo.html` 並在瀏覽器打開測試的原型。它內建了你設定的六大體系、部落／海潮／學派分支與階位結構，並以 **3 張並排對比卡片（Slot A / B / C）** 呈現三段式聯動選單（`體系` → `分支` → `階位`），同時附上六維度預覽雷達圖與「快速對比預設」方便試玩。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-Card Vertical Comparison Selector Prototype</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .topbar p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: #475569;
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    button.primary:hover {
+      background: #0369a1;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slot-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--slot-color, var(--accent));
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slot-card.disabled {
+      opacity: 0.55;
+    }
+
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--slot-color, var(--accent));
+      flex-shrink: 0;
+    }
+
+    .slot-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .meta-box {
+      background: var(--panel-2);
+      border: 1px solid #263349;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      font-size: 11px;
+    }
+
+    .desc {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .bottom-panel {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #2b3a52;
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>三卡聯動對比選擇器原型</h1>
+        <p>每張卡片獨立設定「體系 → 分支 → 階位」，支援直向/橫向戰力輪廓對比</p>
+      </div>
+      <div class="presets">
+        <button class="primary" onclick="applyPreset('tribes')">狼人三部落同階比</button>
+        <button onclick="applyPreset('tides')">畸變海潮對照</button>
+        <button onclick="applyPreset('cross')">跨體系高階對比</button>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="bottom-panel">
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="340" height="320"></canvas>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>六大主維度</th>
+              <th id="th-0">卡片 1</th>
+              <th id="th-1">卡片 2</th>
+              <th id="th-2">卡片 3</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PALETTE = ["#38bdf8", "#f59e0b", "#10b981", "#f43f5e", "#a78bfa", "#fb7185", "#2dd4bf"];
+
+    const METRICS = [
+      { id: "energy", name: "能量續航" },
+      { id: "strike", name: "打擊貫穿" },
+      { id: "tempo", name: "節奏頻寬" },
+      { id: "spatial", name: "空間軸線" },
+      { id: "structure", name: "結構韌性" },
+      { id: "info", name: "資訊主導" }
+    ];
+
+    const FACTIONS = [
+      {
+        id: "mage-order",
+        name: "魔法師",
+        color: PALETTE[0],
+        branches: [
+          { id: "word-symbol", name: "言靈符號學派", desc: "以原初之音與真名改寫規則，高階觸及【定義】權柄。" },
+          { id: "astral-fate", name: "星象天文學派", desc: "觀測星辰軌跡與引力潮汐，涵蓋重力與命運干涉。" }
+        ],
+        classes: [
+          { id: "mage-adept", name: "法師", height: 4, base: [4.5, 4.5, 4.5, 4.5, 3.0, 4.5], desc: "掌握真言句式或地面星陣，白天或惡劣天候受限。" },
+          { id: "mage-archmage", name: "大法師", height: 6, base: [6.0, 6.5, 5.5, 6.8, 3.5, 6.5], desc: "可解析真名瓦解非超凡武器，或製造局部重力異常。" },
+          { id: "mage-witch", name: "巫", height: 10, base: [7.0, 8.5, 5.5, 8.3, 4.0, 8.2], desc: "凡人領域最高峰，觸及【定義】或【星辰／命運】權柄門檻。" }
+        ]
+      },
+      {
+        id: "alchemy-arcanotech",
+        name: "鍊金／魔導",
+        color: PALETTE[1],
+        branches: [
+          { id: "traditional-alchemy", name: "傳統煉金術士", desc: "專注物質提純與再生藥劑，追求賢者之石與長生。" },
+          { id: "traditional-arcanotech", name: "魔導器具學士", desc: "以機械符文與重裝火力突破凡人極限。" },
+          { id: "mainstream-alchemy", name: "主流煉金 (主煉/輔魔)", desc: "強化肉身與導魔結構，近戰承載與續航突出。" },
+          { id: "mainstream-arcanotech", name: "主流魔導 (主魔/輔煉)", desc: "高反應頻寬與遠程多線火力控制。" }
+        ],
+        classes: [
+          { id: "arcanotech-bachelor", name: "學士", height: 6, base: [6.2, 6.0, 6.5, 5.8, 6.5, 6.0], desc: "拆解魔導迴路、進行初期改造或基因洗禮淨化。" },
+          { id: "arcanotech-academician", name: "院士", height: 10, base: [8.0, 7.2, 7.8, 7.3, 7.8, 7.4], desc: "操控重型陣列或仿生武裝，觸及物理／物質權柄門檻。" }
+        ]
+      },
+      {
+        id: "werewolf-pack",
+        name: "狼人",
+        color: PALETTE[5],
+        branches: [
+          { id: "frost-peak", name: "寒霜／孤峰部落", desc: "【絕望與冷寂】隱忍一擊必殺，擅長雪原伏擊與寒意瓦解。" },
+          { id: "gloomy-mire", name: "幽暗密林／毒沼部落", desc: "【恐懼與多疑】陰險詭譎，擅長製造猜忌與毒蛛神經戰。" },
+          { id: "crimson-wasteland", name: "赤岩／火山荒原部落", desc: "【狂怒與嗜血】正面衝擊最強，擅長痛覺麻痺與重獸碾壓。" }
+        ],
+        classes: [
+          { id: "werewolf-hunter", name: "獵手", height: 8, base: [6.8, 7.2, 7.8, 7.4, 7.0, 7.6], desc: "指揮數百頭多物種野獸協同包抄，側翼突襲斬首。" },
+          { id: "werewolf-chieftain", name: "首領", height: 10, base: [7.3, 8.0, 8.5, 8.1, 7.6, 8.8], desc: "觸及【情緒】權柄，將成千野獸連成精神區域網路。" },
+          { id: "werewolf-priest", name: "祭司", height: 10, base: [7.5, 7.8, 8.2, 8.4, 7.2, 9.2], desc: "同處【情緒】權柄，引動狂熱增益與恐懼瘟疫。" }
+        ]
+      },
+      {
+        id: "blood-clan",
+        name: "血族",
+        color: PALETTE[3],
+        branches: [
+          { id: "default", name: "血族氏族（靈肉合一）", desc: "免疫被動精神操控，擅長暗影滲透、瘟疫與血僕海。" }
+        ],
+        classes: [
+          { id: "blood-count", name: "伯爵", height: 8, base: [7.2, 7.4, 7.6, 5.8, 7.8, 8.2], desc: "覺醒暗影或血霧異能，掌控地下黑市與血僕海。" },
+          { id: "blood-duke", name: "公爵", height: 10, base: [8.0, 8.25, 8.25, 6.25, 8.38, 9.0], desc: "觸及【血液】權柄的古老長老，可凝結血兵與沸騰血液。" }
+        ]
+      },
+      {
+        id: "aberrant-sea-clan",
+        name: "畸變海族",
+        color: PALETTE[4],
+        branches: [
+          { id: "frenzy-surge", name: "狂亂潮", desc: "高壓篩選與血肉堆疊，靠吞噬與砲火催生應變體。" },
+          { id: "tactician-tide", name: "深謀潮", desc: "蜂巢算力與樣本採集，精準切斷補給並掠奪素材。" },
+          { id: "dormant-drift", name: "靜默潮", desc: "精神頻段與意識同化，以深海低語干擾心智。" },
+          { id: "mimicry-veil", name: "擬態潮", desc: "偽裝滲透港口與社會，潛伏後由內部爆發畸變。" },
+          { id: "miasma-bloom", name: "疫病潮", desc: "孢子霧氣與黑雨改造環境，同化陸地生態。" },
+          { id: "leviathan-pilgrimage", name: "朝聖潮", desc: "巨獸載體與移動巢穴，直線朝高能節點推進。" }
+        ],
+        classes: [
+          { id: "sea-mature", name: "成熟體", height: 8, base: [8.2, 7.5, 5.5, 7.2, 8.0, 6.8], desc: "剔除多餘畸變，具高壓爆發與動態再生。" },
+          { id: "sea-individual", name: "個體", height: 11, base: [9.5, 8.0, 5.9, 7.9, 8.5, 7.3], desc: "獲獨立自我意志與認知，觸及【吞噬／同化】權柄門檻。" }
+        ]
+      },
+      {
+        id: "mythic-species",
+        name: "神話異種",
+        color: PALETTE[2],
+        branches: [
+          { id: "primordial-anomaly", name: "太古異象", desc: "超越凡俗尺度的神話級存在，全維度接近上限。" }
+        ],
+        classes: [
+          { id: "mythic-apex", name: "神話 apex", height: 12, base: [10.0, 9.75, 8.5, 9.75, 10.0, 9.38], desc: "單體即構成區域級災厄與權柄威脅。" }
+        ]
+      }
+    ];
+
+    const BRANCH_MOD = {
+      "frost-peak": [0, 0.2, 0.2, 0.4, 0.2, 0.3],
+      "gloomy-mire": [-0.2, -0.2, 0.1, 0.2, -0.2, 0.6],
+      "crimson-wasteland": [0.4, 0.8, 0.3, -0.2, 0.6, -0.3],
+      "frenzy-surge": [0.3, 0.2, -0.2, 0.2, 0.3, -0.2],
+      "tactician-tide": [-0.1, 0.1, 0.5, -0.1, -0.1, 0.7],
+      "dormant-drift": [0.1, -0.3, -0.1, 0.3, -0.1, 0.8],
+      "mimicry-veil": [-0.3, -0.4, 0.3, -0.4, -0.2, 0.9],
+      "miasma-bloom": [0.4, -0.2, -0.3, 0.8, 0.1, 0.3],
+      "leviathan-pilgrimage": [0.5, 0.6, -0.6, 0.4, 0.9, -0.4],
+      "astral-fate": [0.1, 0.5, -0.6, 0.8, -0.4, -0.2],
+      "word-symbol": [-0.1, -0.3, 0.5, -0.4, 0.2, 0.5]
+    };
+
+    const slots = [
+      { enabled: true, factionId: "werewolf-pack", branchId: "frost-peak", classId: "werewolf-chieftain" },
+      { enabled: true, factionId: "werewolf-pack", branchId: "gloomy-mire", classId: "werewolf-chieftain" },
+      { enabled: true, factionId: "werewolf-pack", branchId: "crimson-wasteland", classId: "werewolf-chieftain" }
+    ];
+
+    function getSlotScores(slot) {
+      const faction = FACTIONS.find(f => f.id === slot.factionId) || FACTIONS[0];
+      const cls = faction.classes.find(c => c.id === slot.classId) || faction.classes[0];
+      const mod = BRANCH_MOD[slot.branchId] || [0, 0, 0, 0, 0, 0];
+      return cls.base.map((v, i) => Math.max(0, +(v + mod[i]).toFixed(2)));
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = "";
+
+      slots.forEach((slot, idx) => {
+        const faction = FACTIONS.find(f => f.id === slot.factionId) || FACTIONS[0];
+        if (!faction.branches.some(b => b.id === slot.branchId)) {
+          slot.branchId = faction.branches[0].id;
+        }
+        if (!faction.classes.some(c => c.id === slot.classId)) {
+          slot.classId = faction.classes[0].id;
+        }
+
+        const branch = faction.branches.find(b => b.id === slot.branchId);
+        const cls = faction.classes.find(c => c.id === slot.classId);
+        const scores = getSlotScores(slot);
+        const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2);
+
+        const card = document.createElement("div");
+        card.className = `slot-card ${slot.enabled ? "" : "disabled"}`;
+        card.style.setProperty("--slot-color", faction.color);
+
+        card.innerHTML = `
+          <div class="slot-header">
+            <div class="slot-title">
+              <span class="dot"></span>
+              <span>對比卡片 ${idx + 1}</span>
+            </div>
+            <div class="slot-actions">
+              <button onclick="toggleSlot(${idx})">${slot.enabled ? "隱藏" : "顯示"}</button>
+              <button onclick="resetSlot(${idx})">重設</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>1. 體系</label>
+            <select onchange="onFactionChange(${idx}, this.value)">
+              ${FACTIONS.map(f => `<option value="${f.id}" ${f.id === slot.factionId ? "selected" : ""}>${f.name}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="field">
+            <label>2. 分支</label>
+            <select onchange="onBranchChange(${idx}, this.value)">
+              ${faction.branches.map(b => `<option value="${b.id}" ${b.id === slot.branchId ? "selected" : ""}>${b.name}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="field">
+            <label>3. 階位</label>
+            <select onchange="onClassChange(${idx}, this.value)">
+              ${faction.classes.map(c => `<option value="${c.id}" ${c.id === slot.classId ? "selected" : ""}>${c.name}（高度 ${c.height}）</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="meta-box">
+            <div class="stat-row">
+              <span>六維均分：${avg}</span>
+              <span class="badge">Height ${cls.height}</span>
+            </div>
+            <p class="desc"><strong>${branch.name}：</strong>${branch.desc}</p>
+            <p class="desc" style="margin-top:4px;"><strong>${cls.name}：</strong>${cls.desc}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      renderTableAndRadar();
+    }
+
+    function onFactionChange(idx, factionId) {
+      const faction = FACTIONS.find(f => f.id === factionId);
+      slots[idx].factionId = factionId;
+      slots[idx].branchId = faction.branches[0].id;
+      slots[idx].classId = faction.classes[faction.classes.length - 1].id;
+      renderCards();
+    }
+
+    function onBranchChange(idx, branchId) {
+      slots[idx].branchId = branchId;
+      renderCards();
+    }
+
+    function onClassChange(idx, classId) {
+      slots[idx].classId = classId;
+      renderCards();
+    }
+
+    function toggleSlot(idx) {
+      slots[idx].enabled = !slots[idx].enabled;
+      renderCards();
+    }
+
+    function resetSlot(idx) {
+      slots[idx] = {
+        enabled: true,
+        factionId: FACTIONS[idx % FACTIONS.length].id,
+        branchId: FACTIONS[idx % FACTIONS.length].branches[0].id,
+        classId: FACTIONS[idx % FACTIONS.length].classes[FACTIONS[idx % FACTIONS.length].classes.length - 1].id
+      };
+      renderCards();
+    }
+
+    function applyPreset(type) {
+      if (type === "tribes") {
+        slots[0] = { enabled: true, factionId: "werewolf-pack", branchId: "frost-peak", classId: "werewolf-chieftain" };
+        slots[1] = { enabled: true, factionId: "werewolf-pack", branchId: "gloomy-mire", classId: "werewolf-chieftain" };
+        slots[2] = { enabled: true, factionId: "werewolf-pack", branchId: "crimson-wasteland", classId: "werewolf-chieftain" };
+      } else if (type === "tides") {
+        slots[0] = { enabled: true, factionId: "aberrant-sea-clan", branchId: "frenzy-surge", classId: "sea-individual" };
+        slots[1] = { enabled: true, factionId: "aberrant-sea-clan", branchId: "mimicry-veil", classId: "sea-individual" };
+        slots[2] = { enabled: true, factionId: "aberrant-sea-clan", branchId: "leviathan-pilgrimage", classId: "sea-individual" };
+      } else if (type === "cross") {
+        slots[0] = { enabled: true, factionId: "mage-order", branchId: "astral-fate", classId: "mage-witch" };
+        slots[1] = { enabled: true, factionId: "blood-clan", branchId: "default", classId: "blood-duke" };
+        slots[2] = { enabled: true, factionId: "mythic-species", branchId: "primordial-anomaly", classId: "mythic-apex" };
+      }
+      renderCards();
+    }
+
+    function renderTableAndRadar() {
+      const allScores = slots.map(getSlotScores);
+      const tbody = document.getElementById("matrixBody");
+      const legend = document.getElementById("legend");
+
+      slots.forEach((slot, idx) => {
+        const faction = FACTIONS.find(f => f.id === slot.factionId);
+        const cls = faction.classes.find(c => c.id === slot.classId);
+        document.getElementById(`th-${idx}`).textContent = `${faction.name}·${cls.name}${slot.enabled ? "" : " (隱藏)"}`;
+      });
+
+      tbody.innerHTML = METRICS.map((m, mIdx) => `
+        <tr>
+          <td>${m.name}</td>
+          ${allScores.map((sc, sIdx) => `<td>${slots[sIdx].enabled ? sc[mIdx].toFixed(2) : "—"}</td>`).join("")}
+        </tr>
+      `).join("");
+
+      legend.innerHTML = slots.map((slot, idx) => {
+        if (!slot.enabled) return "";
+        const faction = FACTIONS.find(f => f.id === slot.factionId);
+        const branch = faction.branches.find(b => b.id === slot.branchId);
+        return `<div class="legend-item"><span class="dot" style="background:${faction.color}"></span><span>卡${idx + 1}：${branch.name}</span></div>`;
+      }).join("");
+
+      drawRadar(allScores);
+    }
+
+    function drawRadar(allScores) {
+      const canvas = document.getElementById("radarCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2 + 8;
+      const maxR = 105;
+      const maxVal = 12;
+      const n = METRICS.length;
+
+      ctx.clearRect(0, 0, w, h);
+
+      for (let ring = 2; ring <= maxVal; ring += 2) {
+        const r = (ring / maxVal) * maxR;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = ring === 10 ? "#64748b" : "#263349";
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < n; i++) {
+        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * maxR, cy + Math.sin(angle) * maxR);
+        ctx.strokeStyle = "#263349";
+        ctx.stroke();
+
+        const lx = cx + Math.cos(angle) * (maxR + 22);
+        const ly = cy + Math.sin(angle) * (maxR + 18);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(METRICS[i].name, lx, ly);
+      }
+
+      slots.forEach((slot, idx) => {
+        if (!slot.enabled) return;
+        const faction = FACTIONS.find(f => f.id === slot.factionId);
+        const vals = allScores[idx];
+
+        ctx.beginPath();
+        vals.forEach((val, i) => {
+          const r = (Math.min(val, maxVal) / maxVal) * maxR;
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = faction.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = faction.color + "28";
+        ctx.fill();
+      });
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
+
+```
+
+這份原型把重點放在「三段式聯動（體系 → 分支 → 階位）」＋「三張並排卡片」＋「即時均分／高度摘要」，避免整片標籤按鈕牆帶來的視覺擁擠。你接下來想直接把這套選取器接進你現有的模組架構，還是先調整卡片裡顯示的指標／次級指標細節？

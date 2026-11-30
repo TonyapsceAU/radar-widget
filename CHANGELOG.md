@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.4.0
+✅ compare with up to three selector cards instead of a large set of buttons
+
 ## v2.3.0
 ### Support Compleate Json Structur
 ✅ compare different branches and classes/ranks within each system

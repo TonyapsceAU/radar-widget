@@ -15,7 +15,7 @@
     <div class="radar-card">
       <div class="radar-header">
         <h2 class="lumi-chart-title" id="chart-heading">超自然體系戰力雷達圖</h2>
-        <p class="lumi-chart-subtitle">選取體系與分支進行比較，點選主指標可檢視子指標。</p>
+        <p class="lumi-chart-subtitle">設定最多三組體系、分支與階位進行比較；點選主指標可檢視子指標。</p>
       </div>
 
       <div class="widget-viewport" id="chart-zone">
@@ -36,15 +36,22 @@
       </div>
 
       <div class="controls-deck">
-        <div>
-          <div class="controls-row-title" id="profileOptionsTitle">選擇比較體系／分支</div>
-          <div class="chips-group" id="profileOptions"></div>
-        </div>
+        <section class="profile-selector-section" aria-labelledby="profileOptionsTitle">
+          <div class="profile-selector-heading">
+            <div>
+              <div class="controls-row-title" id="profileOptionsTitle">比較項目</div>
+              <p class="profile-selector-help">每張卡片各自選擇體系、分支和階位。</p>
+            </div>
+            <span class="profile-count" id="profileCount"></span>
+          </div>
+          <p class="profile-notice" id="profileNotice" role="status" aria-live="polite"></p>
+          <div class="profile-slot-grid" id="profileOptions"></div>
+        </section>
 
-        <div>
+        <section>
           <div class="controls-row-title">主指標篩選</div>
           <div class="metric-toggles-grid" id="metricToggles"></div>
-        </div>
+        </section>
       </div>
     </div>
   </div>

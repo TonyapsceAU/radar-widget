@@ -39,9 +39,9 @@ https://share.gemini.google/fmeM8CuUrXYw
             ✅ metrics
     ✅ sub radar
     - expand mode : radar of all sub metrics
-    - different levels
+    ✅ different levels
         ✅ can compare with different factions's different baranch's differen classes
-        - but not crowd with huge piles of buttons
+        ✅ compare with up to three selector cards instead of a large set of buttons
     - 3d 
 - editor
     - edit values (slider)

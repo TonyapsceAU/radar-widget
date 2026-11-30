@@ -21,23 +21,34 @@ function waitForChart(data, state, tries = 100) {
       .then(() => {
         // 控制項事件交由處理器修改狀態，再透過共用流程同步整個介面。
         const handlers = {
-          onToggleProfile(profile) {
-            const selectedIndex = state.activeProfiles.findIndex((active) =>
+          onChangeProfile(index, profile) {
+            const duplicate = state.activeProfiles.some((active, activeIndex) =>
+              activeIndex !== index &&
               active.factionId === profile.factionId &&
               active.branchId === profile.branchId &&
               active.classId === profile.classId);
-            if (selectedIndex !== -1) {
-              if (state.activeProfiles.length > 1) state.activeProfiles.splice(selectedIndex, 1);
-            } else {
-              const maxSelected = data.systemConfig.limits.maxSelectedProfiles;
-              // 選項已達上限時移除最早加入的項目，再加入新分支。
-              if (state.activeProfiles.length >= maxSelected) state.activeProfiles.shift();
-              state.activeProfiles.push({
-                factionId: profile.factionId,
-                branchId: profile.branchId,
-                classId: profile.classId
-              });
+            if (duplicate) {
+              const notice = document.getElementById('profileNotice');
+              if (notice) notice.textContent = '這組體系、分支與階位已在其他比較卡片中。';
+              renderControls(data, state, handlers);
+              return;
             }
+            const notice = document.getElementById('profileNotice');
+            if (notice) notice.textContent = '';
+            state.activeProfiles[index] = profile;
+            handleStateChange();
+          },
+          onAddProfile(profile) {
+            if (state.activeProfiles.length >= data.systemConfig.limits.maxSelectedProfiles) return;
+            state.activeProfiles.push({
+              factionId: profile.factionId,
+              branchId: profile.branchId,
+              classId: profile.classId
+            });
+            handleStateChange();
+          },
+          onRemoveProfile(index) {
+            state.activeProfiles.splice(index, 1);
             handleStateChange();
           },
           onToggleMetric(metricId) {
