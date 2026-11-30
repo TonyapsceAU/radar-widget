@@ -25,6 +25,8 @@ function getChartTokens() {
       cs.getPropertyValue('--chart-9').trim() || '#705ec2',
       cs.getPropertyValue('--chart-10').trim() || '#c84288'
     ],
+    metricGroups: Array.from({ length: 6 }, (_, index) =>
+      cs.getPropertyValue(`--metric-group-${index + 1}`).trim() || '#64748b'),
     alpha(color, opacity) {
       // 將主題色轉成半透明填色，支援常見的 hex 與 rgb 格式。
       if (typeof color !== 'string') return 'transparent';
@@ -59,6 +61,14 @@ function getVisibleMetrics(data, state) {
   return selectedMetric
     ? selectedMetric.subMetrics
     : data.metrics.filter((metric) => state.enabledMetrics.includes(metric.id));
+}
+
+function getPointLabelColors(metrics, state, tokens) {
+  if (!state.showAllSubMetrics) return tokens.textColor;
+  return metrics.map((metric) => {
+    const groupIndex = radarData.metrics.findIndex((item) => item.id === metric?.parentMetricId);
+    return tokens.metricGroups[groupIndex] || tokens.textColor;
+  });
 }
 
 function getScore(data, faction, branchId, classId, metric, subMetric) {
@@ -297,7 +307,7 @@ export function initRadarChart(data, state, onNodeHover, onMetricSelect) {
           angleLines: { color: tokens.gridColor },
           pointLabels: {
             font: { family: tokens.fontFamily, size: state.showAllSubMetrics ? 10 : 12, weight: '400' },
-            color: tokens.textColor
+            color: getPointLabelColors(chartData.metrics, state, tokens)
           }
         }
       },
@@ -340,7 +350,7 @@ export function updateRadarChart(data, state) {
   radarChart.options.scales.r.max = data.systemConfig.limits.scoreMax;
   radarChart.options.scales.r.grid.color = tokens.gridColor;
   radarChart.options.scales.r.angleLines.color = tokens.gridColor;
-  radarChart.options.scales.r.pointLabels.color = tokens.textColor;
+  radarChart.options.scales.r.pointLabels.color = getPointLabelColors(chartData.metrics, state, tokens);
   radarChart.options.scales.r.pointLabels.font.size = state.showAllSubMetrics ? 10 : 12;
 
   // 更新資料與主題後重繪圖表，同步更新比較圖例。

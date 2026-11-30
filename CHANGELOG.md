@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.7.0
+✅color or add prefix to the sub metrics labes
+
 ## v2.6.0
 ✅ 展開全部主指標的子指標（目前共 24 項），可同時比較所選體系／分支／階位
 

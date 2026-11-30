@@ -38,9 +38,9 @@ https://share.gemini.google/fmeM8CuUrXYw
             ✅ systems and branches (including branches from one system)
             ✅ metrics
     ✅ sub radar
-    - expand mode : all sub metrics
+    ✅ expand mode : all sub metrics
         ✅ 展開全部主指標的子指標（目前共 24 項），可同時比較所選體系／分支／階位
-        - color or add prefix to the sub metrics labes
+        ✅ color or add prefix to the sub metrics labes
     ✅ different levels
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons

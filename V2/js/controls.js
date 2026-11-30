@@ -214,6 +214,7 @@ export function renderChartNavigation(data, state, onBack) {
   const title = document.getElementById('chartViewTitle');
   const backButton = document.getElementById('chartBack');
   const expandButton = document.getElementById('chartExpand');
+  const metricGroupLegend = document.getElementById('metricGroupLegend');
   const selectedMetric = data.metrics.find((metric) => metric.id === state.selectedMetricId);
 
   // 有選取主指標時顯示子指標頁名與返回按鈕，否則維持總覽提示。
@@ -232,6 +233,24 @@ export function renderChartNavigation(data, state, onBack) {
   if (expandButton) {
     expandButton.textContent = state.showAllSubMetrics ? '返回主指標' : '展開全部子指標';
     expandButton.setAttribute('aria-pressed', state.showAllSubMetrics ? 'true' : 'false');
+  }
+  if (metricGroupLegend) {
+    metricGroupLegend.replaceChildren();
+    metricGroupLegend.hidden = !state.showAllSubMetrics;
+    if (state.showAllSubMetrics) {
+      const styles = getComputedStyle(document.documentElement);
+      data.metrics.forEach((metric, index) => {
+        const item = document.createElement('span');
+        item.className = 'metric-group-legend-item';
+        const swatch = document.createElement('span');
+        swatch.className = 'metric-group-legend-swatch';
+        swatch.style.backgroundColor = styles.getPropertyValue(`--metric-group-${index + 1}`).trim();
+        const label = document.createElement('span');
+        label.textContent = metric.name;
+        item.append(swatch, label);
+        metricGroupLegend.appendChild(item);
+      });
+    }
   }
   const chartZone = document.getElementById('chart-zone');
   if (chartZone) chartZone.classList.toggle('is-expanded', state.showAllSubMetrics);
