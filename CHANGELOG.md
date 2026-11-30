@@ -1,5 +1,8 @@
 # Changelog
 
+## V2.5.0
+Dark Mode
+
 ## v2.4.0
 ✅ compare with up to three selector cards instead of a large set of buttons
 

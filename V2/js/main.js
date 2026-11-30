@@ -3,6 +3,39 @@ import { loadSavedState, saveUserState } from './storage.js';
 import { initRadarChart, updateRadarChart } from './radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls.js';
 
+const THEME_STORAGE_KEY = 'radar_widget_theme_v1';
+
+function getSavedThemePreference() {
+  try {
+    const preference = localStorage.getItem(THEME_STORAGE_KEY);
+    return preference === 'dark' || preference === 'light' ? preference : 'system';
+  } catch (error) {
+    console.warn('Unable to restore the saved theme; using system preference.', error);
+    return 'system';
+  }
+}
+
+let themePreference = getSavedThemePreference();
+
+function applyThemePreference() {
+  const root = document.documentElement;
+  if (themePreference === 'system') {
+    root.removeAttribute('data-theme');
+  } else {
+    root.setAttribute('data-theme', themePreference);
+  }
+
+  const isDark = themePreference === 'dark' ||
+    (themePreference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const button = document.getElementById('themeToggle');
+  if (button) {
+    button.textContent = isDark ? '切換淺色模式' : '切換深色模式';
+    button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+  }
+}
+
+applyThemePreference();
+
 // 將資料或圖表初始化錯誤顯示在圖表區，同時保留錯誤記錄供除錯。
 function showErrorFallback(message, error) {
   console.error(message, error);
@@ -79,6 +112,22 @@ function waitForChart(data, state, tries = 100) {
         }
 
         initRadarChart(data, state, renderTacticalBanner, handlers.onSelectMetric);
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) {
+          themeToggle.addEventListener('click', () => {
+            const isDark = themePreference === 'dark' ||
+              (themePreference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            themePreference = isDark ? 'light' : 'dark';
+            try {
+              localStorage.setItem(THEME_STORAGE_KEY, themePreference);
+            } catch (error) {
+              console.warn('Unable to save the selected theme in this browser.', error);
+            }
+            applyThemePreference();
+            updateRadarChart(data, state);
+            renderControls(data, state, handlers);
+          });
+        }
         renderControls(data, state, handlers);
         renderChartNavigation(data, state, () => {
           state.selectedMetricId = null;
