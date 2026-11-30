@@ -1,4 +1,4 @@
-import { calculateMetricScore, getVariantName } from './profiles.js';
+import { calculateMetricScore, getProfileName } from './profiles.js';
 
 let radarChart = null;
 let radarData = null;
@@ -51,9 +51,9 @@ function getVisibleMetrics(data, state) {
     : data.metrics.filter((metric) => state.enabledMetrics.includes(metric.id));
 }
 
-function getScore(data, faction, variantId, metric, subMetric) {
-  const classScores = faction.scores.classes[variantId];
-  const metricScore = classScores && classScores[metric.id];
+function getScore(data, faction, branchId, classId, metric, subMetric) {
+  const classScores = faction.scores.branches[branchId]?.classes?.[classId];
+  const metricScore = classScores && classScores.metrics && classScores.metrics[metric.id];
   if (!metricScore) return null;
   if (subMetric) {
     const value = metricScore.subMetrics && metricScore.subMetrics[subMetric.id];
@@ -70,20 +70,20 @@ function buildChartData(data, state) {
   const datasets = state.activeProfiles.map((profile, profileIndex) => {
     const faction = data.factions.find((item) => item.definition.id === profile.factionId);
     if (!faction) return null;
-    const variantId = profile.variantId;
-    const variantName = getVariantName(faction, variantId);
-    // 每個比較項使用獨立顏色，包含同一體系的多個分支。
+    const { branchId, classId } = profile;
+    const profileName = getProfileName(faction, branchId, classId);
+    // 每個比較項使用獨立顏色，包含同一體系的不同分支與階位。
     const color = tokens.series[profileIndex % tokens.series.length];
     const chartData = metrics.map((metric) => {
       // 子指標分數仍從所屬主指標的分數物件讀取。
       const parentMetric = state.selectedMetricId
         ? data.metrics.find((item) => item.id === state.selectedMetricId)
         : null;
-      return getScore(data, faction, variantId, parentMetric || metric, parentMetric ? metric : null);
+      return getScore(data, faction, branchId, classId, parentMetric || metric, parentMetric ? metric : null);
     });
 
     return {
-      label: `${faction.definition.name} · ${variantName}`,
+      label: `${faction.definition.name} · ${profileName}`,
       data: chartData,
       borderColor: color,
       backgroundColor: tokens.alpha(color, 0.2),
@@ -95,7 +95,8 @@ function buildChartData(data, state) {
       pointHoverRadius: 6,
       pointHoverBorderWidth: 2,
       _factionId: profile.factionId,
-      _variantId: variantId
+      _branchId: branchId,
+      _classId: classId
     };
   }).filter(Boolean);
 
@@ -105,7 +106,7 @@ function buildChartData(data, state) {
 // 將圖表節點對應回描述資料，供戰術資訊區顯示。
 function getNodeInfo(dataset, metric, score) {
   const faction = radarData.factions.find((item) => item.definition.id === dataset._factionId);
-  const variantName = getVariantName(faction, dataset._variantId);
+  const profileName = getProfileName(faction, dataset._branchId, dataset._classId);
   const parentMetric = currentState.selectedMetricId
     ? radarData.metrics.find((item) => item.id === currentState.selectedMetricId)
     : null;
@@ -114,7 +115,7 @@ function getNodeInfo(dataset, metric, score) {
 
   return {
     factionName: faction.definition.name,
-    variantName,
+    variantName: profileName,
     metricName: subMetric ? `${parentMetric.name} · ${subMetric.name}` : metric.name,
     score,
     description
@@ -210,7 +211,7 @@ function enableChartKeyboardA11y(chart, onMetricSelect) {
   });
 }
 
-// 圖例使用與雷達資料集相同的顏色與體系／分支名稱。
+// 圖例使用與雷達資料集相同的顏色與體系／分支／階位名稱。
 export function renderLegend(data, state) {
   const legendContainer = document.getElementById('radarLegend');
   if (!legendContainer) return;
@@ -230,7 +231,7 @@ export function renderLegend(data, state) {
 
     const label = document.createElement('span');
     label.className = 'lumi-legend-label';
-    label.textContent = `${faction.definition.name} · ${getVariantName(faction, profile.variantId)}`;
+    label.textContent = `${faction.definition.name} · ${getProfileName(faction, profile.branchId, profile.classId)}`;
     item.append(dot, label);
     legendContainer.appendChild(item);
   });

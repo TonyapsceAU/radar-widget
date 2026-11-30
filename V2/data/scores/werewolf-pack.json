@@ -1,60 +1,107 @@
 {
   "version": 1,
   "factionId": "werewolf-pack",
-  "classes": {
-    "werewolf-pack-standard": {
-      "energy-sustainability": {
-        "value": 7.25,
-        "subMetrics": {
-          "core-energy-pool": 7.5,
-          "recharge-regeneration-rate": 7.0,
-          "transduction-efficiency": 8.5,
-          "consumable-load-adaptivity": 6.0
+  "branches": {
+    "frost-peak": {
+      "classes": {
+        "werewolf-beast": {
+          "metrics": {}
+        },
+        "werewolf-hunter": {
+          "metrics": {}
+        },
+        "werewolf-chieftain": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 7.25,
+              "subMetrics": {
+                "core-energy-pool": 7.5,
+                "recharge-regeneration-rate": 7.0,
+                "transduction-efficiency": 8.5,
+                "consumable-load-adaptivity": 6.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 8.0,
+              "subMetrics": {
+                "peak-burst-power": 8.5,
+                "penetration-deconstruction": 7.0,
+                "sustained-pressure-firepower": 8.0,
+                "authority-law-interference": 8.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 8.5,
+              "subMetrics": {
+                "activation-latency": 9.0,
+                "multithreading-parallel-control": 9.0,
+                "recovery-backlash-resilience": 7.5,
+                "interrupt-resistance-chain-tempo": 8.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 8.13,
+              "subMetrics": {
+                "effective-range-reach": 7.5,
+                "aoe-scale-domain-coverage": 8.5,
+                "trajectory-spatial-vector": 7.0,
+                "environmental-adaptation-alteration": 9.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 7.63,
+              "subMetrics": {
+                "ward-external-armor": 5.5,
+                "physical-somatic-tolerance": 9.0,
+                "regenerative-phase-shift-repair": 8.5,
+                "undying-system-purge": 7.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 8.75,
+              "subMetrics": {
+                "scouting-deconstruction": 8.0,
+                "stealth-countermeasures": 9.0,
+                "crowd-control-mind-erasure": 9.5,
+                "tactical-versatility-strategy": 8.5
+              }
+            }
+          }
+        },
+        "werewolf-priest": {
+          "metrics": {}
         }
-      },
-      "strike-quality-penetration": {
-        "value": 8.0,
-        "subMetrics": {
-          "peak-burst-power": 8.5,
-          "penetration-deconstruction": 7.0,
-          "sustained-pressure-firepower": 8.0,
-          "authority-law-interference": 8.5
+      }
+    },
+    "gloomy-mire": {
+      "classes": {
+        "werewolf-beast": {
+          "metrics": {}
+        },
+        "werewolf-hunter": {
+          "metrics": {}
+        },
+        "werewolf-chieftain": {
+          "metrics": {}
+        },
+        "werewolf-priest": {
+          "metrics": {}
         }
-      },
-      "tempo-processing-load": {
-        "value": 8.5,
-        "subMetrics": {
-          "activation-latency": 9.0,
-          "multithreading-parallel-control": 9.0,
-          "recovery-backlash-resilience": 7.5,
-          "interrupt-resistance-chain-tempo": 8.5
-        }
-      },
-      "spatial-boundary-vector-control": {
-        "value": 8.13,
-        "subMetrics": {
-          "effective-range-reach": 7.5,
-          "aoe-scale-domain-coverage": 8.5,
-          "trajectory-spatial-vector": 7.0,
-          "environmental-adaptation-alteration": 9.5
-        }
-      },
-      "structural-hardiness-resilience": {
-        "value": 7.63,
-        "subMetrics": {
-          "ward-external-armor": 5.5,
-          "physical-somatic-tolerance": 9.0,
-          "regenerative-phase-shift-repair": 8.5,
-          "undying-system-purge": 7.5
-        }
-      },
-      "information-dominance-tactical-utility": {
-        "value": 8.75,
-        "subMetrics": {
-          "scouting-deconstruction": 8.0,
-          "stealth-countermeasures": 9.0,
-          "crowd-control-mind-erasure": 9.5,
-          "tactical-versatility-strategy": 8.5
+      }
+    },
+    "crimson-wasteland": {
+      "classes": {
+        "werewolf-beast": {
+          "metrics": {}
+        },
+        "werewolf-hunter": {
+          "metrics": {}
+        },
+        "werewolf-chieftain": {
+          "metrics": {}
+        },
+        "werewolf-priest": {
+          "metrics": {}
         }
       }
     }

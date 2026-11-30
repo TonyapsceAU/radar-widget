@@ -4,7 +4,7 @@
   "colorIndex": 3,
   "desc": "活躍於內陸帝國陰影的古老貴族，「靈肉合一」免疫被動精神操控，擅長腐蝕貴族、瘟疫與血僕海滲透。",
   "scoreProfileNames": {
-    "blood-noble": "血族貴族"
+    "blood-noble": "血族"
   },
   "classes": [
     {
@@ -48,6 +48,13 @@
       "name": "血祖",
       "height": 12,
       "desc": "執掌【血液】權柄的源頭，靈魂與血脈化為永恆法則，只要世上仍有一滴血族血液便不死不滅，徹底擺脫生理壽命與物理死亡。"
+    }
+  ],
+  "branches": [
+    {
+      "id": "default",
+      "name": "貴族",
+      "desc": "default"
     }
   ]
 }

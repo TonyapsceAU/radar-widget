@@ -1,7 +1,7 @@
 import { getProfileKey, getSelectableProfiles } from './profiles.js';
 
 // 狀態結構變更時更新版本，避免舊格式被誤當成目前設定讀取。
-const STORAGE_KEY = 'radar_widget_state_v3';
+const STORAGE_KEY = 'radar_widget_state_v4';
 
 // 載入後只接受仍存在於 JSON 定義中的選項，其他欄位保留預設值。
 export function loadSavedState(defaultState, data) {
@@ -20,18 +20,24 @@ export function loadSavedState(defaultState, data) {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return nextState;
 
     if (Array.isArray(parsed.activeProfiles)) {
-      // 檢查體系與分支組合是否有效，並移除重複項目。
+      // 檢查體系、分支與階位組合是否有效，並移除重複項目。
       const validKeys = new Set(getSelectableProfiles(data).map((profile) => profile.key));
       const activeProfiles = [];
       parsed.activeProfiles.forEach((profile) => {
-        if (!profile || typeof profile.factionId !== 'string' || typeof profile.variantId !== 'string') return;
-        const key = getProfileKey(profile.factionId, profile.variantId);
-        if (validKeys.has(key) && !activeProfiles.some((item) => getProfileKey(item.factionId, item.variantId) === key)) {
-          activeProfiles.push({ factionId: profile.factionId, variantId: profile.variantId });
+        if (!profile || typeof profile.factionId !== 'string' ||
+          typeof profile.branchId !== 'string' || typeof profile.classId !== 'string') return;
+        const key = getProfileKey(profile.factionId, profile.branchId, profile.classId);
+        if (validKeys.has(key) && !activeProfiles.some((item) =>
+          getProfileKey(item.factionId, item.branchId, item.classId) === key)) {
+          activeProfiles.push({
+            factionId: profile.factionId,
+            branchId: profile.branchId,
+            classId: profile.classId
+          });
         }
       });
       if (activeProfiles.length > 0) {
-        nextState.activeProfiles = activeProfiles.slice(0, data.systemConfig.limits.maxSelectedFactions);
+        nextState.activeProfiles = activeProfiles.slice(0, data.systemConfig.limits.maxSelectedProfiles);
       }
     }
 

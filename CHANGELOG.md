@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.3.0
+### Support Compleate Json Structur
+✅ compare different branches and classes/ranks within each system
+✅ can compare with different factions's different baranch's differen classes
+
 ## v2.2.0
 ### Completed UI improvements
 - Compare multiple branches from the same 體系.

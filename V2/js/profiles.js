@@ -44,39 +44,41 @@ export async function loadRadarData() {
   return { metrics: metricData.metrics, factions, systemConfig };
 }
 
-export function getVariantName(faction, variantId) {
-  const definition = faction.definition;
-  // 分數變體未對應到 classes／branches 時，先使用資料檔提供的別名。
-  const profileName = definition.scoreProfileNames && definition.scoreProfileNames[variantId];
-  if (profileName) return profileName;
-  const normalizedId = variantId.replace(/-school$/, '');
-  const variant = [...(definition.classes || []), ...(definition.branches || [])]
-    .find((item) => item.id === variantId || item.id === normalizedId);
-  return variant
-    ? variant.name
-    : variantId.replace(/(^|-)([a-z])/g, (_, separator, letter) => `${separator}${letter.toUpperCase()}`).replace(/-/g, ' ');
+function formatId(id) {
+  return id.replace(/(^|-)([a-z])/g, (_, separator, letter) => `${separator}${letter.toUpperCase()}`).replace(/-/g, ' ');
 }
 
-export function getProfileKey(factionId, variantId) {
-  // 將體系與分支組合成唯一鍵，讓同一體系的不同分支可分別比較。
-  return `${factionId}:${variantId}`;
+export function getProfileName(faction, branchId, classId) {
+  const definition = faction.definition;
+  const branch = (definition.branches || []).find((item) => item.id === branchId);
+  const classDefinition = (definition.classes || []).find((item) => item.id === classId);
+  const className = definition.scoreProfileNames && definition.scoreProfileNames[classId];
+  return `${branch ? branch.name : formatId(branchId)} · ${className || (classDefinition ? classDefinition.name : formatId(classId))}`;
+}
+
+export function getProfileKey(factionId, branchId, classId) {
+  // 將體系、分支與階位組合成唯一鍵。
+  return `${factionId}:${branchId}:${classId}`;
 }
 
 // 只建立分數檔實際提供數值的組合，避免出現無法繪圖的選項。
 export function getSelectableProfiles(data) {
   return data.factions.flatMap((faction) =>
-    Object.keys(faction.scores.classes || {}).map((variantId) => ({
-      factionId: faction.definition.id,
-      variantId,
-      key: getProfileKey(faction.definition.id, variantId),
-      label: `${faction.definition.name} · ${getVariantName(faction, variantId)}`
-    }))
+    Object.entries(faction.scores.branches || {}).flatMap(([branchId, branchScores]) =>
+      Object.keys(branchScores.classes || {}).map((classId) => ({
+        factionId: faction.definition.id,
+        branchId,
+        classId,
+        key: getProfileKey(faction.definition.id, branchId, classId),
+        label: `${faction.definition.name} · ${getProfileName(faction, branchId, classId)}`
+      }))
+    )
   );
 }
 
 export function createDefaultState(data) {
-  const maxProfiles = data.systemConfig.limits.maxSelectedFactions;
-  const configuredDefaults = data.systemConfig.defaults.activeFactionClasses || {};
+  const maxProfiles = data.systemConfig.limits.maxSelectedProfiles;
+  const configuredDefaults = data.systemConfig.defaults.activeFactionProfiles || {};
   const selectableProfiles = getSelectableProfiles(data);
   const activeProfiles = [];
   const addProfile = (profile) => {
@@ -86,10 +88,12 @@ export function createDefaultState(data) {
     }
   };
 
-  // 優先採用設定檔預設值；若識別碼已過期，改用該體系第一個有效分支。
-  Object.entries(configuredDefaults).forEach(([factionId, variantId]) => {
+  // 優先採用設定檔預設值；若識別碼已過期，改用該體系第一個有效組合。
+  Object.entries(configuredDefaults).forEach(([factionId, preferredProfile]) => {
     const configuredProfile = selectableProfiles.find((profile) =>
-      profile.factionId === factionId && profile.variantId === variantId);
+      profile.factionId === factionId &&
+      profile.branchId === preferredProfile.branchId &&
+      profile.classId === preferredProfile.classId);
     addProfile(configuredProfile || selectableProfiles.find((profile) => profile.factionId === factionId));
   });
 
@@ -102,7 +106,7 @@ export function createDefaultState(data) {
   }
 
   return {
-    activeProfiles: activeProfiles.map(({ factionId, variantId }) => ({ factionId, variantId })),
+    activeProfiles: activeProfiles.map(({ factionId, branchId, classId }) => ({ factionId, branchId, classId })),
     enabledMetrics: data.metrics.filter((metric) => metric.enabled !== false).map((metric) => metric.id),
     selectedMetricId: null
   };

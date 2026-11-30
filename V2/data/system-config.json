@@ -1,7 +1,7 @@
 {
   "version": 1,
   "limits": {
-    "maxSelectedFactions": 3,
+    "maxSelectedProfiles": 3,
     "minActiveMetrics": 3,
     "scoreMin": 0,
     "scoreMax": 10,
@@ -11,9 +11,15 @@
     "classHeightStep": 1
   },
   "defaults": {
-    "activeFactionClasses": {
-      "mage-order": "apprentice",
-      "wolverine-clan": "cub-blooded"
+    "activeFactionProfiles": {
+      "mage-order": {
+        "branchId": "astral-fate",
+        "classId": "mage-witch"
+      },
+      "werewolf-pack": {
+        "branchId": "frost-peak",
+        "classId": "werewolf-chieftain"
+      }
     },
     "subMetricCalculation": "weighted",
     "classHeightMode": "display"

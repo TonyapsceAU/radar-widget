@@ -23,16 +23,19 @@ function waitForChart(data, state, tries = 100) {
         const handlers = {
           onToggleProfile(profile) {
             const selectedIndex = state.activeProfiles.findIndex((active) =>
-              active.factionId === profile.factionId && active.variantId === profile.variantId);
+              active.factionId === profile.factionId &&
+              active.branchId === profile.branchId &&
+              active.classId === profile.classId);
             if (selectedIndex !== -1) {
               if (state.activeProfiles.length > 1) state.activeProfiles.splice(selectedIndex, 1);
             } else {
-              const maxSelected = data.systemConfig.limits.maxSelectedFactions;
+              const maxSelected = data.systemConfig.limits.maxSelectedProfiles;
               // 選項已達上限時移除最早加入的項目，再加入新分支。
               if (state.activeProfiles.length >= maxSelected) state.activeProfiles.shift();
               state.activeProfiles.push({
                 factionId: profile.factionId,
-                variantId: profile.variantId
+                branchId: profile.branchId,
+                classId: profile.classId
               });
             }
             handleStateChange();

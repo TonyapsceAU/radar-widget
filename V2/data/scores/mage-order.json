@@ -1,116 +1,164 @@
 {
   "version": 1,
   "factionId": "mage-order",
-  "classes": {
-    "astral-fate-school": {
-      "energy-sustainability": {
-        "value": 6.88,
-        "subMetrics": {
-          "core-energy-pool": 8.5,
-          "recharge-regeneration-rate": 6.0,
-          "transduction-efficiency": 7.5,
-          "consumable-load-adaptivity": 5.5
-        }
-      },
-      "strike-quality-penetration": {
-        "value": 9.0,
-        "subMetrics": {
-          "peak-burst-power": 9.5,
-          "penetration-deconstruction": 9.5,
-          "sustained-pressure-firepower": 8.0,
-          "authority-law-interference": 9.0
-        }
-      },
-      "tempo-processing-load": {
-        "value": 4.38,
-        "subMetrics": {
-          "activation-latency": 3.0,
-          "multithreading-parallel-control": 6.5,
-          "recovery-backlash-resilience": 3.5,
-          "interrupt-resistance-chain-tempo": 4.5
-        }
-      },
-      "spatial-boundary-vector-control": {
-        "value": 9.25,
-        "subMetrics": {
-          "effective-range-reach": 10.0,
-          "aoe-scale-domain-coverage": 9.5,
-          "trajectory-spatial-vector": 10.0,
-          "environmental-adaptation-alteration": 7.5
-        }
-      },
-      "structural-hardiness-resilience": {
-        "value": 3.5,
-        "subMetrics": {
-          "ward-external-armor": 6.0,
-          "physical-somatic-tolerance": 2.0,
-          "regenerative-phase-shift-repair": 1.5,
-          "undying-system-purge": 4.5
-        }
-      },
-      "information-dominance-tactical-utility": {
-        "value": 7.63,
-        "subMetrics": {
-          "scouting-deconstruction": 9.5,
-          "stealth-countermeasures": 5.5,
-          "crowd-control-mind-erasure": 7.5,
-          "tactical-versatility-strategy": 8.0
+  "branches": {
+    "astral-fate": {
+      "classes": {
+        "mage-apprentice": {
+          "metrics": {}
+        },
+        "mage-adept": {
+          "metrics": {}
+        },
+        "mage-archmage": {
+          "metrics": {}
+        },
+        "mage-legend": {
+          "metrics": {}
+        },
+        "mage-sage": {
+          "metrics": {}
+        },
+        "mage-witch": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 6.88,
+              "subMetrics": {
+                "core-energy-pool": 8.5,
+                "recharge-regeneration-rate": 6.0,
+                "transduction-efficiency": 7.5,
+                "consumable-load-adaptivity": 5.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 9.0,
+              "subMetrics": {
+                "peak-burst-power": 9.5,
+                "penetration-deconstruction": 9.5,
+                "sustained-pressure-firepower": 8.0,
+                "authority-law-interference": 9.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 4.38,
+              "subMetrics": {
+                "activation-latency": 3.0,
+                "multithreading-parallel-control": 6.5,
+                "recovery-backlash-resilience": 3.5,
+                "interrupt-resistance-chain-tempo": 4.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 9.25,
+              "subMetrics": {
+                "effective-range-reach": 10.0,
+                "aoe-scale-domain-coverage": 9.5,
+                "trajectory-spatial-vector": 10.0,
+                "environmental-adaptation-alteration": 7.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 3.5,
+              "subMetrics": {
+                "ward-external-armor": 6.0,
+                "physical-somatic-tolerance": 2.0,
+                "regenerative-phase-shift-repair": 1.5,
+                "undying-system-purge": 4.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 7.63,
+              "subMetrics": {
+                "scouting-deconstruction": 9.5,
+                "stealth-countermeasures": 5.5,
+                "crowd-control-mind-erasure": 7.5,
+                "tactical-versatility-strategy": 8.0
+              }
+            }
+          }
+        },
+        "mage-authority": {
+          "metrics": {}
         }
       }
     },
-    "word-symbol-school": {
-      "energy-sustainability": {
-        "value": 7.0,
-        "subMetrics": {
-          "core-energy-pool": 7.5,
-          "recharge-regeneration-rate": 6.5,
-          "transduction-efficiency": 8.0,
-          "consumable-load-adaptivity": 6.0
-        }
-      },
-      "strike-quality-penetration": {
-        "value": 8.0,
-        "subMetrics": {
-          "peak-burst-power": 7.5,
-          "penetration-deconstruction": 8.5,
-          "sustained-pressure-firepower": 6.5,
-          "authority-law-interference": 9.5
-        }
-      },
-      "tempo-processing-load": {
-        "value": 6.63,
-        "subMetrics": {
-          "activation-latency": 7.5,
-          "multithreading-parallel-control": 7.0,
-          "recovery-backlash-resilience": 5.0,
-          "interrupt-resistance-chain-tempo": 7.0
-        }
-      },
-      "spatial-boundary-vector-control": {
-        "value": 7.38,
-        "subMetrics": {
-          "effective-range-reach": 6.5,
-          "aoe-scale-domain-coverage": 8.5,
-          "trajectory-spatial-vector": 7.5,
-          "environmental-adaptation-alteration": 7.0
-        }
-      },
-      "structural-hardiness-resilience": {
-        "value": 4.38,
-        "subMetrics": {
-          "ward-external-armor": 7.0,
-          "physical-somatic-tolerance": 2.5,
-          "regenerative-phase-shift-repair": 2.0,
-          "undying-system-purge": 6.0
-        }
-      },
-      "information-dominance-tactical-utility": {
-        "value": 8.63,
-        "subMetrics": {
-          "scouting-deconstruction": 9.5,
-          "stealth-countermeasures": 7.0,
-          "crowd-control-mind-erasure": 9.5,
-          "tactical-versatility-strategy": 8.5
+    "word-symbol": {
+      "classes": {
+        "mage-apprentice": {
+          "metrics": {}
+        },
+        "mage-adept": {
+          "metrics": {}
+        },
+        "mage-archmage": {
+          "metrics": {}
+        },
+        "mage-legend": {
+          "metrics": {}
+        },
+        "mage-sage": {
+          "metrics": {}
+        },
+        "mage-witch": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 7.0,
+              "subMetrics": {
+                "core-energy-pool": 7.5,
+                "recharge-regeneration-rate": 6.5,
+                "transduction-efficiency": 8.0,
+                "consumable-load-adaptivity": 6.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 8.0,
+              "subMetrics": {
+                "peak-burst-power": 7.5,
+                "penetration-deconstruction": 8.5,
+                "sustained-pressure-firepower": 6.5,
+                "authority-law-interference": 9.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 6.63,
+              "subMetrics": {
+                "activation-latency": 7.5,
+                "multithreading-parallel-control": 7.0,
+                "recovery-backlash-resilience": 5.0,
+                "interrupt-resistance-chain-tempo": 7.0
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 7.38,
+              "subMetrics": {
+                "effective-range-reach": 6.5,
+                "aoe-scale-domain-coverage": 8.5,
+                "trajectory-spatial-vector": 7.5,
+                "environmental-adaptation-alteration": 7.0
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 4.38,
+              "subMetrics": {
+                "ward-external-armor": 7.0,
+                "physical-somatic-tolerance": 2.5,
+                "regenerative-phase-shift-repair": 2.0,
+                "undying-system-purge": 6.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 8.63,
+              "subMetrics": {
+                "scouting-deconstruction": 9.5,
+                "stealth-countermeasures": 7.0,
+                "crowd-control-mind-erasure": 9.5,
+                "tactical-versatility-strategy": 8.5
+              }
+            }
+          }
+        },
+        "mage-authority": {
+          "metrics": {}
         }
       }
     }

@@ -1,228 +1,324 @@
 {
   "version": 1,
   "factionId": "alchemy-arcanotech",
-  "classes": {
+  "branches": {
     "traditional-alchemy": {
-      "energy-sustainability": {
-        "value": 8.5,
-        "subMetrics": {
-          "core-energy-pool": 9.0,
-          "recharge-regeneration-rate": 7.5,
-          "transduction-efficiency": 8.5,
-          "consumable-load-adaptivity": 9.0
-        }
-      },
-      "strike-quality-penetration": {
-        "value": 7.63,
-        "subMetrics": {
-          "peak-burst-power": 6.5,
-          "penetration-deconstruction": 9.5,
-          "sustained-pressure-firepower": 7.0,
-          "authority-law-interference": 7.5
-        }
-      },
-      "tempo-processing-load": {
-        "value": 6.13,
-        "subMetrics": {
-          "activation-latency": 4.5,
-          "multithreading-parallel-control": 7.5,
-          "recovery-backlash-resilience": 7.0,
-          "interrupt-resistance-chain-tempo": 5.5
-        }
-      },
-      "spatial-boundary-vector-control": {
-        "value": 6.25,
-        "subMetrics": {
-          "effective-range-reach": 5.5,
-          "aoe-scale-domain-coverage": 7.0,
-          "trajectory-spatial-vector": 5.0,
-          "environmental-adaptation-alteration": 7.5
-        }
-      },
-      "structural-hardiness-resilience": {
-        "value": 7.0,
-        "subMetrics": {
-          "ward-external-armor": 6.0,
-          "physical-somatic-tolerance": 6.5,
-          "regenerative-phase-shift-repair": 7.5,
-          "undying-system-purge": 8.0
-        }
-      },
-      "information-dominance-tactical-utility": {
-        "value": 7.75,
-        "subMetrics": {
-          "scouting-deconstruction": 9.0,
-          "stealth-countermeasures": 6.5,
-          "crowd-control-mind-erasure": 6.0,
-          "tactical-versatility-strategy": 9.5
+      "classes": {
+        "arcanotech-intern": {
+          "metrics": {}
+        },
+        "arcanotech-specialist": {
+          "metrics": {}
+        },
+        "arcanotech-bachelor": {
+          "metrics": {}
+        },
+        "arcanotech-master": {
+          "metrics": {}
+        },
+        "arcanotech-phd": {
+          "metrics": {}
+        },
+        "arcanotech-academician": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 8.5,
+              "subMetrics": {
+                "core-energy-pool": 9.0,
+                "recharge-regeneration-rate": 7.5,
+                "transduction-efficiency": 8.5,
+                "consumable-load-adaptivity": 9.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 7.63,
+              "subMetrics": {
+                "peak-burst-power": 6.5,
+                "penetration-deconstruction": 9.5,
+                "sustained-pressure-firepower": 7.0,
+                "authority-law-interference": 7.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 6.13,
+              "subMetrics": {
+                "activation-latency": 4.5,
+                "multithreading-parallel-control": 7.5,
+                "recovery-backlash-resilience": 7.0,
+                "interrupt-resistance-chain-tempo": 5.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 6.25,
+              "subMetrics": {
+                "effective-range-reach": 5.5,
+                "aoe-scale-domain-coverage": 7.0,
+                "trajectory-spatial-vector": 5.0,
+                "environmental-adaptation-alteration": 7.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 7.0,
+              "subMetrics": {
+                "ward-external-armor": 6.0,
+                "physical-somatic-tolerance": 6.5,
+                "regenerative-phase-shift-repair": 7.5,
+                "undying-system-purge": 8.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 7.75,
+              "subMetrics": {
+                "scouting-deconstruction": 9.0,
+                "stealth-countermeasures": 6.5,
+                "crowd-control-mind-erasure": 6.0,
+                "tactical-versatility-strategy": 9.5
+              }
+            }
+          }
+        },
+        "arcanotech-ascended": {
+          "metrics": {}
         }
       }
     },
-    "arcanotech-artifact": {
-      "energy-sustainability": {
-        "value": 7.13,
-        "subMetrics": {
-          "core-energy-pool": 8.0,
-          "recharge-regeneration-rate": 6.0,
-          "transduction-efficiency": 7.0,
-          "consumable-load-adaptivity": 7.5
-        }
-      },
-      "strike-quality-penetration": {
-        "value": 8.25,
-        "subMetrics": {
-          "peak-burst-power": 9.0,
-          "penetration-deconstruction": 8.5,
-          "sustained-pressure-firepower": 9.5,
-          "authority-law-interference": 6.0
-        }
-      },
-      "tempo-processing-load": {
-        "value": 8.0,
-        "subMetrics": {
-          "activation-latency": 8.0,
-          "multithreading-parallel-control": 9.0,
-          "recovery-backlash-resilience": 6.5,
-          "interrupt-resistance-chain-tempo": 8.5
-        }
-      },
-      "spatial-boundary-vector-control": {
-        "value": 7.0,
-        "subMetrics": {
-          "effective-range-reach": 8.5,
-          "aoe-scale-domain-coverage": 7.5,
-          "trajectory-spatial-vector": 7.5,
-          "environmental-adaptation-alteration": 4.5
-        }
-      },
-      "structural-hardiness-resilience": {
-        "value": 8.25,
-        "subMetrics": {
-          "ward-external-armor": 9.0,
-          "physical-somatic-tolerance": 8.5,
-          "regenerative-phase-shift-repair": 7.5,
-          "undying-system-purge": 8.0
-        }
-      },
-      "information-dominance-tactical-utility": {
-        "value": 7.25,
-        "subMetrics": {
-          "scouting-deconstruction": 8.5,
-          "stealth-countermeasures": 7.5,
-          "crowd-control-mind-erasure": 5.0,
-          "tactical-versatility-strategy": 8.0
+    "traditional-arcanotech": {
+      "classes": {
+        "arcanotech-intern": {
+          "metrics": {}
+        },
+        "arcanotech-specialist": {
+          "metrics": {}
+        },
+        "arcanotech-bachelor": {
+          "metrics": {}
+        },
+        "arcanotech-master": {
+          "metrics": {}
+        },
+        "arcanotech-phd": {
+          "metrics": {}
+        },
+        "arcanotech-academician": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 7.13,
+              "subMetrics": {
+                "core-energy-pool": 8.0,
+                "recharge-regeneration-rate": 6.0,
+                "transduction-efficiency": 7.0,
+                "consumable-load-adaptivity": 7.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 8.25,
+              "subMetrics": {
+                "peak-burst-power": 9.0,
+                "penetration-deconstruction": 8.5,
+                "sustained-pressure-firepower": 9.5,
+                "authority-law-interference": 6.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 8.0,
+              "subMetrics": {
+                "activation-latency": 8.0,
+                "multithreading-parallel-control": 9.0,
+                "recovery-backlash-resilience": 6.5,
+                "interrupt-resistance-chain-tempo": 8.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 7.0,
+              "subMetrics": {
+                "effective-range-reach": 8.5,
+                "aoe-scale-domain-coverage": 7.5,
+                "trajectory-spatial-vector": 7.5,
+                "environmental-adaptation-alteration": 4.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 8.25,
+              "subMetrics": {
+                "ward-external-armor": 9.0,
+                "physical-somatic-tolerance": 8.5,
+                "regenerative-phase-shift-repair": 7.5,
+                "undying-system-purge": 8.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 7.25,
+              "subMetrics": {
+                "scouting-deconstruction": 8.5,
+                "stealth-countermeasures": 7.5,
+                "crowd-control-mind-erasure": 5.0,
+                "tactical-versatility-strategy": 8.0
+              }
+            }
+          }
+        },
+        "arcanotech-ascended": {
+          "metrics": {}
         }
       }
     },
     "mainstream-alchemy": {
-      "energy-sustainability": {
-        "value": 8.38,
-        "subMetrics": {
-          "core-energy-pool": 8.5,
-          "recharge-regeneration-rate": 8.0,
-          "transduction-efficiency": 7.5,
-          "consumable-load-adaptivity": 9.5
-        }
-      },
-      "strike-quality-penetration": {
-        "value": 8.0,
-        "subMetrics": {
-          "peak-burst-power": 9.5,
-          "penetration-deconstruction": 8.5,
-          "sustained-pressure-firepower": 8.5,
-          "authority-law-interference": 5.5
-        }
-      },
-      "tempo-processing-load": {
-        "value": 7.0,
-        "subMetrics": {
-          "activation-latency": 7.5,
-          "multithreading-parallel-control": 5.0,
-          "recovery-backlash-resilience": 7.0,
-          "interrupt-resistance-chain-tempo": 8.5
-        }
-      },
-      "spatial-boundary-vector-control": {
-        "value": 4.75,
-        "subMetrics": {
-          "effective-range-reach": 5.5,
-          "aoe-scale-domain-coverage": 5.0,
-          "trajectory-spatial-vector": 4.5,
-          "environmental-adaptation-alteration": 4.0
-        }
-      },
-      "structural-hardiness-resilience": {
-        "value": 8.88,
-        "subMetrics": {
-          "ward-external-armor": 8.5,
-          "physical-somatic-tolerance": 9.5,
-          "regenerative-phase-shift-repair": 9.0,
-          "undying-system-purge": 8.5
-        }
-      },
-      "information-dominance-tactical-utility": {
-        "value": 4.5,
-        "subMetrics": {
-          "scouting-deconstruction": 4.5,
-          "stealth-countermeasures": 4.0,
-          "crowd-control-mind-erasure": 4.0,
-          "tactical-versatility-strategy": 5.5
+      "classes": {
+        "arcanotech-intern": {
+          "metrics": {}
+        },
+        "arcanotech-specialist": {
+          "metrics": {}
+        },
+        "arcanotech-bachelor": {
+          "metrics": {}
+        },
+        "arcanotech-master": {
+          "metrics": {}
+        },
+        "arcanotech-phd": {
+          "metrics": {}
+        },
+        "arcanotech-academician": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 8.38,
+              "subMetrics": {
+                "core-energy-pool": 8.5,
+                "recharge-regeneration-rate": 8.0,
+                "transduction-efficiency": 7.5,
+                "consumable-load-adaptivity": 9.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 4.75,
+              "subMetrics": {
+                "peak-burst-power": 5.5,
+                "penetration-deconstruction": 5.0,
+                "sustained-pressure-firepower": 4.5,
+                "authority-law-interference": 4.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 8.0,
+              "subMetrics": {
+                "activation-latency": 9.5,
+                "multithreading-parallel-control": 8.5,
+                "recovery-backlash-resilience": 8.5,
+                "interrupt-resistance-chain-tempo": 5.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 7.0,
+              "subMetrics": {
+                "effective-range-reach": 7.5,
+                "aoe-scale-domain-coverage": 5.0,
+                "trajectory-spatial-vector": 7.0,
+                "environmental-adaptation-alteration": 8.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 8.88,
+              "subMetrics": {
+                "ward-external-armor": 8.5,
+                "physical-somatic-tolerance": 9.5,
+                "regenerative-phase-shift-repair": 9.0,
+                "undying-system-purge": 8.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 4.5,
+              "subMetrics": {
+                "scouting-deconstruction": 4.5,
+                "stealth-countermeasures": 4.0,
+                "crowd-control-mind-erasure": 4.0,
+                "tactical-versatility-strategy": 5.5
+              }
+            }
+          }
+        },
+        "arcanotech-ascended": {
+          "metrics": {}
         }
       }
     },
     "mainstream-arcanotech": {
-      "energy-sustainability": {
-        "value": 7.38,
-        "subMetrics": {
-          "core-energy-pool": 7.5,
-          "recharge-regeneration-rate": 6.5,
-          "transduction-efficiency": 8.5,
-          "consumable-load-adaptivity": 7.0
-        }
-      },
-      "strike-quality-penetration": {
-        "value": 7.75,
-        "subMetrics": {
-          "peak-burst-power": 8.0,
-          "penetration-deconstruction": 7.5,
-          "sustained-pressure-firepower": 9.5,
-          "authority-law-interference": 6.0
-        }
-      },
-      "tempo-processing-load": {
-        "value": 9.13,
-        "subMetrics": {
-          "activation-latency": 9.5,
-          "multithreading-parallel-control": 10.0,
-          "recovery-backlash-resilience": 7.5,
-          "interrupt-resistance-chain-tempo": 9.5
-        }
-      },
-      "spatial-boundary-vector-control": {
-        "value": 7.75,
-        "subMetrics": {
-          "effective-range-reach": 8.5,
-          "aoe-scale-domain-coverage": 8.0,
-          "trajectory-spatial-vector": 9.5,
-          "environmental-adaptation-alteration": 5.0
-        }
-      },
-      "structural-hardiness-resilience": {
-        "value": 6.75,
-        "subMetrics": {
-          "ward-external-armor": 7.5,
-          "physical-somatic-tolerance": 6.0,
-          "regenerative-phase-shift-repair": 7.0,
-          "undying-system-purge": 6.5
-        }
-      },
-      "information-dominance-tactical-utility": {
-        "value": 8.25,
-        "subMetrics": {
-          "scouting-deconstruction": 9.5,
-          "stealth-countermeasures": 8.0,
-          "crowd-control-mind-erasure": 6.5,
-          "tactical-versatility-strategy": 9.0
+      "classes": {
+        "arcanotech-intern": {
+          "metrics": {}
+        },
+        "arcanotech-specialist": {
+          "metrics": {}
+        },
+        "arcanotech-bachelor": {
+          "metrics": {}
+        },
+        "arcanotech-master": {
+          "metrics": {}
+        },
+        "arcanotech-phd": {
+          "metrics": {}
+        },
+        "arcanotech-academician": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 7.38,
+              "subMetrics": {
+                "core-energy-pool": 7.5,
+                "recharge-regeneration-rate": 6.5,
+                "transduction-efficiency": 8.5,
+                "consumable-load-adaptivity": 7.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 7.75,
+              "subMetrics": {
+                "peak-burst-power": 8.5,
+                "penetration-deconstruction": 8.0,
+                "sustained-pressure-firepower": 9.5,
+                "authority-law-interference": 5.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 7.75,
+              "subMetrics": {
+                "activation-latency": 8.0,
+                "multithreading-parallel-control": 7.5,
+                "recovery-backlash-resilience": 9.5,
+                "interrupt-resistance-chain-tempo": 6.0
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 9.13,
+              "subMetrics": {
+                "effective-range-reach": 9.5,
+                "aoe-scale-domain-coverage": 10.0,
+                "trajectory-spatial-vector": 7.5,
+                "environmental-adaptation-alteration": 9.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 6.75,
+              "subMetrics": {
+                "ward-external-armor": 7.5,
+                "physical-somatic-tolerance": 6.0,
+                "regenerative-phase-shift-repair": 7.0,
+                "undying-system-purge": 6.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 8.25,
+              "subMetrics": {
+                "scouting-deconstruction": 9.5,
+                "stealth-countermeasures": 8.0,
+                "crowd-control-mind-erasure": 6.5,
+                "tactical-versatility-strategy": 9.0
+              }
+            }
+          }
+        },
+        "arcanotech-ascended": {
+          "metrics": {}
         }
       }
     }

@@ -1,60 +1,84 @@
 {
   "version": 1,
   "factionId": "blood-clan",
-  "classes": {
-    "blood-noble": {
-      "energy-sustainability": {
-        "value": 8.0,
-        "subMetrics": {
-          "core-energy-pool": 8.5,
-          "recharge-regeneration-rate": 9.0,
-          "transduction-efficiency": 8.0,
-          "consumable-load-adaptivity": 6.5
-        }
-      },
-      "strike-quality-penetration": {
-        "value": 8.25,
-        "subMetrics": {
-          "peak-burst-power": 8.5,
-          "penetration-deconstruction": 8.5,
-          "sustained-pressure-firepower": 7.5,
-          "authority-law-interference": 8.5
-        }
-      },
-      "tempo-processing-load": {
-        "value": 8.25,
-        "subMetrics": {
-          "activation-latency": 9.0,
-          "multithreading-parallel-control": 7.5,
-          "recovery-backlash-resilience": 8.0,
-          "interrupt-resistance-chain-tempo": 8.5
-        }
-      },
-      "spatial-boundary-vector-control": {
-        "value": 6.25,
-        "subMetrics": {
-          "effective-range-reach": 5.0,
-          "aoe-scale-domain-coverage": 6.0,
-          "trajectory-spatial-vector": 7.5,
-          "environmental-adaptation-alteration": 6.5
-        }
-      },
-      "structural-hardiness-resilience": {
-        "value": 8.38,
-        "subMetrics": {
-          "ward-external-armor": 6.5,
-          "physical-somatic-tolerance": 8.0,
-          "regenerative-phase-shift-repair": 9.5,
-          "undying-system-purge": 9.5
-        }
-      },
-      "information-dominance-tactical-utility": {
-        "value": 9.0,
-        "subMetrics": {
-          "scouting-deconstruction": 8.0,
-          "stealth-countermeasures": 10.0,
-          "crowd-control-mind-erasure": 9.5,
-          "tactical-versatility-strategy": 8.5
+  "branches": {
+    "default": {
+      "classes": {
+        "blood-thrall": {
+          "metrics": {}
+        },
+        "blood-viscount": {
+          "metrics": {}
+        },
+        "blood-count": {
+          "metrics": {}
+        },
+        "blood-marquis": {
+          "metrics": {}
+        },
+        "blood-duke": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 8.0,
+              "subMetrics": {
+                "core-energy-pool": 8.5,
+                "recharge-regeneration-rate": 9.0,
+                "transduction-efficiency": 8.0,
+                "consumable-load-adaptivity": 6.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 8.25,
+              "subMetrics": {
+                "peak-burst-power": 8.5,
+                "penetration-deconstruction": 8.5,
+                "sustained-pressure-firepower": 7.5,
+                "authority-law-interference": 8.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 8.25,
+              "subMetrics": {
+                "activation-latency": 9.0,
+                "multithreading-parallel-control": 7.5,
+                "recovery-backlash-resilience": 8.0,
+                "interrupt-resistance-chain-tempo": 8.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 6.25,
+              "subMetrics": {
+                "effective-range-reach": 5.0,
+                "aoe-scale-domain-coverage": 6.0,
+                "trajectory-spatial-vector": 7.5,
+                "environmental-adaptation-alteration": 6.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 8.38,
+              "subMetrics": {
+                "ward-external-armor": 6.5,
+                "physical-somatic-tolerance": 8.0,
+                "regenerative-phase-shift-repair": 9.5,
+                "undying-system-purge": 9.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 9.0,
+              "subMetrics": {
+                "scouting-deconstruction": 8.0,
+                "stealth-countermeasures": 10.0,
+                "crowd-control-mind-erasure": 9.5,
+                "tactical-versatility-strategy": 8.5
+              }
+            }
+          }
+        },
+        "blood-prince": {
+          "metrics": {}
+        },
+        "blood-progenitor": {
+          "metrics": {}
         }
       }
     }

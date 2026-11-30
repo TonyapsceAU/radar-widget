@@ -22,12 +22,12 @@ https://share.gemini.google/fmeM8CuUrXYw
 
 
 # Features
-- json
+✅ json
     ✅ create
         ✅ system configs : system settings
         ✅ radar configs : factions, classes , metrics and sub-metrics
         ✅ datas : datas
-            - different level/classes(current scores/*.json only have the valuse of all faction's all branch's valuse , missing classes )
+            ✅ compare different branches and classes/ranks within each system
     ✅ implement json format
 - radar 
     ✅ basic display
@@ -40,8 +40,8 @@ https://share.gemini.google/fmeM8CuUrXYw
     ✅ sub radar
     - expand mode : radar of all sub metrics
     - different levels
-        - can compare with different factions's different baranch's differen classes
-            - but not crowd with huge piles of buttons
+        ✅ can compare with different factions's different baranch's differen classes
+        - but not crowd with huge piles of buttons
     - 3d 
 - editor
     - edit values (slider)
@@ -50,6 +50,9 @@ https://share.gemini.google/fmeM8CuUrXYw
         - re-name
         - discriptions
     - add and remove factions
+- set up onto git page
+- link to personal page
+- compare values horizontally with each factions each branchs each classes
 
 
 # Structur
@@ -59,7 +62,7 @@ system-config.json{
 
   
   "limits": {系統數值與操作限制
-    "maxSelectedFactions":  雷達圖上同時最多可選擇比較的體系／分支數量,
+    "maxSelectedProfiles":  雷達圖上同時最多可選擇比較的體系／分支／階位組合數量,
     "minActiveMetrics":     雷達圖最少需保留的啟用維度數量（至少 3 軸才能構成多邊形）,
     "scoreMin":             單項指標分數的預設最小值,
     "scoreMax":             單項指標分數的常規上限（超過此值可視為「超界／破表」）,
@@ -70,9 +73,11 @@ system-config.json{
   },
 
   "defaults": {預設載入與計算模式設定
-    "activeFactionClasses": {初始預設選中的勢力 ID 及其對應顯示的職業／階級 ID
-      "mage-order": "apprentice",       // 高階魔法勢力 -> 預設顯示「學徒」
-      "wolverine-clan": "cub-blooded"   // 狼人勢力 -> 預設顯示「初醒狼裔」
+    "activeFactionProfiles": {初始預設選中的體系及分支／階位
+      "mage-order": {
+        "branchId": "astral-fate",
+        "classId": "mage-witch"
+      }
     },
     "subMetricCalculation": "weighted", // 次級指標彙整為主指標的方式（weighted: 加權平均 / average: 算術平均 / manual: 獨立手動）
     "classHeightMode": "display"        // 階級高度的呈現模式（display: 僅作為標籤與戰術資訊顯示 / scale: 依高度比例縮放數值）
@@ -87,6 +92,6 @@ data/
 ├── radar-manifest.json    # 雷達資料入口（指向指標、體系定義與分數檔）
 ├── metrics.json           # 6 大主指標與 24 個次級指標
 ├── factions/              # 體系名稱、階級與分支定義
-└── scores/                # 各體系階級／分支的主指標與子指標分數
+└── scores/                # 各體系分支下各階位的主指標與子指標分數
 
-體系定義可用 `scoreProfileNames` 為分數檔中未直接對應階級／分支 ID 的比較項提供顯示名稱。V2 會從 `radar-manifest.json` 載入其餘 JSON；請透過本機網站伺服器開啟 `V2/index.html`，避免瀏覽器封鎖 `file://` 的資料請求。
+分數檔結構為 `branches.<分支 ID>.classes.<階位 ID>.metrics`，比較選項以「體系／分支／階位」為單位。體系定義可用 `scoreProfileNames` 為分數檔中未直接對應階位 ID 的比較項提供顯示名稱。V2 會從 `radar-manifest.json` 載入其餘 JSON；請透過本機網站伺服器開啟 `V2/index.html`，避免瀏覽器封鎖 `file://` 的資料請求。

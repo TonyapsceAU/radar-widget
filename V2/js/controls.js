@@ -6,9 +6,11 @@ export function renderControls(data, state, handlers) {
   if (profileContainer) {
     profileContainer.replaceChildren();
     getSelectableProfiles(data).forEach((profile) => {
-      // 每個比較按鈕代表一組體系／分支，因此同體系仍可選多個分支。
+      // 每個比較按鈕代表一組體系／分支／階位。
       const isSelected = state.activeProfiles.some((active) =>
-        active.factionId === profile.factionId && active.variantId === profile.variantId);
+        active.factionId === profile.factionId &&
+        active.branchId === profile.branchId &&
+        active.classId === profile.classId);
       const button = document.createElement('button');
       button.className = `lumi-chip ${isSelected ? 'is-active' : ''}`;
       button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
@@ -20,7 +22,7 @@ export function renderControls(data, state, handlers) {
 
   const compareTitle = document.getElementById('profileOptionsTitle');
   if (compareTitle) {
-    compareTitle.textContent = `選擇比較體系／分支（最多 ${data.systemConfig.limits.maxSelectedFactions} 項）`;
+    compareTitle.textContent = `選擇比較體系／分支／階位（最多 ${data.systemConfig.limits.maxSelectedProfiles} 項）`;
   }
 
   const metricContainer = document.getElementById('metricToggles');
