@@ -29,6 +29,7 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ datas : datas
             ✅ compare different branches and classes/ranks within each system
     ✅ implement json format
+    - compare values horizontally with each factions each branchs each classes to set valuse
 - radar 
     ✅ basic display
         ✅ intail
@@ -46,16 +47,15 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
     - 3d 
-- editor
-    - edit values (slider)
-    - edit "METRICS"
-        - add and remove "METRICS" ,(allow more than 7 axis)
-        - re-name
-        - discriptions
-    - add and remove factions
+    - editor
+        - edit values (slider)
+        - edit "METRICS"
+            - add and remove "METRICS" ,(allow more than 7 axis)
+            - re-name
+            - discriptions
+        - add and remove factions
 - set up onto git page
 - link to personal page
-- compare values horizontally with each factions each branchs each classes
 
 
 # Structur
