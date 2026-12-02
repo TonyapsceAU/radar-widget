@@ -10,7 +10,16 @@ export function loadSavedState(defaultState, data) {
     activeProfiles: defaultState.activeProfiles.map((profile) => ({ ...profile })),
     enabledMetrics: [...defaultState.enabledMetrics],
     selectedMetricId: null,
-    showAllSubMetrics: false
+    showAllSubMetrics: false,
+    scoreOverrides: {},
+    scoreEditorOpen: false,
+    editingProfileKey: defaultState.activeProfiles.length
+      ? getProfileKey(
+        defaultState.activeProfiles[0].factionId,
+        defaultState.activeProfiles[0].branchId,
+        defaultState.activeProfiles[0].classId
+      )
+      : null
   };
 
   try {
@@ -22,7 +31,8 @@ export function loadSavedState(defaultState, data) {
 
     if (Array.isArray(parsed.activeProfiles)) {
       // 檢查體系、分支與階位組合是否有效，並移除重複項目。
-      const validKeys = new Set(getSelectableProfiles(data).map((profile) => profile.key));
+      const selectableProfiles = getSelectableProfiles(data);
+      const validKeys = new Set(selectableProfiles.map((profile) => profile.key));
       const activeProfiles = [];
       parsed.activeProfiles.forEach((profile) => {
         if (!profile || typeof profile.factionId !== 'string' ||
@@ -58,6 +68,56 @@ export function loadSavedState(defaultState, data) {
       nextState.selectedMetricId = parsed.selectedMetricId;
     }
     nextState.showAllSubMetrics = parsed.showAllSubMetrics === true;
+
+    nextState.scoreEditorOpen = parsed.scoreEditorOpen === true;
+    const activeProfileKeys = new Set(nextState.activeProfiles.map((profile) =>
+      getProfileKey(profile.factionId, profile.branchId, profile.classId)));
+    if (typeof parsed.editingProfileKey === 'string' && activeProfileKeys.has(parsed.editingProfileKey)) {
+      nextState.editingProfileKey = parsed.editingProfileKey;
+    } else {
+      nextState.editingProfileKey = nextState.activeProfiles.length
+        ? getProfileKey(
+          nextState.activeProfiles[0].factionId,
+          nextState.activeProfiles[0].branchId,
+          nextState.activeProfiles[0].classId
+        )
+        : null;
+    }
+
+    if (parsed.scoreOverrides && typeof parsed.scoreOverrides === 'object' &&
+      !Array.isArray(parsed.scoreOverrides)) {
+      const selectableKeys = new Set(getSelectableProfiles(data).map((profile) => profile.key));
+      const metricById = new Map(data.metrics.map((metric) => [metric.id, metric]));
+      const { scoreMin, scoreMax } = data.systemConfig.limits;
+      Object.entries(parsed.scoreOverrides).forEach(([profileKey, profileOverrides]) => {
+        if (!selectableKeys.has(profileKey) || !profileOverrides ||
+          typeof profileOverrides !== 'object' || Array.isArray(profileOverrides)) return;
+        const validOverrides = {};
+        Object.entries(profileOverrides).forEach(([metricId, override]) => {
+          const metric = metricById.get(metricId);
+          if (!metric || !override || typeof override !== 'object' || Array.isArray(override)) return;
+          const validOverride = {};
+          if (Number.isFinite(override.value) &&
+            override.value >= scoreMin && override.value <= scoreMax) {
+            validOverride.value = override.value;
+          }
+          const subMetricIds = new Set(metric.subMetrics.map((subMetric) => subMetric.id));
+          if (override.subMetrics && typeof override.subMetrics === 'object' &&
+            !Array.isArray(override.subMetrics)) {
+            const subMetrics = {};
+            Object.entries(override.subMetrics).forEach(([subMetricId, value]) => {
+              if (subMetricIds.has(subMetricId) && Number.isFinite(value) &&
+                value >= scoreMin && value <= scoreMax) {
+                subMetrics[subMetricId] = value;
+              }
+            });
+            if (Object.keys(subMetrics).length) validOverride.subMetrics = subMetrics;
+          }
+          if (Object.keys(validOverride).length) validOverrides[metricId] = validOverride;
+        });
+        if (Object.keys(validOverrides).length) nextState.scoreOverrides[profileKey] = validOverrides;
+      });
+    }
   } catch (error) {
     console.warn('Unable to restore saved radar settings; using defaults.', error);
   }

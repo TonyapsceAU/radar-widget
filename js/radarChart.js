@@ -1,4 +1,5 @@
 import { calculateMetricScore, getProfileName } from './profiles.js';
+import { getEditedMetricScore } from './scoreEditor.js';
 
 let radarChart = null;
 let radarData = null;
@@ -73,9 +74,11 @@ function getPointLabelColors(metrics, state, tokens) {
   });
 }
 
-function getScore(data, faction, branchId, classId, metric, subMetric) {
+function getScore(data, state, profile, faction, metric, subMetric) {
+  const { branchId, classId } = profile;
   const classScores = faction.scores.branches[branchId]?.classes?.[classId];
-  const metricScore = classScores && classScores.metrics && classScores.metrics[metric.id];
+  const baseScore = classScores && classScores.metrics && classScores.metrics[metric.id];
+  const metricScore = getEditedMetricScore(state, profile, metric, baseScore);
   if (!metricScore) return null;
   if (subMetric) {
     const value = metricScore.subMetrics && metricScore.subMetrics[subMetric.id];
@@ -92,15 +95,14 @@ function buildChartData(data, state) {
   const datasets = state.activeProfiles.map((profile, profileIndex) => {
     const faction = data.factions.find((item) => item.definition.id === profile.factionId);
     if (!faction) return null;
-    const { branchId, classId } = profile;
-    const profileName = getProfileName(faction, branchId, classId);
+    const profileName = getProfileName(faction, profile.branchId, profile.classId);
     // 每個比較項使用獨立顏色，包含同一體系的不同分支與階位。
     const color = tokens.series[profileIndex % tokens.series.length];
     const chartData = metrics.map((metric) => {
       const parentMetric = data.metrics.find((item) =>
         item.id === (state.selectedMetricId || metric.parentMetricId));
       const subMetric = parentMetric ? metric : null;
-      return getScore(data, faction, branchId, classId, parentMetric || metric, subMetric);
+      return getScore(data, state, profile, faction, parentMetric || metric, subMetric);
     });
 
     return {
@@ -116,8 +118,8 @@ function buildChartData(data, state) {
       pointHoverRadius: 6,
       pointHoverBorderWidth: 2,
       _factionId: profile.factionId,
-      _branchId: branchId,
-      _classId: classId
+      _branchId: profile.branchId,
+      _classId: profile.classId
     };
   }).filter(Boolean);
 

@@ -256,6 +256,8 @@ export function renderChartNavigation(data, state, onBack) {
   }
   const chartZone = document.getElementById('chart-zone');
   if (chartZone) chartZone.classList.toggle('is-expanded', state.showAllSubMetrics);
+  const chartEditorLayout = document.getElementById('chartEditorLayout');
+  if (chartEditorLayout) chartEditorLayout.classList.toggle('is-expanded', state.showAllSubMetrics);
 }
 
 export function renderTacticalBanner(info) {

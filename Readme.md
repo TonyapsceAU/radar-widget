@@ -48,12 +48,23 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ compare with up to three selector cards instead of a large set of buttons
     - 3d 
     - editor
-        - edit values (slider)
-        - edit "METRICS"
-            - add and remove "METRICS" ,(allow more than 7 axis)
+        ✅ edit submetric values with sliders in a right-side drawer, switch between comparison profiles, auto-save locally, and restore original values
+            - ui improvement
+                - metrics lable coloring(same as radar)
+                - reset button not working, need to close and reopen editor or refresh page for it to be enabled
+                - tab.textContent use getProfileKey instead of "比較ABC"
+        - dragging radar points to change values
+        - edit "METRICS" and sub metrics
+            - add and remove "METRICS"
             - re-name
             - discriptions
         - add and remove factions
+        - save as
+            button light up if values changes
+        - export
+            - json
+            - pdf
+            - image(jpeg,png)
 - set up onto git page
 - link to personal page
 
@@ -62,8 +73,6 @@ https://share.gemini.google/fmeM8CuUrXYw
 
 system-config.json{
   "version": 設定檔版本號，方便日後資料結構升級與相容性檢查,
-
-  
   "limits": {系統數值與操作限制
     "maxSelectedProfiles":  雷達圖上同時最多可選擇比較的體系／分支／階位組合數量,
     "minActiveMetrics":     雷達圖最少需保留的啟用維度數量（至少 3 軸才能構成多邊形）,

@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.9.0
+Add Edditor
+
 ## v2.8.0
 ✅metricToggles also effect expand mode. expand mode show those enableed sub metrics
 

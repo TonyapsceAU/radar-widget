@@ -18,26 +18,37 @@
           <h2 class="lumi-chart-title" id="chart-heading">超自然體系戰力雷達圖</h2>
           <p class="lumi-chart-subtitle">設定最多三組體系、分支與階位進行比較；點選主指標可檢視子指標。</p>
         </div>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
-          切換深色模式
-        </button>
-      </div>
-
-      <div class="widget-viewport" id="chart-zone">
-        <div class="widget-viewport-inner">
-          <canvas id="radarCanvas"></canvas>
+        <div class="radar-header-actions">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+            切換深色模式
+          </button>
+          <button class="editor-toggle" id="scoreEditorToggle" type="button" aria-expanded="false" aria-controls="scoreEditor">
+            編輯數值
+          </button>
         </div>
       </div>
 
-      <div class="chart-view-toolbar">
-        <span id="chartViewTitle" aria-live="polite">主指標（點選圖表節點查看子指標）</span>
-        <button id="chartBack" type="button" hidden>返回主指標</button>
-        <button id="chartExpand" type="button" aria-pressed="false">展開全部子指標</button>
+      <div class="chart-editor-layout" id="chartEditorLayout">
+        <div class="chart-column">
+          <div class="widget-viewport" id="chart-zone">
+            <div class="widget-viewport-inner">
+              <canvas id="radarCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-view-toolbar">
+            <span id="chartViewTitle" aria-live="polite">主指標（點選圖表節點查看子指標）</span>
+            <button id="chartBack" type="button" hidden>返回主指標</button>
+            <button id="chartExpand" type="button" aria-pressed="false">展開全部子指標</button>
+          </div>
+
+          <div class="metric-group-legend" id="metricGroupLegend" aria-label="子指標主類別顏色" hidden></div>
+
+          <div class="lumi-chart-legend" id="radarLegend" aria-hidden="true"></div>
+        </div>
+
+        <aside class="score-editor" id="scoreEditor" aria-label="分數編輯器" hidden></aside>
       </div>
-
-      <div class="metric-group-legend" id="metricGroupLegend" aria-label="子指標主類別顏色" hidden></div>
-
-      <div class="lumi-chart-legend" id="radarLegend" aria-hidden="true"></div>
 
       <div class="tactical-panel" id="tacticalBanner">
         <div>戰術情報：懸停或使用鍵盤選取圖表節點以查看指標說明。</div>

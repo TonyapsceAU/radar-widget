@@ -1,7 +1,8 @@
-import { createDefaultState, loadRadarData } from './profiles.js';
+import { createDefaultState, getProfileKey, loadRadarData } from './profiles.js';
 import { loadSavedState, saveUserState } from './storage.js';
 import { initRadarChart, updateRadarChart } from './radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls.js';
+import { renderScoreEditor } from './scoreEditor.js';
 
 const THEME_STORAGE_KEY = 'radar_widget_theme_v1';
 
@@ -102,15 +103,43 @@ function waitForChart(data, state, tries = 100) {
             state.showAllSubMetrics = !state.showAllSubMetrics;
             state.selectedMetricId = null;
             handleStateChange();
+          },
+          onToggleScoreEditor() {
+            state.scoreEditorOpen = !state.scoreEditorOpen;
+            handleStateChange();
+          },
+          onSelectEditorProfile(profileKey) {
+            state.editingProfileKey = profileKey;
+            saveUserState(state);
+            renderScoreEditor(data, state, handlers);
+          },
+          onChangeScore(profile, metricId, subMetricId, value) {
+            const profileKey = getProfileKey(profile.factionId, profile.branchId, profile.classId);
+            if (!state.scoreOverrides[profileKey]) state.scoreOverrides[profileKey] = {};
+            if (!state.scoreOverrides[profileKey][metricId]) {
+              state.scoreOverrides[profileKey][metricId] = { subMetrics: {} };
+            }
+            state.scoreOverrides[profileKey][metricId].subMetrics[subMetricId] = value;
+            handleStateChange({ renderControls: false, renderEditor: false });
+          },
+          onResetScores(profileKey) {
+            delete state.scoreOverrides[profileKey];
+            handleStateChange();
           }
         };
 
         // 一次更新儲存狀態、圖表、選項按鈕與下鑽導覽。
-        function handleStateChange() {
+        function handleStateChange({ renderControls: shouldRenderControls = true, renderEditor: shouldRenderEditor = true } = {}) {
+          const activeProfileKeys = state.activeProfiles.map((profile) =>
+            getProfileKey(profile.factionId, profile.branchId, profile.classId));
+          if (!activeProfileKeys.includes(state.editingProfileKey)) {
+            state.editingProfileKey = activeProfileKeys[0] || null;
+          }
           saveUserState(state);
           updateRadarChart(data, state);
-          renderControls(data, state, handlers);
+          if (shouldRenderControls) renderControls(data, state, handlers);
           renderChartNavigation(data, state, returnToOverview);
+          if (shouldRenderEditor) renderScoreEditor(data, state, handlers);
         }
 
         function returnToOverview() {
@@ -122,6 +151,8 @@ function waitForChart(data, state, tries = 100) {
         initRadarChart(data, state, renderTacticalBanner, handlers.onSelectMetric);
         const expandButton = document.getElementById('chartExpand');
         if (expandButton) expandButton.addEventListener('click', handlers.onToggleAllSubMetrics);
+        const scoreEditorToggle = document.getElementById('scoreEditorToggle');
+        if (scoreEditorToggle) scoreEditorToggle.addEventListener('click', handlers.onToggleScoreEditor);
         const themeToggle = document.getElementById('themeToggle');
         if (themeToggle) {
           themeToggle.addEventListener('click', () => {
@@ -136,10 +167,12 @@ function waitForChart(data, state, tries = 100) {
             applyThemePreference();
             updateRadarChart(data, state);
             renderControls(data, state, handlers);
+            renderScoreEditor(data, state, handlers);
           });
         }
         renderControls(data, state, handlers);
         renderChartNavigation(data, state, returnToOverview);
+        renderScoreEditor(data, state, handlers);
       })
       .catch((error) => showErrorFallback('無法初始化雷達圖，請重新整理頁面。', error));
     return;
