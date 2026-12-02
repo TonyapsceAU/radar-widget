@@ -51,7 +51,7 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ edit submetric values with sliders in a right-side drawer, switch between comparison profiles, auto-save locally, and restore original values
             - ui improvement
                 ✅ metrics lable coloring(same as radar)
-                - reset button not working, need to close and reopen editor or refresh page for it to be enabled
+                ✅ reset button not working, need to close and reopen editor or refresh page for it to be enabled
                 - tab.textContent use getProfileKey instead of "比較ABC"
         - dragging radar points to change values
         - edit "METRICS" and sub metrics

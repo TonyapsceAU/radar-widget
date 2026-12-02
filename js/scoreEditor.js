@@ -52,6 +52,10 @@ function createSliderRow(data, state, faction, metric, subMetric, value, limits,
       metric,
       getBaseMetricScore(faction, profile, metric)
     );
+    const resetButton =document.querySelector('.score-editor-reset');
+    if (resetButton) {
+      resetButton.disabled = false;
+    }
     const updatedValue = updatedScore && calculateMetricScore(data, updatedScore, metric);
     const scoreOutput = row.closest('.score-editor-group')?.querySelector('.score-editor-group-score');
     if (scoreOutput) {
