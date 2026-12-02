@@ -52,7 +52,7 @@ https://share.gemini.google/fmeM8CuUrXYw
             - ui improvement
                 ✅ metrics lable coloring(same as radar)
                 ✅ reset button not working, need to close and reopen editor or refresh page for it to be enabled
-                - tab.textContent use getProfileKey instead of "比較ABC"
+                ✅ tab.textContent use getProfileKey instead of "比較A/B/C"
         - dragging radar points to change values
         - edit "METRICS" and sub metrics
             - add and remove "METRICS"

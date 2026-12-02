@@ -112,7 +112,11 @@ export function renderScoreEditor(data, state, handlers) {
     tab.className = 'score-editor-tab';
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-selected', state.editingProfileKey === key ? 'true' : 'false');
-    tab.textContent = `比較 ${String.fromCharCode(65 + index)}`;
+    tab.textContent = getProfileName(
+      faction,
+      profile.branchId,
+      profile.classId
+    );
     tab.title = `${faction.definition.name} · ${getProfileName(faction, profile.branchId, profile.classId)}`;
     tab.addEventListener('click', () => handlers.onSelectEditorProfile(key));
     profileTabs.appendChild(tab);

@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.10.0
+✅ tab.textContent use getProfileKey instead of "比較A/B/C"
+
+## v2.9.2
+enable reset button after values changed
+
 ## v2.9.1
 ui improvement
 ✅ metrics lable coloring(same as radar)
