@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.9.1
+ui improvement
+✅ metrics lable coloring(same as radar)
+
 ## v2.9.0
 Add Edditor
 

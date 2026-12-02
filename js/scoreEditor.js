@@ -150,7 +150,7 @@ export function renderScoreEditor(data, state, handlers) {
 
   const sliderList = document.createElement('div');
   sliderList.className = 'score-editor-list';
-  data.metrics.forEach((metric) => {
+  data.metrics.forEach((metric, index) => {
     const baseScore = getBaseMetricScore(faction, activeProfile, metric);
     const metricScore = getEditedMetricScore(state, activeProfile, metric, baseScore);
     const group = document.createElement('details');
@@ -161,6 +161,12 @@ export function renderScoreEditor(data, state, handlers) {
     groupTitle.className = 'score-editor-group-title';
     const metricName = document.createElement('span');
     metricName.textContent = metric.name;
+    metricName.className = 'score-editor-metric-name';
+    const groupColor = getComputedStyle(document.documentElement)
+      .getPropertyValue(`--metric-group-${index + 1}`)
+      .trim();
+    metricName.style.color = groupColor;
+    group.style.borderLeftColor = groupColor;
     const summaryScore = document.createElement('span');
     const score = metricScore && calculateMetricScore(data, metricScore, metric);
     summaryScore.className = 'score-editor-group-score';
