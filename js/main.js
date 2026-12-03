@@ -104,8 +104,12 @@ function waitForChart(data, state, tries = 100) {
             state.selectedMetricId = null;
             handleStateChange();
           },
-          onToggleScoreEditor() {
-            state.scoreEditorOpen = !state.scoreEditorOpen;
+          onToggleEditor() {
+            state.editorOpen = !state.editorOpen;
+            handleStateChange();
+          },
+          onChangeEditorTab(tabId) {
+            state.activeEditorTab = tabId;
             handleStateChange();
           },
           onSelectEditorProfile(profileKey) {
@@ -151,8 +155,10 @@ function waitForChart(data, state, tries = 100) {
         initRadarChart(data, state, renderTacticalBanner, handlers.onSelectMetric);
         const expandButton = document.getElementById('chartExpand');
         if (expandButton) expandButton.addEventListener('click', handlers.onToggleAllSubMetrics);
-        const scoreEditorToggle = document.getElementById('scoreEditorToggle');
-        if (scoreEditorToggle) scoreEditorToggle.addEventListener('click', handlers.onToggleScoreEditor);
+        const editorToggle = document.getElementById('editorToggle');
+        if (editorToggle) {
+            editorToggle.addEventListener('click',handlers.onToggleEditor);
+        }
         const themeToggle = document.getElementById('themeToggle');
         if (themeToggle) {
           themeToggle.addEventListener('click', () => {

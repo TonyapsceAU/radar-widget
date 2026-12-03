@@ -12,7 +12,8 @@ export function loadSavedState(defaultState, data) {
     selectedMetricId: null,
     showAllSubMetrics: false,
     scoreOverrides: {},
-    scoreEditorOpen: false,
+    editorOpen: false,
+    activeEditorTab: 'scores',
     editingProfileKey: defaultState.activeProfiles.length
       ? getProfileKey(
         defaultState.activeProfiles[0].factionId,
@@ -68,8 +69,10 @@ export function loadSavedState(defaultState, data) {
       nextState.selectedMetricId = parsed.selectedMetricId;
     }
     nextState.showAllSubMetrics = parsed.showAllSubMetrics === true;
-
-    nextState.scoreEditorOpen = parsed.scoreEditorOpen === true;
+    nextState.editorOpen = parsed.editorOpen === true;
+    if (['scores', 'metrics', 'factions'].includes(parsed.activeEditorTab)){
+    nextState.activeEditorTab = parsed.activeEditorTab;
+    }
     const activeProfileKeys = new Set(nextState.activeProfiles.map((profile) =>
       getProfileKey(profile.factionId, profile.branchId, profile.classId)));
     if (typeof parsed.editingProfileKey === 'string' && activeProfileKeys.has(parsed.editingProfileKey)) {

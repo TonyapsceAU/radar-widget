@@ -70,16 +70,16 @@ function createSliderRow(data, state, faction, metric, subMetric, value, limits,
 }
 
 export function renderScoreEditor(data, state, handlers) {
-  const panel = document.getElementById('scoreEditor');
+  const panel = document.getElementById('editorPanel');
   const layout = document.getElementById('chartEditorLayout');
-  const toggle = document.getElementById('scoreEditorToggle');
+  const toggle = document.getElementById('editorToggle');
   if (!panel || !layout || !toggle) return;
 
-  panel.hidden = !state.scoreEditorOpen;
-  layout.classList.toggle('is-editor-open', state.scoreEditorOpen);
-  toggle.setAttribute('aria-expanded', state.scoreEditorOpen ? 'true' : 'false');
-  toggle.classList.toggle('is-active', state.scoreEditorOpen);
-  if (!state.scoreEditorOpen) {
+  panel.hidden = !state.editorOpen;
+  layout.classList.toggle('is-editor-open', state.editorOpen);
+  toggle.setAttribute('aria-expanded', state.editorOpen ? 'true' : 'false');
+  toggle.classList.toggle('is-active', state.editorOpen);
+  if (!state.editorOpen) {
     panel.replaceChildren();
     return;
   }
@@ -95,7 +95,7 @@ export function renderScoreEditor(data, state, handlers) {
   closeButton.className = 'score-editor-close';
   closeButton.textContent = '收起';
   closeButton.setAttribute('aria-label', '收起分數編輯器');
-  closeButton.addEventListener('click', handlers.onToggleScoreEditor);
+  closeButton.addEventListener('click', handlers.onToggleEditor);
   header.append(title, closeButton);
   panel.appendChild(header);
 

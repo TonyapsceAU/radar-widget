@@ -47,24 +47,28 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
     - 3d 
-    - editor
+    - value editor
         ✅ edit submetric values with sliders in a right-side drawer, switch between comparison profiles, auto-save locally, and restore original values
-            - ui improvement
+            ✅ ui improvement
                 ✅ metrics lable coloring(same as radar)
                 ✅ reset button not working, need to close and reopen editor or refresh page for it to be enabled
                 ✅ tab.textContent use getProfileKey instead of "比較A/B/C"
         - dragging radar points to change values
-        - edit "METRICS" and sub metrics
-            - add and remove "METRICS"
-            - re-name
-            - discriptions
-        - add and remove factions
         - save as
             button light up if values changes
         - export
             - json
             - pdf
             - image(jpeg,png)
+    - edit "METRICS" and sub metrics
+        - Metric Editor tabs
+        - add and remove "METRICS"
+        - re-name
+    - factions Editor
+        - factions Editor tabs
+        - add and remove "factions"
+        - re-name
+        - edit discriptions
 - set up onto git page
 - link to personal page
 
