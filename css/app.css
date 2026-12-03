@@ -1,3 +1,7 @@
+/* ============================================================
+ * GLOBAL ACTION BUTTONS
+ * Shared top-level actions displayed in the radar card header.
+ * ============================================================ */
 .theme-toggle {
   appearance: none;
   flex: 0 0 auto;
@@ -17,6 +21,10 @@
   background: var(--surface-container-high);
 }
 
+/* ============================================================
+ * EDITOR PANEL TOGGLE
+ * Opens and closes the Scores / Metrics / Factions editor panel.
+ * ============================================================ */
 .editor-toggle {
   appearance: none;
   min-height: 36px;
@@ -37,7 +45,10 @@
 }
 
 
-
+/* ============================================================
+ * TACTICAL INFORMATION BANNER
+ * Displays contextual metric descriptions and node details.
+ * ============================================================ */
 .tactical-panel {
   background: var(--surface-dim);
   border-radius: var(--lumi-sys-shape--large);

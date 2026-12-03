@@ -1,4 +1,7 @@
-
+/* ============================================================
+ * APPLICATION SHELL
+ * Root page container that centers and spaces the entire UI.
+ * ============================================================ */
 .widget-container {
   width: 100%;
   max-width: 100%;
@@ -9,6 +12,10 @@
   gap: var(--lumi-sys-spacing--l);
 }
 
+/* ============================================================
+ * RADAR CARD
+ * Primary dashboard surface containing chart, editor, and controls.
+ * ============================================================ */
 .radar-card {
   width: 100%;
   min-width: 0;
@@ -36,13 +43,18 @@
   gap: 8px;
 }
 
-.chart-editor-layout {
+/* ============================================================
+ * DASHBOARD WORKSPACE LAYOUT
+ * Controls the responsive arrangement of the radar chart area
+ * and the editor panel workspace.
+ * ============================================================ */
+.dashboard-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--lumi-sys-spacing--l);
 }
 
-.chart-editor-layout.is-editor-open {
+.dashboard-layout.is-editor-open {
   grid-template-columns: minmax(0, 1fr) minmax(240px, min(360px, 38vw));
 }

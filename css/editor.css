@@ -1,3 +1,8 @@
+/* ============================================================
+ * EDITOR PANEL CONTAINER
+ * Main editor workspace displayed beside the radar chart.
+ * ============================================================ */
+
 .editor-panel[hidden] {
   display: none;
 }
@@ -15,9 +20,19 @@
   background: var(--surface-dim);
 }
 
-.chart-editor-layout.is-expanded .editor-panel {
+/* ============================================================
+ * EXPANDED EDITOR MODE
+ * Increases editor height when the chart enters expanded view.
+ * ============================================================ */
+
+.dashboard-layout.is-expanded .editor-panel {
   max-height: clamp(520px, 72vw, 760px);
 }
+
+/* ============================================================
+ * SCORE EDITOR HEADER
+ * Header, profile selector, and metric group summaries.
+ * ============================================================ */
 
 .score-editor-header,
 .score-editor-profile,
@@ -42,6 +57,11 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+/* ============================================================
+ * EDITOR ACTION BUTTONS
+ * Close, reset and tab controls used within the editor.
+ * ============================================================ */
 
 .score-editor-close,
 .score-editor-reset,
@@ -73,6 +93,11 @@
   opacity: 0.5;
 }
 
+/* ============================================================
+ * PROFILE TABS
+ * Switches between editable comparison profiles.
+ * ============================================================ */
+
 .score-editor-tabs {
   display: flex;
   flex: 0 0 auto;
@@ -93,6 +118,11 @@
   color: var(--on-surface);
 }
 
+/* ============================================================
+ * EDITOR HELP & STATUS TEXT
+ * Auxiliary information shown above the score controls.
+ * ============================================================ */
+
 .score-editor-profile-name,
 .score-editor-help,
 .score-editor-empty {
@@ -111,6 +141,11 @@
   flex: 0 0 auto;
 }
 
+/* ============================================================
+ * SCORE EDITOR CONTENT
+ * Scrollable list of editable metrics and sub-metrics.
+ * ============================================================ */
+
 .score-editor-list {
   min-height: 0;
   display: flex;
@@ -122,12 +157,12 @@
 }
 
 .score-editor-group {
-    flex: 0 0 auto;
-    padding: 8px;
-    border: 1px solid var(--stroke-default);
-    border-left-width: 4px;
-    border-radius: 10px;
-    background: var(--surface-bright);
+  flex: 0 0 auto;
+  padding: 8px;
+  border: 1px solid var(--stroke-default);
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: var(--surface-bright);
 }
 
 .score-editor-group-title {
@@ -151,6 +186,11 @@
   gap: 8px;
   padding-top: 8px;
 }
+
+/* ============================================================
+ * SCORE SLIDERS
+ * Sub-metric value controls and live value badges.
+ * ============================================================ */
 
 .score-slider-row {
   display: flex;

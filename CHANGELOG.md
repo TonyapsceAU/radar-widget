@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.12.0
+refector css
+
+## v2.11.0
+✅ ui improvement
+
 ## v2.10.0
 ✅ tab.textContent use getProfileKey instead of "比較A/B/C"
 

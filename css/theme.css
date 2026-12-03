@@ -1,6 +1,4 @@
-/* ============================================================
- * 1. THEME TOKENS (Light / Dark / Chart Series)
- * ============================================================ */
+ /* THEME TOKENS (Light / Dark / Chart Series) */
 :root {
   color-scheme: light;
   --ff-sans: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

@@ -1,3 +1,7 @@
+/* ============================================================
+ * CONTROLS PANEL
+ * Container for comparison profiles and metric filter controls.
+ * ============================================================ */
 .controls-deck {
   display: flex;
   flex-direction: column;
@@ -7,6 +11,18 @@
   padding: var(--lumi-sys-spacing--l);
 }
 
+.controls-deck > div,
+.controls-deck > section,
+.profile-slot-grid,
+.metric-toggles-grid {
+  min-width: 0;
+}
+
+
+/* ============================================================
+ * PROFILE SELECTOR HEADER
+ * Displays section title, helper text, profile count and notices.
+ * ============================================================ */
 .profile-selector-heading,
 .profile-slot-header {
   display: flex;
@@ -38,6 +54,14 @@
   font-size: 12px;
 }
 
+.profile-notice:empty {
+  display: none;
+}
+
+/* ============================================================
+ * PROFILE COMPARISON GRID
+ * Layout and card styling for active comparison profiles.
+ * ============================================================ */
 .profile-slot-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -64,6 +88,17 @@
   font-weight: 600;
 }
 
+.profile-slot-empty {
+  align-items: flex-start;
+  justify-content: space-between;
+  border-top-color: transparent;
+  border-style: dashed;
+}
+
+/* ============================================================
+ * PROFILE ACTION BUTTONS
+ * Add, remove and manage comparison profile cards.
+ * ============================================================ */
 .profile-remove-button,
 .profile-add-button {
   appearance: none;
@@ -80,6 +115,12 @@
   padding: 6px 10px;
 }
 
+.profile-add-button {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+}
+
 .profile-remove-button:hover,
 .profile-add-button:hover {
   border-color: var(--primary);
@@ -87,6 +128,10 @@
   color: var(--on-surface);
 }
 
+/* ============================================================
+ * PROFILE CONFIGURATION FIELDS
+ * Form controls for faction, branch and rank selection.
+ * ============================================================ */
 .profile-field {
   min-width: 0;
 }
@@ -115,6 +160,10 @@
   border-color: var(--primary);
 }
 
+/* ============================================================
+ * PROFILE DETAILS
+ * Displays rank badges, descriptions and informational notes.
+ * ============================================================ */
 .profile-meta {
   display: flex;
   flex-direction: column;
@@ -135,12 +184,32 @@
   font-weight: 600;
 }
 
-.profile-add-button {
-  width: 100%;
-  min-height: 40px;
-  padding: 9px 12px;
+.profile-description {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
+.profile-description strong {
+  color: var(--on-surface);
+  font-weight: 600;
+}
+
+.profile-score-note {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+
+
+/* ============================================================
+ * METRIC FILTERS
+ * Controls visibility of metric groups on the radar chart.
+ * ============================================================ */
 .metric-toggles-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
@@ -186,48 +255,14 @@
   text-decoration: line-through;
 }
 
+/* ============================================================
+ * SECTION TITLES
+ * Titles used by profile selectors and metric filter groups.
+ * ============================================================ */
 .controls-row-title {
   font-size: 13px;
   font-weight: 500;
   color: var(--on-surface);
   margin: 0 0 4px 0;
   overflow-wrap: anywhere;
-}
-
-.profile-description {
-  margin: 0;
-  color: var(--on-surface-variant);
-  font-size: 11px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.profile-description strong {
-  color: var(--on-surface);
-  font-weight: 600;
-}
-
-.profile-score-note {
-  margin: 0;
-  color: var(--on-surface-variant);
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.profile-slot-empty {
-  align-items: flex-start;
-  justify-content: space-between;
-  border-top-color: transparent;
-  border-style: dashed;
-}
-
-.profile-notice:empty {
-  display: none;
-}
-
-.controls-deck > div,
-.controls-deck > section,
-.profile-slot-grid,
-.metric-toggles-grid {
-  min-width: 0;
 }

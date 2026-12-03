@@ -7,7 +7,7 @@
     max-height: 520px;
   }
 
-  .chart-editor-layout.is-expanded .editor-panel {
+  .dashboard-layout.is-expanded .editor-panel {
     max-height: 640px;
   }
 }
@@ -17,7 +17,7 @@
     flex-direction: column;
   }
 
-  .chart-editor-layout.is-editor-open {
+  .dashboard-layout.is-editor-open {
     grid-template-columns: minmax(0, 1fr);
   }
 
