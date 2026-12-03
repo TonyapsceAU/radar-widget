@@ -1,7 +1,15 @@
 # Changelog
 
+## v2.13.0 
+main.js
+├─ loadApp()
+└─ initializeApp()
+✅ theme.js
+stateManager.js
+editorPanel.js
+
 ## v2.12.0
-refector css
+refector css and html
 
 ## v2.11.0
 ✅ ui improvement

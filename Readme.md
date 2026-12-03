@@ -114,3 +114,4 @@ data/
 └── scores/                # 各體系分支下各階位的主指標與子指標分數
 
 分數檔結構為 `branches.<分支 ID>.classes.<階位 ID>.metrics`，比較選項以「體系／分支／階位」為單位。體系定義可用 `scoreProfileNames` 為分數檔中未直接對應階位 ID 的比較項提供顯示名稱。V2 會從 `radar-manifest.json` 載入其餘 JSON；請透過本機網站伺服器開啟 `V2/index.html`，避免瀏覽器封鎖 `file://` 的資料請求。
+
