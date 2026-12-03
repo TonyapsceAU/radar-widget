@@ -1,0 +1,115 @@
+/* ============================================================
+ * 1. THEME TOKENS (Light / Dark / Chart Series)
+ * ============================================================ */
+:root {
+  color-scheme: light;
+  --ff-sans: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --surface-bright: #ffffff;
+  --surface-dim: #f2f0f0;
+  --surface-container-high: #e6e6e6;
+  --on-surface: #000000;
+  --on-surface-variant: rgba(0, 0, 0, 0.62);
+  --stroke-default: #e3e3e3;
+  --primary: #3186ff;
+  --accent-container: #dcf1ff;
+
+  /* Chart series tokens (used by Chart.js / legend) */
+  --chart-1: #2575fc;
+  --chart-2: #5b6e9e;
+  --chart-3: #228a49;
+  --chart-4: #62991b;
+  --chart-5: #1e564d;
+  --chart-6: #526a45;
+  --chart-7: #2780c4;
+  --chart-8: #997112;
+  --chart-9: #705ec2;
+  --chart-10: #c84288;
+
+  --metric-group-1: #0369a1;
+  --metric-group-2: #b45309;
+  --metric-group-3: #047857;
+  --metric-group-4: #be123c;
+  --metric-group-5: #6d28d9;
+  --metric-group-6: #be185d;
+
+  /* Spacing & shape shorthands */
+  --lumi-sys-spacing--m: 12px;
+  --lumi-sys-spacing--l: 16px;
+  --lumi-sys-spacing--xl: 20px;
+  --lumi-sys-shape--large: 16px;
+  --lumi-sys-shape--large-max: 24px;
+  --lumi-sys-shape--xl-max: 40px;
+}
+
+:root[data-theme="dark"],
+body.dark-mode {
+  color-scheme: dark;
+  --page-background: #0f172a;
+  --surface-bright: #1e293b;
+  --surface-dim: #0b1220;
+  --surface-container-high: #334155;
+  --on-surface: #f8fafc;
+  --on-surface-variant: #94a3b8;
+  --stroke-default: #334155;
+  --primary: #38bdf8;
+  --accent-container: rgba(56, 189, 248, 0.15);
+
+  --chart-1: #38bdf8;
+  --chart-2: #f59e0b;
+  --chart-3: #10b981;
+  --chart-4: #f43f5e;
+  --chart-5: #a78bfa;
+  --chart-6: #fb7185;
+  --chart-7: #2dd4bf;
+  --chart-8: #60a5fa;
+  --chart-9: #facc15;
+  --chart-10: #c084fc;
+
+  --metric-group-1: #38bdf8;
+  --metric-group-2: #f59e0b;
+  --metric-group-3: #10b981;
+  --metric-group-4: #f43f5e;
+  --metric-group-5: #a78bfa;
+  --metric-group-6: #fb7185;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page-background: #0f172a;
+    --surface-bright: #1e293b;
+    --surface-dim: #0b1220;
+    --surface-container-high: #334155;
+    --on-surface: #f8fafc;
+    --on-surface-variant: #94a3b8;
+    --stroke-default: #334155;
+    --primary: #38bdf8;
+    --accent-container: rgba(56, 189, 248, 0.15);
+
+    --chart-1: #38bdf8;
+    --chart-2: #f59e0b;
+    --chart-3: #10b981;
+    --chart-4: #f43f5e;
+    --chart-5: #a78bfa;
+    --chart-6: #fb7185;
+    --chart-7: #2dd4bf;
+    --chart-8: #60a5fa;
+    --chart-9: #facc15;
+    --chart-10: #c084fc;
+
+    --metric-group-1: #38bdf8;
+    --metric-group-2: #f59e0b;
+    --metric-group-3: #10b981;
+    --metric-group-4: #f43f5e;
+    --metric-group-5: #a78bfa;
+    --metric-group-6: #fb7185;
+  }
+}
+
+@media (forced-colors: active) {
+  button,
+  .metric-toggle-btn {
+    border: 1px solid ButtonText;
+  }
+}

@@ -71,7 +71,8 @@ https://share.gemini.google/fmeM8CuUrXYw
         - edit discriptions
 - set up onto git page
 - link to personal page
-
+- inspect arcitacture
+- update one by one
 
 # Structur
 

@@ -1,0 +1,57 @@
+.theme-toggle {
+  appearance: none;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 8px;
+  background: var(--surface-bright);
+  color: var(--on-surface);
+  font: 500 12px/1.3 var(--ff-sans);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--primary);
+  background: var(--surface-container-high);
+}
+
+.editor-toggle {
+  appearance: none;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 8px;
+  background: var(--surface-bright);
+  color: var(--on-surface);
+  font: 500 12px/1.3 var(--ff-sans);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.editor-toggle:hover,
+.editor-toggle.is-active {
+  border-color: var(--primary);
+  background: var(--accent-container);
+}
+
+
+
+.tactical-panel {
+  background: var(--surface-dim);
+  border-radius: var(--lumi-sys-shape--large);
+  padding: var(--lumi-sys-spacing--m) var(--lumi-sys-spacing--l);
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  line-height: 1.4;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.tactical-panel span {
+  color: var(--on-surface);
+  font-weight: 500;
+  margin-inline-end: 4px;
+}

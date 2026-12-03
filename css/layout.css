@@ -1,0 +1,48 @@
+
+.widget-container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: var(--lumi-sys-spacing--m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-sys-spacing--l);
+}
+
+.radar-card {
+  width: 100%;
+  min-width: 0;
+  background: var(--surface-bright);
+  border: 1px solid var(--stroke-default);
+  border-radius: var(--lumi-sys-shape--xl-max);
+  padding: var(--lumi-sys-spacing--xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-sys-spacing--l);
+}
+
+.radar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.radar-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.chart-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--lumi-sys-spacing--l);
+}
+
+.chart-editor-layout.is-editor-open {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, min(360px, 38vw));
+}

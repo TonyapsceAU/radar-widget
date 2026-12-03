@@ -1,0 +1,36 @@
+@media (max-width: 900px) {
+  .profile-slot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .editor-panel {
+    max-height: 520px;
+  }
+
+  .chart-editor-layout.is-expanded .editor-panel {
+    max-height: 640px;
+  }
+}
+
+@media (max-width: 600px) {
+  .radar-header {
+    flex-direction: column;
+  }
+
+  .chart-editor-layout.is-editor-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .radar-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .profile-slot-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .widget-viewport.is-expanded {
+    height: 560px;
+  }
+}

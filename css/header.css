@@ -1,0 +1,21 @@
+.radar-heading-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lumi-chart-title {
+  font-family: var(--ff-sans);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  margin: 0;
+  color: var(--on-surface);
+}
+
+.lumi-chart-subtitle {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
