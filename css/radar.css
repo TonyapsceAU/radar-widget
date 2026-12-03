@@ -257,11 +257,11 @@ html, body {
   height: clamp(520px, 72vw, 760px);
 }
 
-.score-editor[hidden] {
+.editor-panel[hidden] {
   display: none;
 }
 
-.score-editor {
+.editor-panel {
   min-width: 0;
   max-height: clamp(340px, 52vw, 520px);
   padding: 12px;
@@ -274,7 +274,7 @@ html, body {
   background: var(--surface-dim);
 }
 
-.chart-editor-layout.is-expanded .score-editor {
+.chart-editor-layout.is-expanded .editor-panel {
   max-height: clamp(520px, 72vw, 760px);
 }
 
@@ -799,11 +799,11 @@ html, body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .score-editor {
+  .editor-panel {
     max-height: 520px;
   }
 
-  .chart-editor-layout.is-expanded .score-editor {
+  .chart-editor-layout.is-expanded .editor-panel {
     max-height: 640px;
   }
 }
