@@ -20,6 +20,49 @@
   background: var(--surface-dim);
 }
 
+.editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.editor-mode-tabs {
+    display: flex;
+    gap: 6px;
+}
+
+.editor-mode-tab {
+    appearance: none;
+
+    min-height: 32px;
+    padding: 6px 12px;
+
+    border: 1px solid var(--stroke-default);
+    border-radius: 8px;
+
+    background: var(--surface-bright);
+    color: var(--on-surface-variant);
+
+    font: 500 12px/1.3 var(--ff-sans);
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+}
+
+.editor-mode-tab:hover {
+    border-color: var(--primary);
+}
+
+.editor-mode-tab[aria-selected="true"] {
+    background: var(--accent-container);
+    border-color: var(--primary);
+    color: var(--on-surface);
+}
+
 /* ============================================================
  * EXPANDED EDITOR MODE
  * Increases editor height when the chart enters expanded view.

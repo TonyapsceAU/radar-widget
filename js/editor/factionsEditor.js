@@ -1,4 +1,5 @@
 export function renderFactionsEditor() {
+    console.log("hi")
     const editorBody =
         document.getElementById(
             'editorContent'
