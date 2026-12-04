@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.16.0 
+
+restructur scoreEditor.js
+
+## v2.15.0 
+main.js
+├─ loadApp()
+└─ initializeApp()
+✅ theme.js
+~ ✅ stateManager.js : syncState()
+✅ editorPanel.js 
+
 ## v2.14.0 
 main.js
 ├─ loadApp()

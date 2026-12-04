@@ -1,77 +1,11 @@
 import { calculateMetricScore, getProfileKey, getProfileName } from './profiles.js';
-
-function getBaseMetricScore(faction, profile, metric) {
-  return faction.scores.branches[profile.branchId]?.classes?.[profile.classId]?.metrics?.[metric.id] || null;
-}
-
-export function getEditedMetricScore(state, profile, metric, baseScore) {
-  const override = state.scoreOverrides?.[getProfileKey(profile.factionId, profile.branchId, profile.classId)]?.[metric.id];
-  if (!override) return baseScore;
-  return {
-    ...(baseScore || {}),
-    ...(Number.isFinite(override.value) ? { value: override.value } : {}),
-    subMetrics: {
-      ...((baseScore && baseScore.subMetrics) || {}),
-      ...(override.subMetrics || {})
-    }
-  };
-}
-
-function formatScore(value) {
-  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
-}
-
-function createSliderRow(data, state, faction, metric, subMetric, value, limits, profile, handlers) {
-  const row = document.createElement('label');
-  row.className = 'score-slider-row';
-
-  const meta = document.createElement('span');
-  meta.className = 'score-slider-meta';
-  const name = document.createElement('span');
-  name.className = 'score-slider-name';
-  name.textContent = subMetric.name;
-  const badge = document.createElement('output');
-  badge.className = 'score-slider-value';
-  badge.textContent = Number.isFinite(value) ? formatScore(value) : '—';
-  meta.append(name, badge);
-
-  const slider = document.createElement('input');
-  slider.type = 'range';
-  slider.min = String(limits.scoreMin);
-  slider.max = String(limits.scoreMax);
-  slider.step = String(limits.scoreStep);
-  slider.value = String(Number.isFinite(value) ? value : limits.scoreMin);
-  slider.setAttribute('aria-label', `${metric.name} · ${subMetric.name}`);
-  slider.addEventListener('input', () => {
-    const nextValue = Number(slider.value);
-    badge.textContent = formatScore(nextValue);
-    handlers.onChangeScore(profile, metric.id, subMetric.id, nextValue);
-    const updatedScore = getEditedMetricScore(
-      state,
-      profile,
-      metric,
-      getBaseMetricScore(faction, profile, metric)
-    );
-    const resetButton =document.querySelector('.score-editor-reset');
-    if (resetButton) {
-      resetButton.disabled = false;
-    }
-    const updatedValue = updatedScore && calculateMetricScore(data, updatedScore, metric);
-    const scoreOutput = row.closest('.score-editor-group')?.querySelector('.score-editor-group-score');
-    if (scoreOutput) {
-      scoreOutput.textContent = Number.isFinite(updatedValue)
-        ? `${formatScore(updatedValue)} / ${data.systemConfig.limits.scoreMax}`
-        : '未評分';
-    }
-  });
-
-  row.append(meta, slider);
-  return row;
-}
+import {getBaseMetricScore, getEditedMetricScore, formatScore} from './scoreHelpers.js'
+import { createSliderRow } from './scoreSlider.js'
+import { createProfileTabs } from './editorProfileTabs.js';
 
 export function renderScoreEditor(data, state, handlers) {
   const panel = document.getElementById('editorPanel');
-  const layout = document.getElementById('chartEditorLayout');
+  const layout = document.getElementById('dashboardLayout');
   const toggle = document.getElementById('editorToggle');
   if (!panel || !layout || !toggle) return;
 
@@ -79,12 +13,8 @@ export function renderScoreEditor(data, state, handlers) {
   layout.classList.toggle('is-editor-open', state.editorOpen);
   toggle.setAttribute('aria-expanded', state.editorOpen ? 'true' : 'false');
   toggle.classList.toggle('is-active', state.editorOpen);
-  if (!state.editorOpen) {
-    panel.replaceChildren();
-    return;
-  }
-
-  panel.replaceChildren();
+  const editorBody = document.getElementById('editorContent');
+  editorBody.replaceChildren();
   const header = document.createElement('div');
   header.className = 'score-editor-header';
   const title = document.createElement('h3');
@@ -97,31 +27,10 @@ export function renderScoreEditor(data, state, handlers) {
   closeButton.setAttribute('aria-label', '收起分數編輯器');
   closeButton.addEventListener('click', handlers.onToggleEditor);
   header.append(title, closeButton);
-  panel.appendChild(header);
+  editorBody.appendChild(header);
 
-  const profileTabs = document.createElement('div');
-  profileTabs.className = 'score-editor-tabs';
-  profileTabs.setAttribute('role', 'tablist');
-  profileTabs.setAttribute('aria-label', '選擇要編輯的比較項目');
-  state.activeProfiles.forEach((profile, index) => {
-    const faction = data.factions.find((item) => item.definition.id === profile.factionId);
-    if (!faction) return;
-    const key = getProfileKey(profile.factionId, profile.branchId, profile.classId);
-    const tab = document.createElement('button');
-    tab.type = 'button';
-    tab.className = 'score-editor-tab';
-    tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-selected', state.editingProfileKey === key ? 'true' : 'false');
-    tab.textContent = getProfileName(
-      faction,
-      profile.branchId,
-      profile.classId
-    );
-    tab.title = `${faction.definition.name} · ${getProfileName(faction, profile.branchId, profile.classId)}`;
-    tab.addEventListener('click', () => handlers.onSelectEditorProfile(key));
-    profileTabs.appendChild(tab);
-  });
-  panel.appendChild(profileTabs);
+  const profileTabs = createProfileTabs(data,state,handlers);
+  editorBody.appendChild(profileTabs);
 
   const activeProfile = state.activeProfiles.find((profile) =>
     getProfileKey(profile.factionId, profile.branchId, profile.classId) === state.editingProfileKey) ||
@@ -132,7 +41,7 @@ export function renderScoreEditor(data, state, handlers) {
     const empty = document.createElement('p');
     empty.className = 'score-editor-empty';
     empty.textContent = '請先新增一個比較項目，再編輯分數。';
-    panel.appendChild(empty);
+    editorBody.appendChild(empty);
     return;
   }
 
@@ -149,12 +58,12 @@ export function renderScoreEditor(data, state, handlers) {
   resetButton.disabled = !state.scoreOverrides?.[profileKey];
   resetButton.addEventListener('click', () => handlers.onResetScores(profileKey));
   profileHeader.append(profileName, resetButton);
-  panel.appendChild(profileHeader);
+  editorBody.appendChild(profileHeader);
 
   const instructions = document.createElement('p');
   instructions.className = 'score-editor-help';
   instructions.textContent = '拖曳子指標滑桿，圖表會即時更新並自動儲存。';
-  panel.appendChild(instructions);
+  editorBody.appendChild(instructions);
 
   const sliderList = document.createElement('div');
   sliderList.className = 'score-editor-list';
@@ -201,5 +110,5 @@ export function renderScoreEditor(data, state, handlers) {
     group.appendChild(rows);
     sliderList.appendChild(group);
   });
-  panel.appendChild(sliderList);
+  editorBody.appendChild(sliderList);
 }

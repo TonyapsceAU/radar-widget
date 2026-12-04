@@ -77,6 +77,12 @@ https://share.gemini.google/fmeM8CuUrXYw
 - set up onto git page
 - link to personal page
 
+
+controls.js	🟠 Medium	#2
+radarChart.js	🟠 Medium	#3
+profiles.js	🟡 Low	#4
+storage.js	🟢 Low	#5
+
 # Structur
 
 system-config.json{
