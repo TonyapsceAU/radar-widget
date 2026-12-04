@@ -76,14 +76,14 @@ https://share.gemini.google/fmeM8CuUrXYw
             - image(jpeg,png)
 - set up onto git page
 - link to personal page
-
-spliting files
-orginizing to folders
-
-controls.js	🟠 Medium	#2
-radarChart.js	🟠 Medium	#3
-profiles.js	🟡 Low	#4
-storage.js	🟢 Low	#5
+- refectoring 
+    - spliting files
+    - orginizing to folders
+    - architecturalize
+        controls.js	🟠 Medium	#2
+        radarChart.js	🟠 Medium	#3
+        profiles.js	🟡 Low	#4
+        storage.js	🟢 Low	#5
 
 # Structur
 

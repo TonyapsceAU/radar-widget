@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.18.0
+add metrics and faction button
+
 ## v2.17.0
 organize program files
 
