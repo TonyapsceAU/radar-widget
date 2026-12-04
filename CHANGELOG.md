@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.14.0 
+main.js
+├─ loadApp()
+└─ initializeApp()
+✅ theme.js
+~ ✅ stateManager.js : syncState()
+editorPanel.js
+
 ## v2.13.0 
 main.js
 ├─ loadApp()

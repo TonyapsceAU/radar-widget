@@ -1,6 +1,30 @@
-        // 控制項事件交由處理器修改狀態，再透過共用流程同步整個介面。
-        const handlers = {
-          onChangeProfile(index, profile) {
+import { getProfileKey } from './profiles.js';
+import { saveUserState } from './storage.js';
+import { updateRadarChart } from './radarChart.js';
+import { renderChartNavigation, renderControls } from './controls.js';
+import { renderScoreEditor } from './scoreEditor.js';
+
+export function syncState(data,state,handlers,returnToOverview,{renderControls: shouldRenderControls = true,renderEditor: shouldRenderEditor = true} = {}){
+    const activeProfileKeys = state.activeProfiles.map((profile) =>
+        getProfileKey(profile.factionId,profile.branchId,profile.classId)
+    );
+    if (!activeProfileKeys.includes(state.editingProfileKey)) {
+        state.editingProfileKey = activeProfileKeys[0] || null;
+    }
+    saveUserState(state);
+    updateRadarChart(data, state);
+    if (shouldRenderControls) {
+        renderControls(data, state, handlers);
+    }
+    renderChartNavigation(data,state,returnToOverview);
+    if (shouldRenderEditor) {
+        renderScoreEditor(data,state,handlers);
+    }
+}
+
+export function createStateHandlers(data,state,sync){
+    return {
+        onChangeProfile(index, profile) {
             const duplicate = state.activeProfiles.some((active, activeIndex) =>
               activeIndex !== index &&
               active.factionId === profile.factionId &&
@@ -15,7 +39,7 @@
             const notice = document.getElementById('profileNotice');
             if (notice) notice.textContent = '';
             state.activeProfiles[index] = profile;
-            handleStateChange();
+            sync();
           },
           onAddProfile(profile) {
             if (state.activeProfiles.length >= data.systemConfig.limits.maxSelectedProfiles) return;
@@ -24,11 +48,11 @@
               branchId: profile.branchId,
               classId: profile.classId
             });
-            handleStateChange();
+            sync();
           },
           onRemoveProfile(index) {
             state.activeProfiles.splice(index, 1);
-            handleStateChange();
+            sync();
           },
           onToggleMetric(metricId) {
             const isEnabled = state.enabledMetrics.includes(metricId);
@@ -38,24 +62,24 @@
             if (!state.enabledMetrics.includes(state.selectedMetricId)) {
               state.selectedMetricId = null;
             }
-            handleStateChange();
+            sync();
           },
           onSelectMetric(metricId) {
             state.selectedMetricId = metricId;
-            handleStateChange();
+            sync();
           },
           onToggleAllSubMetrics() {
             state.showAllSubMetrics = !state.showAllSubMetrics;
             state.selectedMetricId = null;
-            handleStateChange();
+            sync();
           },
           onToggleEditor() {
             state.editorOpen = !state.editorOpen;
-            handleStateChange();
+            sync();
           },
           onChangeEditorTab(tabId) {
             state.activeEditorTab = tabId;
-            handleStateChange();
+            sync();
           },
           onSelectEditorProfile(profileKey) {
             state.editingProfileKey = profileKey;
@@ -69,10 +93,11 @@
               state.scoreOverrides[profileKey][metricId] = { subMetrics: {} };
             }
             state.scoreOverrides[profileKey][metricId].subMetrics[subMetricId] = value;
-            handleStateChange({ renderControls: false, renderEditor: false });
+            sync({ renderControls: false, renderEditor: false });
           },
           onResetScores(profileKey) {
             delete state.scoreOverrides[profileKey];
-            handleStateChange();
+            sync();
           }
-        };
+    };
+}

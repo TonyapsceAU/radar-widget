@@ -4,6 +4,7 @@ import { initRadarChart, updateRadarChart } from './radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls.js';
 import { renderScoreEditor } from './scoreEditor.js';
 import {initializeTheme,toggleTheme} from './theme.js';
+import { syncState } from './stateManager.js';
 
 
 // 將資料或圖表初始化錯誤顯示在圖表區，同時保留錯誤記錄供除錯。
@@ -102,21 +103,10 @@ function waitForChart(data, state, tries = 100) {
             handleStateChange();
           }
         };
-
-        // 一次更新儲存狀態、圖表、選項按鈕與下鑽導覽。
-        function handleStateChange({ renderControls: shouldRenderControls = true, renderEditor: shouldRenderEditor = true } = {}) {
-          const activeProfileKeys = state.activeProfiles.map((profile) =>
-            getProfileKey(profile.factionId, profile.branchId, profile.classId));
-          if (!activeProfileKeys.includes(state.editingProfileKey)) {
-            state.editingProfileKey = activeProfileKeys[0] || null;
-          }
-          saveUserState(state);
-          updateRadarChart(data, state);
-          if (shouldRenderControls) renderControls(data, state, handlers);
-          renderChartNavigation(data, state, returnToOverview);
-          if (shouldRenderEditor) renderScoreEditor(data, state, handlers);
+        // const handlers = createStateHandlers(data,state,handleStateChange);
+        function handleStateChange(options = {}) {
+          syncState(data,state,handlers,returnToOverview,options);
         }
-
         function returnToOverview() {
           state.selectedMetricId = null;
           state.showAllSubMetrics = false;
