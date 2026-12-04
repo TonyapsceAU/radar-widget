@@ -2,7 +2,7 @@ import { createDefaultState, getProfileKey, loadRadarData } from './profiles.js'
 import { loadSavedState, saveUserState } from './storage.js';
 import { initRadarChart, updateRadarChart } from './radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls.js';
-import { renderScoreEditor } from './scoreEditor.js';
+import { renderEditor } from './editorPanel.js';
 import {initializeTheme,toggleTheme} from './theme.js';
 import { syncState } from './stateManager.js';
 
@@ -87,7 +87,7 @@ function waitForChart(data, state, tries = 100) {
           onSelectEditorProfile(profileKey) {
             state.editingProfileKey = profileKey;
             saveUserState(state);
-            renderScoreEditor(data, state, handlers);
+            renderEditor(data, state, handlers);
           },
           onChangeScore(profile, metricId, subMetricId, value) {
             const profileKey = getProfileKey(profile.factionId, profile.branchId, profile.classId);
@@ -126,12 +126,12 @@ function waitForChart(data, state, tries = 100) {
             themePreference = toggleTheme(themePreference);
             updateRadarChart(data, state);
             renderControls(data, state, handlers);
-            renderScoreEditor(data, state, handlers);
+            renderEditor(data, state, handlers);
           });
         }
         renderControls(data, state, handlers);
         renderChartNavigation(data, state, returnToOverview);
-        renderScoreEditor(data, state, handlers);
+        renderEditor(data, state, handlers);
       })
       .catch((error) => showErrorFallback('無法初始化雷達圖，請重新整理頁面。', error));
     return;

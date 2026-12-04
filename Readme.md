@@ -71,6 +71,7 @@ https://share.gemini.google/fmeM8CuUrXYw
             button light up if values changes
         - export
             - json
+                - murge all datas into 1 json for easyier ditrabution
             - pdf
             - image(jpeg,png)
 - set up onto git page
