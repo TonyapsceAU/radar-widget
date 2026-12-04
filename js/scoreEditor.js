@@ -15,22 +15,29 @@ export function renderScoreEditor(data, state, handlers) {
   toggle.classList.toggle('is-active', state.editorOpen);
   const editorBody = document.getElementById('editorContent');
   editorBody.replaceChildren();
-  const header = document.createElement('div');
-  header.className = 'score-editor-header';
-  const title = document.createElement('h3');
-  title.className = 'score-editor-title';
-  title.textContent = '分數編輯器';
-  const closeButton = document.createElement('button');
-  closeButton.type = 'button';
-  closeButton.className = 'score-editor-close';
-  closeButton.textContent = '收起';
-  closeButton.setAttribute('aria-label', '收起分數編輯器');
-  closeButton.addEventListener('click', handlers.onToggleEditor);
-  header.append(title, closeButton);
-  editorBody.appendChild(header);
-
-  const profileTabs = createProfileTabs(data,state,handlers);
-  editorBody.appendChild(profileTabs);
+  const editorTitle = document.getElementById('editorTitle');
+  if (editorTitle) {
+    editorTitle.textContent = '分數編輯器';
+  }
+  const editorTabs = document.getElementById('editorTabs');
+  if (editorTabs) {
+    editorTabs.replaceChildren(createProfileTabs(data,state,handlers));
+  }
+  // const header = document.createElement('div');
+  // header.className = 'score-editor-header';
+  // const title = document.createElement('h3');
+  // title.className = 'score-editor-title';
+  // title.textContent = '分數編輯器';
+  // const closeButton = document.createElement('button');
+  // closeButton.type = 'button';
+  // closeButton.className = 'score-editor-close';
+  // closeButton.textContent = '收起';
+  // closeButton.setAttribute('aria-label', '收起分數編輯器');
+  // closeButton.addEventListener('click', handlers.onToggleEditor);
+  // header.append(title, closeButton);
+  // editorBody.appendChild(header);
+  // const profileTabs = createProfileTabs(data,state,handlers);
+  // editorBody.appendChild(profileTabs);
 
   const activeProfile = state.activeProfiles.find((profile) =>
     getProfileKey(profile.factionId, profile.branchId, profile.classId) === state.editingProfileKey) ||

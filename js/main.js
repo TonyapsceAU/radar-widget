@@ -120,6 +120,10 @@ function waitForChart(data, state, tries = 100) {
         if (editorToggle) {
             editorToggle.addEventListener('click',handlers.onToggleEditor);
         }
+        const editorClose = document.getElementById('editorClose');
+        if (editorClose) {
+          editorClose.addEventListener('click',handlers.onToggleEditor);
+        }
         const themeToggle = document.getElementById('themeToggle');
         if (themeToggle) {
           themeToggle.addEventListener('click', () => {

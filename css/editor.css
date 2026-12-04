@@ -145,7 +145,7 @@
  * SCORE EDITOR CONTENT
  * Scrollable list of editable metrics and sub-metrics.
  * ============================================================ */
-
+#editorContent,
 .score-editor-list {
   min-height: 0;
   display: flex;
