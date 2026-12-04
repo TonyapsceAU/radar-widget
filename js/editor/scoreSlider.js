@@ -1,5 +1,5 @@
 import {getBaseMetricScore,getEditedMetricScore,formatScore} from './scoreHelpers.js';
-import {calculateMetricScore} from './profiles.js';
+import {calculateMetricScore} from '../data/profiles.js';
 
 export function createSliderRow(data, state, faction, metric, subMetric, value, limits, profile, handlers) {
   const row = document.createElement('label');

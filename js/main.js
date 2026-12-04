@@ -1,10 +1,10 @@
-import { createDefaultState, getProfileKey, loadRadarData } from './profiles.js';
-import { loadSavedState, saveUserState } from './storage.js';
-import { initRadarChart, updateRadarChart } from './radarChart.js';
-import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls.js';
-import { renderEditor } from './editorPanel.js';
-import {initializeTheme,toggleTheme} from './theme.js';
-import { syncState } from './stateManager.js';
+import { createDefaultState, getProfileKey, loadRadarData } from './data/profiles.js';
+import { loadSavedState, saveUserState } from './core/storage.js';
+import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
+import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls/controls.js';
+import { renderEditor } from './editor/editorPanel.js';
+import {initializeTheme,toggleTheme} from './core/theme.js';
+import { syncState } from './core/stateManager.js';
 
 
 // 將資料或圖表初始化錯誤顯示在圖表區，同時保留錯誤記錄供除錯。

@@ -1,5 +1,5 @@
 // 以目前模組位置為基準組合資料路徑，不受頁面網址影響。
-const DATA_DIRECTORY = new URL('../data/', import.meta.url);
+const DATA_DIRECTORY = new URL('../../data/', import.meta.url);
 
 // 統一讀取 JSON，HTTP 錯誤會帶出檔案路徑與狀態碼。
 async function fetchJson(url) {

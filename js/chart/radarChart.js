@@ -1,5 +1,5 @@
-import { calculateMetricScore, getProfileName } from './profiles.js';
-import {getEditedMetricScore} from './scoreHelpers.js';
+import { calculateMetricScore, getProfileName } from '../data/profiles.js';
+import {getEditedMetricScore} from '../editor/scoreHelpers.js';
 
 let radarChart = null;
 let radarData = null;

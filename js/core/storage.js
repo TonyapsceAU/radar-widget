@@ -1,4 +1,4 @@
-import { getProfileKey, getSelectableProfiles } from './profiles.js';
+import { getProfileKey, getSelectableProfiles } from '../data/profiles.js';
 
 // 狀態結構變更時更新版本，避免舊格式被誤當成目前設定讀取。
 const STORAGE_KEY = 'radar_widget_state_v4';

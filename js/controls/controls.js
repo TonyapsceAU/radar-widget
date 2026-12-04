@@ -1,4 +1,4 @@
-import { getSelectableProfiles } from './profiles.js';
+import { getSelectableProfiles } from '../data/profiles.js';
 
 function createSelectField(labelText, options, selectedId, onChange) {
   const field = document.createElement('div');

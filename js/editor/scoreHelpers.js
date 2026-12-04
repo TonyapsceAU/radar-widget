@@ -1,4 +1,4 @@
-import { getProfileKey } from './profiles.js';
+import { getProfileKey } from '../data/profiles.js';
 
 export function getBaseMetricScore(faction, profile, metric) {
   return faction.scores.branches[profile.branchId]?.classes?.[profile.classId]?.metrics?.[metric.id] || null;

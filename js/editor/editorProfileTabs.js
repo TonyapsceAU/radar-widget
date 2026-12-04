@@ -1,4 +1,4 @@
-import {getProfileKey,getProfileName}from './profiles.js';
+import {getProfileKey,getProfileName}from '../data/profiles.js';
 
 export function createProfileTabs(data,state,handlers){
     const profileTabs = document.createElement('div');

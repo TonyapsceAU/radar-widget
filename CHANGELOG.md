@@ -1,7 +1,12 @@
 # Changelog
 
-## v2.16.0 
+## v2.17.0
+organize program files
 
+## v2.16.1
+fix editor header
+
+## v2.16.0 
 restructur scoreEditor.js
 
 ## v2.15.0 

@@ -77,6 +77,8 @@ https://share.gemini.google/fmeM8CuUrXYw
 - set up onto git page
 - link to personal page
 
+spliting files
+orginizing to folders
 
 controls.js	🟠 Medium	#2
 radarChart.js	🟠 Medium	#3

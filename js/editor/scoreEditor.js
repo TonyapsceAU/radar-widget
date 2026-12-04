@@ -1,4 +1,4 @@
-import { calculateMetricScore, getProfileKey, getProfileName } from './profiles.js';
+import { calculateMetricScore, getProfileKey, getProfileName } from '../data/profiles.js';
 import {getBaseMetricScore, getEditedMetricScore, formatScore} from './scoreHelpers.js'
 import { createSliderRow } from './scoreSlider.js'
 import { createProfileTabs } from './editorProfileTabs.js';
@@ -23,22 +23,6 @@ export function renderScoreEditor(data, state, handlers) {
   if (editorTabs) {
     editorTabs.replaceChildren(createProfileTabs(data,state,handlers));
   }
-  // const header = document.createElement('div');
-  // header.className = 'score-editor-header';
-  // const title = document.createElement('h3');
-  // title.className = 'score-editor-title';
-  // title.textContent = '分數編輯器';
-  // const closeButton = document.createElement('button');
-  // closeButton.type = 'button';
-  // closeButton.className = 'score-editor-close';
-  // closeButton.textContent = '收起';
-  // closeButton.setAttribute('aria-label', '收起分數編輯器');
-  // closeButton.addEventListener('click', handlers.onToggleEditor);
-  // header.append(title, closeButton);
-  // editorBody.appendChild(header);
-  // const profileTabs = createProfileTabs(data,state,handlers);
-  // editorBody.appendChild(profileTabs);
-
   const activeProfile = state.activeProfiles.find((profile) =>
     getProfileKey(profile.factionId, profile.branchId, profile.classId) === state.editingProfileKey) ||
     state.activeProfiles[0];
