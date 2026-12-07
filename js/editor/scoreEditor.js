@@ -9,10 +9,6 @@ export function renderScoreEditor(data, state, handlers) {
   const toggle = document.getElementById('editorToggle');
   if (!panel || !layout || !toggle) return;
 
-  panel.hidden = !state.editorOpen;
-  layout.classList.toggle('is-editor-open', state.editorOpen);
-  toggle.setAttribute('aria-expanded', state.editorOpen ? 'true' : 'false');
-  toggle.classList.toggle('is-active', state.editorOpen);
   const editorBody = document.getElementById('editorContent');
   editorBody.replaceChildren();
   const editorTitle = document.getElementById('editorTitle');

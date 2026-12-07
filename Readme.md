@@ -65,7 +65,7 @@ https://share.gemini.google/fmeM8CuUrXYw
         - factions Editor tabs
             - 0. fections selecter or add new fections
                 - ui : 
-                Faction [ xx ▼ ] [+ 新增]
+                Faction [ xx ▼ ] [+ Add] [- Delete ]
                 ────────────────
                 [基本資料] [分支] [階位] [顯示名稱]
                 ────────────────
@@ -121,11 +121,12 @@ https://share.gemini.google/fmeM8CuUrXYw
 - set up onto git page
 - link to personal page
 
+# Bugs
 
 # Road Map
 ✅change ProfileNamesto ProfileNames
-murge name and ProfileNames
-create factions Editor tabs
+✅murge name and ProfileNames
+✅create factions Editor tabs
 add conten : Basic Information 
 add conten : Branch Management
 add conten : Class Management

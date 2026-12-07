@@ -101,6 +101,13 @@ function waitForChart(data, state, tries = 100) {
           onResetScores(profileKey) {
             delete state.scoreOverrides[profileKey];
             handleStateChange();
+          },
+          onChangeFaction(factionId) {
+            state.activeFactionId = factionId;
+            sync();
+          },onChangeFactionEditorTab(tab) {
+            state.activeFactionEditorTab = tab;
+            sync();
           }
         };
         // const handlers = createStateHandlers(data,state,handleStateChange);

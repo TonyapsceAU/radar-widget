@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.19.1
+✅ create factions Editor tabs
+✅ bug:when refesh page after change to faction or metric , the editor panel cant open, must clear localStorage and reload agian , why ?
+✅ bug:the placeholder.textContent = '指標編輯器開發中'; also apper when on faction editor.
+
 ## v2.19.0
 Data Model Cleanup
 - Rename scoreProfileNames → profileNames

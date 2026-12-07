@@ -266,3 +266,99 @@
   accent-color: var(--primary);
   cursor: pointer;
 }
+
+
+/* ============================================================
+ * FACTION EDITOR
+ * ============================================================ */
+
+.faction-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faction-editor-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.faction-editor-selector select {
+  flex: 1;
+  min-height: 34px;
+
+  border: 1px solid var(--stroke-default);
+  border-radius: 8px;
+
+  background: var(--surface-bright);
+  color: var(--on-surface);
+
+  padding: 6px 10px;
+}
+
+.faction-editor-action {
+  appearance: none;
+
+  min-height: 34px;
+  padding: 6px 10px;
+
+  border: 1px solid var(--stroke-default);
+  border-radius: 8px;
+
+  background: var(--surface-bright);
+  color: var(--on-surface-variant);
+
+  cursor: pointer;
+}
+
+.faction-editor-action:hover {
+  border-color: var(--primary);
+  color: var(--on-surface);
+}
+
+
+/* Internal Tabs */
+
+.faction-editor-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.faction-editor-tab {
+  appearance: none;
+
+  flex: 1;
+
+  min-height: 32px;
+
+  border: 1px solid var(--stroke-default);
+  border-radius: 8px;
+
+  background: var(--surface-bright);
+  color: var(--on-surface-variant);
+
+  font: inherit;
+
+  cursor: pointer;
+}
+
+.faction-editor-tab:hover {
+  border-color: var(--primary);
+}
+
+.faction-editor-tab[aria-selected="true"] {
+  background: var(--accent-container);
+  border-color: var(--primary);
+  color: var(--on-surface);
+}
+
+
+/* Content Area */
+
+.faction-editor-content {
+  padding: 10px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 10px;
+  background: var(--surface-bright);
+}

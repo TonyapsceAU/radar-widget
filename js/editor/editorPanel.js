@@ -4,6 +4,15 @@ import { renderMetricsEditor } from './metricsEditor.js';
 
 export function renderEditor(data,state,handlers){
     // console.log("renderEditor");
+    
+    const panel = document.getElementById('editorPanel');
+    const layout = document.getElementById('dashboardLayout');
+    const toggle = document.getElementById('editorToggle');
+    if (!panel || !layout || !toggle) return;
+    panel.hidden = !state.editorOpen;
+    layout.classList.toggle('is-editor-open', state.editorOpen);
+    toggle.setAttribute('aria-expanded', state.editorOpen ? 'true' : 'false');
+    toggle.classList.toggle('is-active', state.editorOpen);
     const modeTabs = document.getElementById('editorModeTabs');
     if (modeTabs) {
         renderEditorModeTabs(state,handlers)

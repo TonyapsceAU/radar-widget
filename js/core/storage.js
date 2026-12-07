@@ -14,6 +14,8 @@ export function loadSavedState(defaultState, data) {
     scoreOverrides: {},
     editorOpen: true,
     activeEditorTab: 'scores',
+    activeFactionId: null,
+    activeFactionEditorTab: 'basic',
     editingProfileKey: defaultState.activeProfiles.length
       ? getProfileKey(
         defaultState.activeProfiles[0].factionId,
@@ -72,6 +74,12 @@ export function loadSavedState(defaultState, data) {
     nextState.editorOpen = parsed.editorOpen === true;
     if (['scores', 'metrics', 'factions'].includes(parsed.activeEditorTab)){
       nextState.activeEditorTab = parsed.activeEditorTab;
+      if (typeof parsed.activeFactionId === 'string') {
+        nextState.activeFactionId = parsed.activeFactionId;
+      }
+      if (['basic', 'branches', 'classes'].includes(parsed.activeFactionEditorTab)){
+        nextState.activeFactionEditorTab = parsed.activeFactionEditorTab;
+      }
     }
     const activeProfileKeys = new Set(nextState.activeProfiles.map((profile) =>
       getProfileKey(profile.factionId, profile.branchId, profile.classId)));
