@@ -3,7 +3,7 @@
   "name": "神話異種",
   "colorIndex": 6,
   "desc": "超越常規生態與凡俗理解的古老神話級存在，全維度數值接近或觸及上限，具備天災般的壓迫感與規則層級影響力。",
-  "scoreProfileNames": {
+  "ProfileNames": {
     "mythic-apex": "神話頂點（超規格個體）"
   },
   "classes": [

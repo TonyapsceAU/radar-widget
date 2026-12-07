@@ -52,7 +52,7 @@ export function getProfileName(faction, branchId, classId) {
   const definition = faction.definition;
   const branch = (definition.branches || []).find((item) => item.id === branchId);
   const classDefinition = (definition.classes || []).find((item) => item.id === classId);
-  const className = definition.scoreProfileNames && definition.scoreProfileNames[classId];
+  const className = definition.ProfileNames && definition.ProfileNames[classId];
   return `${branch ? branch.name : formatId(branchId)} · ${className || (classDefinition ? classDefinition.name : formatId(classId))}`;
 }
 

@@ -58,15 +58,59 @@ https://share.gemini.google/fmeM8CuUrXYw
                     ✅ reset button not working, need to close and reopen editor or refresh page for it to be enabled
                     ✅ tab.textContent use getProfileKey instead of "比較A/B/C"
             - dragging radar points to change values
-        - edit "METRICS" and sub metrics
-            - Metric Editor tabs
+        - Metric Editor tabs 
+            - edit "METRICS" and sub metrics
             - add and remove "METRICS"
             - re-name
-        - factions Editor
-            - factions Editor tabs
-            - add and remove "factions"
-            - re-name
-            - edit discriptions
+        - factions Editor tabs
+            - 0. fections selecter or add new fections
+                - ui : 
+                Faction [ xx ▼ ] [+ 新增]
+                ────────────────
+                [基本資料] [分支] [階位] [顯示名稱]
+                ────────────────
+                (editor content)
+            - 1. Basic Information
+                - id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)
+                - ui : 
+                Faction Information
+                ────────────────────
+                ID [blood-clan]
+                Profile Names [血族]
+                Color [3]
+                Description [ 活躍於內陸帝國陰影的古老貴族... ]
+            - 2. Branch Management
+                - add branch
+                - branch card : id, name, discriptions, delete
+                - ui :
+                ────────────────────
+                Name: 貴族         [delete]
+                ID: default
+                Description: ...
+                .
+                .
+                .
+                + Add Branch
+            - 3. Class Management
+                - add class
+                - ui:
+                ────────────────────
+                血奴
+                子爵
+                伯爵
+                侯爵
+                公爵
+                親王
+                血祖
+                + Add Class
+                - class card : delete
+                    - opened class card : id, name, height, discriptions
+                    - ui :
+                    ────────────────────
+                    Name [侯爵]   [back to brach]
+                    ID [blood-marquis]
+                    Height [9]
+                    Description [靈肉合一高度凝練...]
         - save as
             button light up if values changes
         - export
@@ -76,14 +120,16 @@ https://share.gemini.google/fmeM8CuUrXYw
             - image(jpeg,png)
 - set up onto git page
 - link to personal page
-- refectoring 
-    - spliting files
-    - orginizing to folders
-    - architecturalize
-        controls.js	🟠 Medium	#2
-        radarChart.js	🟠 Medium	#3
-        profiles.js	🟡 Low	#4
-        storage.js	🟢 Low	#5
+
+
+# Road Map
+✅change ProfileNamesto ProfileNames
+murge name and ProfileNames
+create factions Editor tabs
+add conten : Basic Information 
+add conten : Branch Management
+add conten : Class Management
+add class card
 
 # Structur
 
@@ -122,5 +168,9 @@ data/
 ├── factions/              # 體系名稱、階級與分支定義
 └── scores/                # 各體系分支下各階位的主指標與子指標分數
 
-分數檔結構為 `branches.<分支 ID>.classes.<階位 ID>.metrics`，比較選項以「體系／分支／階位」為單位。體系定義可用 `scoreProfileNames` 為分數檔中未直接對應階位 ID 的比較項提供顯示名稱。V2 會從 `radar-manifest.json` 載入其餘 JSON；請透過本機網站伺服器開啟 `V2/index.html`，避免瀏覽器封鎖 `file://` 的資料請求。
+分數檔結構為 `branches.<分支 ID>.classes.<階位 ID>.metrics`，比較選項以「體系／分支／階位」為單位。體系定義可用 `ProfileNames` 為分數檔中未直接對應階位 ID 的比較項提供顯示名稱。V2 會從 `radar-manifest.json` 載入其餘 JSON；請透過本機網站伺服器開啟 `V2/index.html`，避免瀏覽器封鎖 `file://` 的資料請求。
 
+
+# full reset
+localStorage.clear();
+location.reload();

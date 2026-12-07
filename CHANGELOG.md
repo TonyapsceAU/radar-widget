@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.19.0
+Data Model Cleanup
+- Rename scoreProfileNames → profileNames
+- Merge faction name and profileNames
+- Update affected JSON files
+- Update profile loading logic
+- Update profile display logic
+
+
+## v2.18.1
+move editor shell into html
+
 ## v2.18.0
 add metrics and faction button
 

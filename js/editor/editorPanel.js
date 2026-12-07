@@ -3,6 +3,7 @@ import { renderFactionsEditor } from './factionsEditor.js';
 import { renderMetricsEditor } from './metricsEditor.js';
 
 export function renderEditor(data,state,handlers){
+    // console.log("renderEditor");
     const modeTabs = document.getElementById('editorModeTabs');
     if (modeTabs) {
         renderEditorModeTabs(state,handlers)
@@ -21,6 +22,7 @@ export function renderEditor(data,state,handlers){
 }
 
 export function renderEditorModeTabs(state,handlers){
+    // console.log("renderEditorModeTabs");
     const scoreTab = document.getElementById('scoreModeTab');
     scoreTab?.setAttribute('aria-selected',state.activeEditorTab === 'scores');
     scoreTab.onclick = () => handlers.onChangeEditorTab('scores');
