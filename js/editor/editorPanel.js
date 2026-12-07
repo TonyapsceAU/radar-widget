@@ -3,11 +3,9 @@ import { renderFactionsEditor } from './factionsEditor.js';
 import { renderMetricsEditor } from './metricsEditor.js';
 
 export function renderEditor(data,state,handlers){
-    // console.log('renderEditor', state.editorOpen);
-    // console.log(state.activeEditorTab);
     const modeTabs = document.getElementById('editorModeTabs');
     if (modeTabs) {
-        modeTabs.replaceChildren(createEditorModeTabs(state,handlers));
+        renderEditorModeTabs(state,handlers)
     }
     switch (state.activeEditorTab){
         case 'metrics':
@@ -22,16 +20,16 @@ export function renderEditor(data,state,handlers){
     }
 }
 
-export function createEditorModeTabs(state,handlers){
-    const tabs = document.createElement('div');
-    tabs.className = 'editor-mode-tabs';
-    [['scores', '分數'],['metrics', '指標'],['factions', '體系']].forEach(([id,label]) => {
-        const button = document.createElement('button');
-        button.textContent = label;
-        button.className = 'editor-mode-tab';
-        button.setAttribute('aria-selected',state.activeEditorTab === id? 'true': 'false');
-        button.addEventListener('click',() => handlers.onChangeEditorTab(id));
-        tabs.appendChild(button);
-    });
-    return tabs;
+export function renderEditorModeTabs(state,handlers){
+    const scoreTab = document.getElementById('scoreModeTab');
+    scoreTab?.setAttribute('aria-selected',state.activeEditorTab === 'scores');
+    scoreTab.onclick = () => handlers.onChangeEditorTab('scores');
+
+    const metricTab = document.getElementById('metricModeTab');
+    metricTab?.setAttribute('aria-selected',state.activeEditorTab === 'metrics');
+    metricTab.onclick = () => handlers.onChangeEditorTab('metrics');
+
+    const factionTab = document.getElementById('factionModeTab');
+    factionTab?.setAttribute('aria-selected',state.activeEditorTab === 'factions');
+    factionTab.onclick = () => handlers.onChangeEditorTab('factions');
 }
