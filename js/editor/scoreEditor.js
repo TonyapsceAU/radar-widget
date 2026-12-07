@@ -4,11 +4,6 @@ import { createSliderRow } from './scoreSlider.js'
 import { createProfileTabs } from './editorProfileTabs.js';
 
 export function renderScoreEditor(data, state, handlers) {
-  const panel = document.getElementById('editorPanel');
-  const layout = document.getElementById('dashboardLayout');
-  const toggle = document.getElementById('editorToggle');
-  if (!panel || !layout || !toggle) return;
-
   const editorBody = document.getElementById('editorContent');
   editorBody.replaceChildren();
   const editorTitle = document.getElementById('editorTitle');
