@@ -104,10 +104,30 @@ function waitForChart(data, state, tries = 100) {
           },
           onChangeFaction(factionId) {
             state.activeFactionId = factionId;
-            sync();
-          },onChangeFactionEditorTab(tab) {
+            handleStateChange();
+          },
+          onChangeFactionEditorTab(tab) {
             state.activeFactionEditorTab = tab;
-            sync();
+            handleStateChange();
+          },
+          onAddFaction() {
+            console.log('add faction');
+          },
+          onDeleteFaction() {
+            console.log('delete faction');
+          },
+          onAddFaction() {
+            const id = `new-faction-${Date.now()}`;
+            const newFaction = {
+              definition: {id,name: '新體系',colorIndex: 1,desc: ''},
+              branches: [{id: 'default',name: 'Default',desc: ''}],
+              classes: [],
+              profileNames: {}
+            };
+            data.factions.push(newFaction);
+            state.activeFactionId = id;
+            state.activeFactionEditorTab = 'basic';
+            handleStateChange();
           }
         };
         // const handlers = createStateHandlers(data,state,handleStateChange);

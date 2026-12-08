@@ -1,9 +1,24 @@
 # Changelog
 
+## v2.20.0 - add faction creation workflow
+
+✅ [+ Add] : 
+✅1. Create faction in memory
+✅2. Add to data3. Auto select it
+✅3. Auto select it
+✅4. Open Basic Information tab5. Render
+✅5. Render
+
 ## v2.19.1
 ✅ create factions Editor tabs
 ✅ bug:when refesh page after change to faction or metric , the editor panel cant open, must clear localStorage and reload agian , why ?
 ✅ bug:the placeholder.textContent = '指標編輯器開發中'; also apper when on faction editor.
+✅ ui : 
+    Faction [ xx ▼ ] [+ Add] [- Delete ]
+    ────────────────
+    [基本資料] [分支] [階位] [顯示名稱]
+    ────────────────
+    (editor content)
 
 ## v2.19.0
 Data Model Cleanup

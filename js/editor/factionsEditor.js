@@ -7,6 +7,10 @@ export function renderFactionsEditor(data,state,handlers) {
     const editorBody = document.getElementById('editorContent');
     if (!editorBody) return;
     editorBody.replaceChildren();
+    // state.activeFactionId = id;
+    if (!state.activeFactionId &&data.factions.length){
+        state.activeFactionId = data.factions[0].definition.id;
+    }
     // Faction [ xx ▼ ] [+ Add] [- Delete ]
     const selectorRow = document.createElement('div');
     selectorRow.className = 'faction-editor-selector';
@@ -19,12 +23,17 @@ export function renderFactionsEditor(data,state,handlers) {
     });
     selector.value = state.activeFactionId || data.factions[0].definition.id;
     selector.addEventListener('change',() => handlers.onChangeFaction(selector.value));
+
     const addButton = document.createElement('button');
     addButton.className = 'faction-editor-action';
     addButton.textContent = '+ Add';
+    addButton.addEventListener('click',() => handlers.onAddFaction());
+
     const deleteButton = document.createElement('button');
     deleteButton.className = 'faction-editor-action';
     deleteButton.textContent = '- Delete';
+    deleteButton.addEventListener('click',() => handlers.onDeleteFaction());
+
     selectorRow.replaceChildren(selector,addButton,deleteButton);
 
     // [基本資料] [分支] [階位] [顯示名稱]

@@ -64,12 +64,18 @@ https://share.gemini.google/fmeM8CuUrXYw
             - re-name
         - factions Editor tabs
             - 0. fections selecter or add new fections
-                - ui : 
-                Faction [ xx ▼ ] [+ Add] [- Delete ]
-                ────────────────
-                [基本資料] [分支] [階位] [顯示名稱]
-                ────────────────
-                (editor content)
+                ✅ ui 
+                ✅ [+ Add] : 
+                    ✅1. Create faction in memory
+                    ✅2. Add to data3. Auto select it
+                    ✅3. Auto select it
+                    ✅4. Open Basic Information tab5. Render
+                    ✅5. Render
+                - [- Delete ] : 
+                    conferm delete
+                    Then remove from memory
+                    Pick next faction
+                    If last faction Prevent deletion.
             - 1. Basic Information
                 - id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)
                 - ui : 
@@ -111,8 +117,28 @@ https://share.gemini.google/fmeM8CuUrXYw
                     ID [blood-marquis]
                     Height [9]
                     Description [靈肉合一高度凝練...]
-        - save as
+        - save
             button light up if values changes
+            - ui :
+            Faction
+            [ 血族 ▼ ] [＋] [🗑]
+
+            Unsaved Changes *
+
+            ────────────────────
+
+            [基本資料]
+            [分支]
+            [階位]
+
+            ────────────────────
+
+            (content)
+
+            ────────────────────
+
+            [Save]
+            [Discard]
         - export
             - json
                 - murge all datas into 1 json for easyier ditrabution
