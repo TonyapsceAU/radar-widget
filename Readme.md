@@ -71,11 +71,11 @@ https://share.gemini.google/fmeM8CuUrXYw
                     ✅3. Auto select it
                     ✅4. Open Basic Information tab5. Render
                     ✅5. Render
-                - [- Delete ] : 
-                    conferm delete
-                    Then remove from memory
-                    Pick next faction
-                    If last faction Prevent deletion.
+                ✅ [- Delete ] : 
+                    ✅conferm delete
+                    ✅Then remove from memory
+                    ✅Pick next faction
+                    ✅If last faction Prevent deletion.
             - 1. Basic Information
                 - id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)
                 - ui : 

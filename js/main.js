@@ -110,11 +110,29 @@ function waitForChart(data, state, tries = 100) {
             state.activeFactionEditorTab = tab;
             handleStateChange();
           },
-          onAddFaction() {
-            console.log('add faction');
-          },
           onDeleteFaction() {
-            console.log('delete faction');
+            // Check if only 1 faction left
+            if (data.factions.length <= 1) {
+              alert('至少需要保留一個。');
+              return;
+            }
+            // Show confirmation dialog
+            const currentId = state.activeFactionId;
+            const currentFaction = data.factions.find(faction => faction.definition.id === currentId);
+            const confirmed = window.confirm(`確定刪除「${currentFaction?.definition?.name ?? currentId}」？`);
+            if (!confirmed) {
+              return;
+            }
+            // Remove from memory
+            const currentIndex = data.factions.findIndex(faction => faction.definition.id === currentId);
+            data.factions = data.factions.filter(faction => faction.definition.id !== currentId);
+            // Select next faction
+            const fallbackFaction = data.factions[Math.min(currentIndex,data.factions.length - 1)];
+            state.activeFactionId = fallbackFaction.definition.id;
+            // Switch to 基本資料
+            state.activeFactionEditorTab = 'basic';
+            // Re-render
+            handleStateChange();
           },
           onAddFaction() {
             const id = `new-faction-${Date.now()}`;

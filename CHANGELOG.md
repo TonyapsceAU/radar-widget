@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.21.0 - feat: add faction deletion workflow
+✅ [- Delete ] : 
+✅conferm delete
+✅Then remove from memory
+✅Pick next faction
+✅If last faction Prevent deletion.
+
 ## v2.20.0 - add faction creation workflow
 
 ✅ [+ Add] : 
