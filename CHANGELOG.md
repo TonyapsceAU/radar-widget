@@ -5,7 +5,7 @@ commit*6
 ✅ Branch List View
 ✅ Select Branch
 ✅ Branch Detail View
-4. Add Branch
+✅ Add Branch
 5. Delete Branch
 6. css
 

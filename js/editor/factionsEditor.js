@@ -140,21 +140,24 @@ function renderBranchList(branches,handlers,content){
     branches.forEach((branch) => {
         const row = document.createElement('div');
         row.className = 'branch-row';
+
         const name = document.createElement('button');
         name.className = 'faction-editor-action';
         name.textContent = branch.name;
         name.addEventListener('click',() => handlers.onSelectBranch(branch.id));
+
         const del = document.createElement('button');
         del.className = 'faction-editor-action';
         del.textContent = 'Delete';
         del.addEventListener('click',() => handlers.onDeleteBranch(branch.id));
+
         row.append(name,del);
         list.appendChild(row);
     });
     const addButton = document.createElement('button');
     addButton.className = 'faction-editor-action';
     addButton.textContent = '+ Add Branch';
-    addButton.addEventListener('click',handlers.onAddBranch);
+    addButton.addEventListener('click',() => handlers.onAddBranch());
     content.append(list,addButton);
 }
 

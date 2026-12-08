@@ -155,6 +155,17 @@ function waitForChart(data, state, tries = 100) {
             state.activeBranchId = null;
             handleStateChange();
           },
+          onAddBranch(){
+            const faction = data.factions.find(item => item.definition.id === state.activeFactionId);
+            const branch = {
+              id:`branch-${Date.now()}`,
+              name:'New Branch',
+              desc:''
+            };
+            faction.definition.branches.push(branch);
+            state.activeBranchId = branch.id;
+            handleStateChange();  
+          },
         };
         // const handlers = createStateHandlers(data,state,handleStateChange);
         function handleStateChange(options = {}) {
