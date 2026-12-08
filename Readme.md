@@ -63,7 +63,7 @@ https://share.gemini.google/fmeM8CuUrXYw
             - add and remove "METRICS"
             - re-name
         - factions Editor tabs
-            - 0. fections selecter or add new fections
+            ✅ 0. fections selecter or add new fections
                 ✅ ui 
                 ✅ [+ Add] : 
                     ✅1. Create faction in memory
@@ -76,15 +76,9 @@ https://share.gemini.google/fmeM8CuUrXYw
                     ✅Then remove from memory
                     ✅Pick next faction
                     ✅If last faction Prevent deletion.
-            - 1. Basic Information
-                - id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)
-                - ui : 
-                Faction Information
-                ────────────────────
-                ID [blood-clan]
-                Profile Names [血族]
-                Color [3]
-                Description [ 活躍於內陸帝國陰影的古老貴族... ]
+            ✅ 1. Basic Information
+                ✅ id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)
+                ✅ ui 
             - 2. Branch Management
                 - add branch
                 - branch card : id, name, discriptions, delete

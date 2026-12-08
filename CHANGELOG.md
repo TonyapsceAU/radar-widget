@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.22.0 - Basic Information
+✅ id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)
+✅ ui : 
+    ────────────────────
+    ID [blood-clan]
+    Profile Names [血族]
+    Color [3]
+    Description [ 活躍於內陸帝國陰影的古老貴族... ]
+
 ## v2.21.0 - feat: add faction deletion workflow
 ✅ [- Delete ] : 
 ✅conferm delete

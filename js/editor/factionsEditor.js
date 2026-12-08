@@ -50,6 +50,49 @@ export function renderFactionsEditor(data,state,handlers) {
     // (editor content)
     const content = document.createElement('div');
     content.className = 'faction-editor-content';
-    content.textContent = `${state.activeFactionEditorTab} 開發中`;
+    const faction = data.factions.find(item => item.definition.id === state.activeFactionId);
+    switch (state.activeFactionEditorTab){
+        case 'basic':
+            renderFactionBasicInfo(faction,content);
+            break;
+        case 'branches':
+            content.textContent = '分支開發中';
+            break;
+        case 'classes':
+            content.textContent = '階位開發中';
+            break;
+    }
     editorBody.append(selectorRow,tabs,content);
+}
+
+export function renderFactionBasicInfo(faction,content){
+    content.replaceChildren();
+    const section = document.createElement('div');
+    section.className = 'faction-editor-content';
+    section.append(
+        createField('ID',faction.definition.id),
+        createField('Profile Name',faction.definition.name),
+        createField('Color',faction.definition.colorIndex)
+    );
+    const descriptionField = document.createElement('label');
+    descriptionField.className = 'faction-basic-field';
+    const descriptionTitle = document.createElement('span');
+    descriptionTitle.textContent = 'Description';
+    const textarea = document.createElement('textarea');
+    textarea.value = faction.definition.desc || '';
+    descriptionField.append(descriptionTitle,textarea);
+    section.appendChild(descriptionField);
+    content.appendChild(section);
+    return content;
+}
+
+function createField(label,value){
+    const wrapper = document.createElement('label');
+    wrapper.className = 'faction-basic-field';
+    const title = document.createElement('span');
+    title.textContent = label;
+    const input = document.createElement('input');
+    input.value = value ?? '';
+    wrapper.append(title,input);
+    return wrapper;
 }

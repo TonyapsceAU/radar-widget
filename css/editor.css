@@ -362,3 +362,38 @@
   border-radius: 10px;
   background: var(--surface-bright);
 }
+
+/* faction Content basic info */
+.faction-basic-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.faction-basic-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.faction-basic-field input,
+.faction-basic-field textarea {
+    min-height: 34px;
+
+    border: 1px solid var(--stroke-default);
+
+    border-radius: 8px;
+
+    background:
+        var(--surface-bright);
+
+    color:
+        var(--on-surface);
+
+    padding: 8px;
+}
+
+.faction-basic-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
