@@ -6,8 +6,7 @@ commit*6
 ✅ Select Branch
 ✅ Branch Detail View
 ✅ Add Branch
-5. Delete Branch
-6. css
+✅ Delete Branch
 
 ## v2.22.0 - Basic Information
 ✅ id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)

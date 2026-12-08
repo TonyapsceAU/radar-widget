@@ -166,6 +166,14 @@ function waitForChart(data, state, tries = 100) {
             state.activeBranchId = branch.id;
             handleStateChange();  
           },
+          onDeleteBranch(branchId){
+            if(!confirm(`確定刪除「${branchId}」？`)) return;
+            const faction = data.factions.find(item => item.definition.id === state.activeFactionId);
+            if (!faction) return;
+            faction.definition.branches = faction.definition.branches.filter(item => item.id !== branchId);
+            state.activeBranchId = null;
+            handleStateChange();
+          },
         };
         // const handlers = createStateHandlers(data,state,handleStateChange);
         function handleStateChange(options = {}) {
