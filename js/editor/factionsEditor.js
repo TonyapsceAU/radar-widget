@@ -101,10 +101,14 @@ export function renderBranchManagement(faction,state,handlers,content){
     content.replaceChildren();
     const list = document.createElement('div');
     list.className = 'branch-list';
-    faction.branches.forEach(branch => {
+    console.log(faction);
+    faction.definition.branches.forEach(branch => {
         const row = document.createElement('div');
         row.classNae = 'branch-row';
-        row.textContent = branch.name;
+        const button = document.createElement('button');
+        button.textContent = branch.name;
+        button.addEventListener('click',() =>handlers.onSelectBranch(branch.id));
+        row.appendChild(button);
         list.appendChild(row);
     });
     content.appendChild(list);

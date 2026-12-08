@@ -16,6 +16,7 @@ export function loadSavedState(defaultState, data) {
     activeEditorTab: 'scores',
     activeFactionId: null,
     activeFactionEditorTab: 'basic',
+    activeBranchId: null,
     editingProfileKey: defaultState.activeProfiles.length
       ? getProfileKey(
         defaultState.activeProfiles[0].factionId,
@@ -128,6 +129,10 @@ export function loadSavedState(defaultState, data) {
         });
         if (Object.keys(validOverrides).length) nextState.scoreOverrides[profileKey] = validOverrides;
       });
+    }
+
+    if (typeof parsed.activeBranchId === 'string'){
+      nextState.activeBranchId = parsed.activeBranchId;
     }
   } catch (error) {
     console.warn('Unable to restore saved radar settings; using defaults.', error);

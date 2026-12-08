@@ -146,7 +146,11 @@ function waitForChart(data, state, tries = 100) {
             state.activeFactionId = id;
             state.activeFactionEditorTab = 'basic';
             handleStateChange();
-          }
+          },
+          onSelectBranch(branchId){
+            state.activeBranchId = branchId;
+            handleStateChange();
+          },
         };
         // const handlers = createStateHandlers(data,state,handleStateChange);
         function handleStateChange(options = {}) {
