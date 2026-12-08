@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.23.0
+1. Branch List View
+2. Select Branch
+3. Branch Detail View
+4. Add Branch
+5. Delete Branch
+
 ## v2.22.0 - Basic Information
 ✅ id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)
 ✅ ui : 

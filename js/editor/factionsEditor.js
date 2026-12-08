@@ -56,7 +56,7 @@ export function renderFactionsEditor(data,state,handlers) {
             renderFactionBasicInfo(faction,content);
             break;
         case 'branches':
-            content.textContent = '分支開發中';
+            renderBranchManagement(faction,state,handlers,content);
             break;
         case 'classes':
             content.textContent = '階位開發中';
@@ -95,4 +95,17 @@ function createField(label,value){
     input.value = value ?? '';
     wrapper.append(title,input);
     return wrapper;
+}
+
+export function renderBranchManagement(faction,state,handlers,content){
+    content.replaceChildren();
+    const list = document.createElement('div');
+    list.className = 'branch-list';
+    faction.branches.forEach(branch => {
+        const row = document.createElement('div');
+        row.classNae = 'branch-row';
+        row.textContent = branch.name;
+        list.appendChild(row);
+    });
+    content.appendChild(list);
 }
