@@ -151,6 +151,10 @@ function waitForChart(data, state, tries = 100) {
             state.activeBranchId = branchId;
             handleStateChange();
           },
+          onBackToBranchList(){
+            state.activeBranchId = null;
+            handleStateChange();
+          },
         };
         // const handlers = createStateHandlers(data,state,handleStateChange);
         function handleStateChange(options = {}) {

@@ -97,19 +97,86 @@ function createField(label,value){
     return wrapper;
 }
 
+// export function renderBranchManagement(faction,state,handlers,content){
+//     content.replaceChildren();
+//     const list = document.createElement('div');
+//     list.className = 'branch-list';
+//     if (state.activeBranchId){
+//         const branch = faction.definition.branches.find(branch => branch.id === state.activeBranchId);
+//         backButton.addEventListener('click',handlers.onBackToBranchList);
+//     }else{
+//         faction.definition.branches.forEach(branch => {
+//             const row = document.createElement('div');
+//             row.classNae = 'branch-row';
+//             const button = document.createElement('button');
+//             button.textContent = branch.name;
+//             button.addEventListener('click',() =>handlers.onSelectBranch(branch.id));
+//             row.appendChild(button);
+//             list.appendChild(row);
+//         });
+//     }
+//     content.appendChild(list);
+// }
+
 export function renderBranchManagement(faction,state,handlers,content){
+    const branches = faction.definition.branches || [];
+    if (!state.activeBranchId){
+        renderBranchList(branches,handlers,content);
+        return;
+    }
+    const branch = branches.find(branch => branch.id === state.activeBranchId);
+    if (!branch) {
+        state.activeBranchId = null;
+        renderBranchList(branches,handlers,content);
+        return;
+    }
+    renderBranchDetail(branch,handlers,content);
+}
+
+function renderBranchList(branches,handlers,content){
     content.replaceChildren();
     const list = document.createElement('div');
     list.className = 'branch-list';
-    console.log(faction);
-    faction.definition.branches.forEach(branch => {
+    branches.forEach((branch) => {
         const row = document.createElement('div');
-        row.classNae = 'branch-row';
-        const button = document.createElement('button');
-        button.textContent = branch.name;
-        button.addEventListener('click',() =>handlers.onSelectBranch(branch.id));
-        row.appendChild(button);
+        row.className = 'branch-row';
+        const name = document.createElement('button');
+        name.className = 'faction-editor-action';
+        name.textContent = branch.name;
+        name.addEventListener('click',() => handlers.onSelectBranch(branch.id));
+        const del = document.createElement('button');
+        del.className = 'faction-editor-action';
+        del.textContent = 'Delete';
+        del.addEventListener('click',() => handlers.onDeleteBranch(branch.id));
+        row.append(name,del);
         list.appendChild(row);
     });
-    content.appendChild(list);
+    const addButton = document.createElement('button');
+    addButton.className = 'faction-editor-action';
+    addButton.textContent = '+ Add Branch';
+    addButton.addEventListener('click',handlers.onAddBranch);
+    content.append(list,addButton);
+}
+
+function renderBranchDetail(branch,handlers,content){
+    content.replaceChildren();
+    const detail = document.createElement('div');
+    detail.className = 'branch-detail';
+    detail.append(
+        createField('Name',branch.name),
+        createField('ID',branch.id)
+    );
+    const descriptionField = document.createElement('label');
+    descriptionField.className = 'faction-basic-field';
+    const title = document.createElement('span');
+    title.textContent = 'Description';
+    const textarea = document.createElement('textarea');
+    textarea.value = branch.desc || '';
+    descriptionField.append(title,textarea);
+    const backButton = document.createElement('button');
+    backButton.className = 'faction-editor-action';
+    backButton.textContent = 'Back To List';
+    backButton.addEventListener('click',handlers.onBackToBranchList);
+    detail.append(descriptionField,backButton);
+    content.appendChild(detail);
 }
