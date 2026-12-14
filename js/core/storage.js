@@ -17,6 +17,7 @@ export function loadSavedState(defaultState, data) {
     activeFactionId: null,
     activeFactionEditorTab: 'basic',
     activeBranchId: null,
+    hasUnsavedChanges: false,
     editingProfileKey: defaultState.activeProfiles.length
       ? getProfileKey(
         defaultState.activeProfiles[0].factionId,

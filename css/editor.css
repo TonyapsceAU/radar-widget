@@ -72,6 +72,32 @@
   max-height: clamp(520px, 72vw, 760px);
 }
 
+.editor-button {
+  appearance: none;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 8px;
+  background: var(--surface-bright);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+.editor-button:hover {
+  border-color: var(--primary);
+  color: var(--on-surface);
+}
+
+.editor-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.editor-button:disabled:hover {
+    border-color: var(--stroke-default);
+    color: var(--on-surface-variant);
+}
+
 /* ============================================================
  * SCORE EDITOR HEADER
  * Header, profile selector, and metric group summaries.
@@ -297,26 +323,6 @@
   padding: 6px 10px;
 }
 
-.faction-editor-action {
-  appearance: none;
-
-  min-height: 34px;
-  padding: 6px 10px;
-
-  border: 1px solid var(--stroke-default);
-  border-radius: 8px;
-
-  background: var(--surface-bright);
-  color: var(--on-surface-variant);
-
-  cursor: pointer;
-}
-
-.faction-editor-action:hover {
-  border-color: var(--primary);
-  color: var(--on-surface);
-}
-
 
 /* Internal Tabs */
 
@@ -355,7 +361,6 @@
 
 
 /* Content Area */
-
 .faction-editor-content {
   padding: 10px;
   border: 1px solid var(--stroke-default);
@@ -365,35 +370,28 @@
 
 /* faction Content basic info */
 .faction-basic-info {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .faction-basic-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .faction-basic-field input,
 .faction-basic-field textarea {
-    min-height: 34px;
-
-    border: 1px solid var(--stroke-default);
-
-    border-radius: 8px;
-
-    background:
-        var(--surface-bright);
-
-    color:
-        var(--on-surface);
-
-    padding: 8px;
+  min-height: 34px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 8px;
+  background:var(--surface-bright);
+  color:var(--on-surface);
+  padding: 8px;
 }
 
 .faction-basic-field textarea {
-    min-height: 100px;
-    resize: vertical;
+  min-height: 100px;
+  resize: vertical;
 }

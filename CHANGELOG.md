@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.24.0 
+
+editor-level save and discard workflow
+
 ## v2.23.0 - Branch Management
 commit*6
 ✅ Branch List View

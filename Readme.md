@@ -79,22 +79,12 @@ https://share.gemini.google/fmeM8CuUrXYw
             ✅ 1. Basic Information
                 ✅ id, name, color, discriptions, Profile Names(may be could be use for all 3 editor)
                 ✅ ui 
-            - 2. Branch Management
-                - add and delete branch
-                - ui :
-                ────────────────────
-                貴族         [delete]
-                .
-                .
-                .
-                + Add Branch
-                - branch card :
-                    - opened class card : id, name, discriptions
-                    - ui :
-                        ────────────────────
-                        Name [星象天文學派（引力命運派）]   [back to List]
-                        ID [astral-fate]
-                        Description [觀測星辰軌跡與引力潮汐借用宇宙偉力，涵蓋重力操控、短距空間折疊、星象領域與命運干涉，6 階為「巫」觸及【星辰／命運】權柄。]
+            ✅ 2. Branch Management
+                ✅ add and delete branch
+                ✅ ui 
+                ✅ branch card :
+                    ✅ opened class card : id, name, discriptions
+                    ✅ ui
             - 3. Class Management
                 - add class
                 - ui:

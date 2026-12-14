@@ -7,6 +7,8 @@ import {initializeTheme,toggleTheme} from './core/theme.js';
 import { syncState } from './core/stateManager.js';
 
 
+let themePreference = initializeTheme();
+
 // 將資料或圖表初始化錯誤顯示在圖表區，同時保留錯誤記錄供除錯。
 function showErrorFallback(message, error) {
   console.error(message, error);
@@ -18,7 +20,6 @@ function showErrorFallback(message, error) {
   container.replaceChildren(notice);
 }
 
-let themePreference = initializeTheme();
 
 function waitForChart(data, state, tries = 100) {
   if (typeof window.Chart !== 'undefined') {
@@ -132,6 +133,7 @@ function waitForChart(data, state, tries = 100) {
             // Switch to 基本資料
             state.activeFactionEditorTab = 'basic';
             // Re-render
+            markDirty();
             handleStateChange();
           },
           onAddFaction() {
@@ -145,6 +147,7 @@ function waitForChart(data, state, tries = 100) {
             data.factions.push(newFaction);
             state.activeFactionId = id;
             state.activeFactionEditorTab = 'basic';
+            markDirty();
             handleStateChange();
           },
           onSelectBranch(branchId){
@@ -164,6 +167,7 @@ function waitForChart(data, state, tries = 100) {
             };
             faction.definition.branches.push(branch);
             state.activeBranchId = branch.id;
+            markDirty();
             handleStateChange();  
           },
           onDeleteBranch(branchId){
@@ -172,9 +176,20 @@ function waitForChart(data, state, tries = 100) {
             if (!faction) return;
             faction.definition.branches = faction.definition.branches.filter(item => item.id !== branchId);
             state.activeBranchId = null;
+            markDirty();
             handleStateChange();
           },
+          onSaveChanges() {
+            state.hasUnsavedChanges = false;
+            handleStateChange();
+          },
+          onDiscardChanges() {
+            location.reload();
+          },
         };
+        function markDirty() {
+            state.hasUnsavedChanges = true;
+        }
         // const handlers = createStateHandlers(data,state,handleStateChange);
         function handleStateChange(options = {}) {
           syncState(data,state,handlers,returnToOverview,options);

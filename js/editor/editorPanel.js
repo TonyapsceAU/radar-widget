@@ -28,6 +28,14 @@ export function renderEditor(data,state,handlers){
             renderScoreEditor(data,state,handlers);
             break;
     }
+    const dirtyNotice = document.getElementById('dirtyNotice');
+    const saveButton = document.getElementById('saveButton');
+    const discardButton = document.getElementById('discardButton');
+    dirtyNotice.hidden = !state.hasUnsavedChanges;
+    saveButton.disabled = !state.hasUnsavedChanges;
+    saveButton.onclick = handlers.onSaveChanges;
+    discardButton.disabled = !state.hasUnsavedChanges;
+    discardButton.onclick = handlers.onDiscardChanges;
 }
 
 export function renderEditorModeTabs(state,handlers){

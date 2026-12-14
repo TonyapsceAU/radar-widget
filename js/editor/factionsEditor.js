@@ -25,12 +25,12 @@ export function renderFactionsEditor(data,state,handlers) {
     selector.addEventListener('change',() => handlers.onChangeFaction(selector.value));
 
     const addButton = document.createElement('button');
-    addButton.className = 'faction-editor-action';
+    addButton.className = 'editor-button';
     addButton.textContent = '+ Add';
     addButton.addEventListener('click',() => handlers.onAddFaction());
 
     const deleteButton = document.createElement('button');
-    deleteButton.className = 'faction-editor-action';
+    deleteButton.className = 'editor-button';
     deleteButton.textContent = '- Delete';
     deleteButton.addEventListener('click',() => handlers.onDeleteFaction());
 
@@ -142,12 +142,12 @@ function renderBranchList(branches,handlers,content){
         row.className = 'branch-row';
 
         const name = document.createElement('button');
-        name.className = 'faction-editor-action';
+        name.className = 'editor-button';
         name.textContent = branch.name;
         name.addEventListener('click',() => handlers.onSelectBranch(branch.id));
 
         const del = document.createElement('button');
-        del.className = 'faction-editor-action';
+        del.className = 'editor-button';
         del.textContent = 'Delete';
         del.addEventListener('click',() => handlers.onDeleteBranch(branch.id));
 
@@ -155,7 +155,7 @@ function renderBranchList(branches,handlers,content){
         list.appendChild(row);
     });
     const addButton = document.createElement('button');
-    addButton.className = 'faction-editor-action';
+    addButton.className = 'editor-button';
     addButton.textContent = '+ Add Branch';
     addButton.addEventListener('click',() => handlers.onAddBranch());
     content.append(list,addButton);
@@ -177,7 +177,7 @@ function renderBranchDetail(branch,handlers,content){
     textarea.value = branch.desc || '';
     descriptionField.append(title,textarea);
     const backButton = document.createElement('button');
-    backButton.className = 'faction-editor-action';
+    backButton.className = 'editor-button';
     backButton.textContent = 'Back To List';
     backButton.addEventListener('click',handlers.onBackToBranchList);
     detail.append(descriptionField,backButton);
