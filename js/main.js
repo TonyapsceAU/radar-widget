@@ -1,5 +1,5 @@
 import { createDefaultState, getProfileKey, loadRadarData } from './data/profiles.js';
-import { loadSavedState, saveUserState, loadSavedRadarData, saveRadarData } from './core/storage.js';
+import { loadSavedState, saveUserState, loadSavedRadarData, saveRadarData, loadRadarWorkspace } from './core/storage.js';
 import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls/controls.js';
 import { renderEditor } from './editor/editorPanel.js';
@@ -257,3 +257,4 @@ loadRadarData()
     waitForChart(data, state);
   })
   .catch((error) => showErrorFallback('無法載入雷達資料，請確認 data 資料夾內的 JSON 檔案。', error));
+window.loadRadarWorkspace = loadRadarWorkspace;

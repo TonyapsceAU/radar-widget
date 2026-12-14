@@ -18,7 +18,26 @@ export function createEmptyWorkspace() {
   };
 }
 
+export function loadRadarWorkspace() {
+  try {
+    const raw = localStorage.getItem(DATA_STORAGE_KEY);
+    if (!raw) {
+      return createEmptyWorkspace();
+    }
+    return JSON.parse(raw);
+  } catch(error) {
+    console.warn('Unable to load radar workspace.',error);
+    return createEmptyWorkspace();
+  }
+}
 
+export function saveRadarWorkspace(workspace){
+  try {
+    localStorage.setItem(DATA_STORAGE_KEY,JSON.stringify(workspace));
+  } catch(error) {
+    console.warn('Unable to save radar workspace.',error);
+  }
+}
 
 export function loadSavedRadarData(data){
   try {
