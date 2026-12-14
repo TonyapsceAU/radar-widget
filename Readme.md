@@ -105,35 +105,22 @@ https://share.gemini.google/fmeM8CuUrXYw
                     ID [blood-marquis]
                     Height [9]
                     Description [靈肉合一高度凝練...]
-        - save
-            button light up if values changes
-            - ui :
-            Faction
-            [ 血族 ▼ ] [＋] [🗑]
-
-            Unsaved Changes *
-
-            ────────────────────
-
-            [基本資料]
-            [分支]
-            [階位]
-
-            ────────────────────
-
-            (content)
-
-            ────────────────────
-
-            [Save]
-            [Discard]
-        - export
+        ✅ save
+            ✅button light up if values changes
+            ✅ Save → localStorage
+        - export : save and export loacalstorage
             - json
+                - individul json
                 - murge all datas into 1 json for easyier ditrabution
             - pdf
             - image(jpeg,png)
+    - load
+        - load json data to localstorage
+        - display from localstorage
 - set up onto git page
 - link to personal page
+- dev tool
+    - print local storage 
 
 # Bugs
 

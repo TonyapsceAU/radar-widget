@@ -2,6 +2,32 @@ import { getProfileKey, getSelectableProfiles } from '../data/profiles.js';
 
 // 狀態結構變更時更新版本，避免舊格式被誤當成目前設定讀取。
 const STORAGE_KEY = 'radar_widget_state_v4';
+const DATA_STORAGE_KEY = 'radar-data';
+
+export function loadSavedRadarData(data){
+  try {
+    const raw = localStorage.getItem(DATA_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    data.factions = parsed.factions ??data.factions;
+    data.metrics = parsed.metrics ??data.metrics;
+  }catch(error) {
+    console.warn('Unable to restore radar data.',error);
+  }
+}
+
+export function saveRadarData(data){
+  try {
+    localStorage.setItem(DATA_STORAGE_KEY,
+      JSON.stringify({
+        factions:data.factions,
+        metrics:data.metrics
+      })
+    );
+  } catch(error) {
+    console.warn('Unable to save radar data.',error);
+  }
+}
 
 // 載入後只接受仍存在於 JSON 定義中的選項，其他欄位保留預設值。
 export function loadSavedState(defaultState, data) {
@@ -32,6 +58,8 @@ export function loadSavedState(defaultState, data) {
     if (!raw) return nextState;
 
     const parsed = JSON.parse(raw);
+    data.factions = parsed.factions ??data.factions;
+    data.metrics = parsed.metrics ??data.metrics;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return nextState;
 
     if (Array.isArray(parsed.activeProfiles)) {

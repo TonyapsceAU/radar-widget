@@ -1,8 +1,21 @@
 # Changelog
 
+
+## v2.24.1
+✅ Save → localStorage
+
 ## v2.24.0 
 
 editor-level save and discard workflow
+- ui :
+Faction[ 血族 ▼ ] [＋] [🗑]
+────────────────────
+[基本資料][分支][階位]
+────────────────────
+(content)
+────────────────────
+Unsaved Changes *
+[Save] [Discard]
 
 ## v2.23.0 - Branch Management
 commit*6

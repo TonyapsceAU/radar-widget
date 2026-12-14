@@ -1,5 +1,5 @@
 import { createDefaultState, getProfileKey, loadRadarData } from './data/profiles.js';
-import { loadSavedState, saveUserState } from './core/storage.js';
+import { loadSavedState, saveUserState, loadSavedRadarData, saveRadarData } from './core/storage.js';
 import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls/controls.js';
 import { renderEditor } from './editor/editorPanel.js';
@@ -180,6 +180,7 @@ function waitForChart(data, state, tries = 100) {
             handleStateChange();
           },
           onSaveChanges() {
+            saveRadarData(data);
             state.hasUnsavedChanges = false;
             handleStateChange();
           },
@@ -241,6 +242,7 @@ loadRadarData()
   .then((data) => {
     const defaults = createDefaultState(data);
     const state = loadSavedState(defaults, data);
+    loadSavedRadarData(data);
     waitForChart(data, state);
   })
   .catch((error) => showErrorFallback('無法載入雷達資料，請確認 data 資料夾內的 JSON 檔案。', error));
