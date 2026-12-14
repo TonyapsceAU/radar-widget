@@ -2,7 +2,23 @@ import { getProfileKey, getSelectableProfiles } from '../data/profiles.js';
 
 // 狀態結構變更時更新版本，避免舊格式被誤當成目前設定讀取。
 const STORAGE_KEY = 'radar_widget_state_v4';
-const DATA_STORAGE_KEY = 'radar-data';
+const DATA_STORAGE_KEY = 'radar-workspace';
+
+export function createEmptyWorkspace() {
+  return {
+    version: 1,
+    manifest: {
+        factions: [],
+        metrics: ''
+    },
+    systemConfig: {},
+    metrics: [],
+    factions: {},
+    scores: {}
+  };
+}
+
+
 
 export function loadSavedRadarData(data){
   try {
@@ -58,8 +74,8 @@ export function loadSavedState(defaultState, data) {
     if (!raw) return nextState;
 
     const parsed = JSON.parse(raw);
-    data.factions = parsed.factions ??data.factions;
-    data.metrics = parsed.metrics ??data.metrics;
+    // data.factions = parsed.factions ??data.factions;
+    // data.metrics = parsed.metrics ??data.metrics;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return nextState;
 
     if (Array.isArray(parsed.activeProfiles)) {

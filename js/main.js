@@ -238,11 +238,22 @@ function waitForChart(data, state, tries = 100) {
 }
 
 // 先載入 JSON 並驗證儲存狀態，再等待圖表函式庫完成初始化。
+const importButton = document.getElementById('importButton');
+const importFile = document.getElementById('importFile');
+importButton?.addEventListener('click',() => importFile.click());
+importFile?.addEventListener('change',async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const text = await file.text();
+  const parsed = JSON.parse(text);
+  saveRadarData(parsed);
+  location.reload();
+});
 loadRadarData()
   .then((data) => {
+    loadSavedRadarData(data);
     const defaults = createDefaultState(data);
     const state = loadSavedState(defaults, data);
-    loadSavedRadarData(data);
     waitForChart(data, state);
   })
   .catch((error) => showErrorFallback('無法載入雷達資料，請確認 data 資料夾內的 JSON 檔案。', error));

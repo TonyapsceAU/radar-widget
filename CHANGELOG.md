@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.24.2
+
+
+## v2.25.0
+✅ add Import button
+localstorage should have empty values
+Import → localStorage
+radar display from localStorage
 
 ## v2.24.1
 ✅ Save → localStorage
