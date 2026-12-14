@@ -1,5 +1,13 @@
 import { createDefaultState, getProfileKey, loadRadarData } from './data/profiles.js';
-import { loadSavedState, saveUserState, loadSavedRadarData, saveRadarData, loadRadarWorkspace } from './core/storage.js';
+import { 
+  loadSavedState, 
+  saveUserState, 
+  loadSavedRadarData, 
+  saveRadarData, 
+  loadRadarWorkspace,
+  transformRuntimeDataToWorkspace,
+  saveRadarWorkspace
+} from './core/storage.js';
 import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls/controls.js';
 import { renderEditor } from './editor/editorPanel.js';
@@ -252,6 +260,10 @@ importFile?.addEventListener('change',async (event) => {
 loadRadarData()
   .then((data) => {
     loadSavedRadarData(data);
+    const workspace = loadRadarWorkspace();
+    if (Object.keys(workspace.factions).length === 0){
+      saveRadarWorkspace(transformRuntimeDataToWorkspace(data));
+    }
     const defaults = createDefaultState(data);
     const state = loadSavedState(defaults, data);
     waitForChart(data, state);
