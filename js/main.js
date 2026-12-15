@@ -2,12 +2,12 @@ import { createDefaultState, getProfileKey, loadRadarData } from './data/profile
 import { 
   loadSavedState, 
   saveUserState, 
-  loadSavedRadarData, 
   saveRadarData, 
   loadRadarWorkspace,
   transformRuntimeDataToWorkspace,
   transformWorkspaceToRuntimeData,
-  saveRadarWorkspace
+  saveRadarWorkspace,
+  exportWorkspaceToDirectory
 } from './core/storage.js';
 import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls/controls.js';
@@ -99,6 +99,8 @@ function waitForChart(data, state, tries = 100) {
             state.activeEditorTab = tabId;
             state.activeBranchId = null;
             state.activeClassId = null;
+            state.activeMetricId = null;
+            state.activeSubMetricId = null;
             handleStateChange();
           },
           onSelectEditorProfile(profileKey) {
@@ -623,6 +625,25 @@ function waitForChart(data, state, tries = 100) {
             updateRadarChart(data, state);
             renderControls(data, state, handlers);
             renderEditor(data, state, handlers);
+          });
+        }
+        const exportButton = document.getElementById('exportButton');
+        if (exportButton) {
+          exportButton.addEventListener('click', async () => {
+            if (state.hasUnsavedChanges) {
+              handlers.onSaveChanges();
+            } else if (!Object.keys(loadRadarWorkspace().factions || {}).length) {
+              saveRadarWorkspace(transformRuntimeDataToWorkspace(data));
+            }
+            const latestWorkspace = loadRadarWorkspace();
+            try {
+              await exportWorkspaceToDirectory(latestWorkspace);
+            } catch (error) {
+              if (error?.name !== 'AbortError') {
+                console.error('匯出資料夾失敗：', error);
+                alert('匯出失敗，請確認瀏覽器具備該資料夾的寫入權限。');
+              }
+            }
           });
         }
         renderControls(data, state, handlers);

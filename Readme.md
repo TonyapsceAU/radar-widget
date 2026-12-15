@@ -97,19 +97,21 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ save
             ✅button light up if values changes
             ✅ Save → localStorage
-        - export : save and export loacalstorage
+    - a "..." button similar to brower's "setting and more"
+        ✅ dark mode
+        - export : save unchane to loacalstorage and export loacalstorage
             - json
-                - individul json
+                - each as individul json
                 - murge all datas into 1 json for easyier ditrabution
             - pdf
             - image(jpeg,png)
-    - load : so how to make the import to load all the datas (config, paramiters and values ) into local storage
-        ✅ localstorage should have structur with empty values
-            ✅ same structure as URL('../../data/', import.meta.url) but factions andscorces are empty, waiting for datas to loadin
-        ✅ load all json data to localstorage
-        ✅ display from localstorage
-- set up onto git page
+        - load : so how to make the import to load all the datas (config, paramiters and values ) into local storage
+            ✅ localstorage should have structur with empty values
+                ✅ same structure as URL('../../data/', import.meta.url) but factions andscorces are empty, waiting for datas to loadin
+            ✅ load all json data to localstorage
+            ✅ display from localstorage
 - link to personal page
+    - set up onto git page
 - create an empty defulat json
 - allow user to config tool, e.g. title.textContent = '指標編輯器';
 
@@ -117,15 +119,7 @@ https://share.gemini.google/fmeM8CuUrXYw
 
 
 # Road Map
-- Metric Editor tabs 
-    - metrics list (coult use the common code)
-        - can add or delete
-        - metrics card 
-            - edit id,name,dicriptionand weight
-            - sub metrics list
-                - can add or delete
-                - sub metrics card 
-                    - edit id,name,dicriptionand weight
+
 
 # Structur
 

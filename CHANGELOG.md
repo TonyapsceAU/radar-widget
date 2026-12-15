@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.4.0
+- export : save unchane to loacalstorage and export loacalstorage
+    - json
+        - each as individul json
+
 ## v3.3.0
 ✅ Metric Editor tabs 
     ✅ metrics list 

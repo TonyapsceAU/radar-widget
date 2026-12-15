@@ -280,3 +280,88 @@ export function saveUserState(state) {
     console.warn('Unable to save radar settings in this browser.', error);
   }
 }
+
+async function writeJsonToDirectory(dirHandle, filename, payload) {
+  const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
+  const writable = await fileHandle.createWritable();
+  await writable.write(JSON.stringify(payload, null, 2));
+  await writable.close();
+}
+
+function downloadSingleJsonFile(filename, payload) {
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: 'application/json;charset=utf-8'
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export async function exportWorkspaceToDirectory(workspace) {
+  const safeWorkspace = {
+    ...createEmptyWorkspace(),
+    ...(workspace || {}),
+    factions: workspace?.factions || {},
+    scores: workspace?.scores || {},
+    metrics: workspace?.metrics || [],
+    systemConfig: workspace?.systemConfig || {}
+  };
+
+  const factionEntries = Object.entries(safeWorkspace.factions).map(([key, def]) => {
+    const id = def?.id || key;
+    const scoreObj = safeWorkspace.scores[key] || safeWorkspace.scores[id] || {
+      version: 1,
+      factionId: id,
+      branches: {}
+    };
+    const scoreFileId = scoreObj.factionId || id;
+    return {
+      id,
+      scoreFileId,
+      definition: def,
+      scores: {
+        ...scoreObj,
+        factionId: scoreFileId
+      }
+    };
+  });
+
+  const manifestPayload = {
+    version: safeWorkspace.version || 1,
+    metrics: './metrics.json',
+    factions: factionEntries.map((entry) => ({
+      id: entry.id,
+      definition: `./factions/${entry.id}.json`,
+      scores: `./scores/${entry.scoreFileId}.json`
+    }))
+  };
+
+  // 支援 File System Access API（Chrome / Edge）：選一次資料夾即批次建立並寫入所有檔案
+  if (typeof window.showDirectoryPicker === 'function') {
+    const rootDir = await window.showDirectoryPicker({ mode: 'readwrite' });
+    const factionsDir = await rootDir.getDirectoryHandle('factions', { create: true });
+    const scoresDir = await rootDir.getDirectoryHandle('scores', { create: true });
+
+    await writeJsonToDirectory(rootDir, 'metrics.json', {
+      version: safeWorkspace.version || 1,
+      metrics: safeWorkspace.metrics
+    });
+    await writeJsonToDirectory(rootDir, 'system-config.json', safeWorkspace.systemConfig);
+    await writeJsonToDirectory(rootDir, 'radar-manifest.json', manifestPayload);
+
+    for (const entry of factionEntries) {
+      await writeJsonToDirectory(factionsDir, `${entry.id}.json`, entry.definition);
+      await writeJsonToDirectory(scoresDir, `${entry.scoreFileId}.json`, entry.scores);
+    }
+    return { mode: 'directory', count: 3 + factionEntries.length * 2 };
+  }
+
+  // 不支援目錄選擇器時，退回單一合併檔下載（避免多次確認視窗）
+  downloadSingleJsonFile('radar-workspace.json', safeWorkspace);
+  return { mode: 'fallback-single', count: 1 };
+}
