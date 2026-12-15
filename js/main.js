@@ -97,6 +97,8 @@ function waitForChart(data, state, tries = 100) {
           },
           onChangeEditorTab(tabId) {
             state.activeEditorTab = tabId;
+            state.activeBranchId = null;
+            state.activeClassId = null;
             handleStateChange();
           },
           onSelectEditorProfile(profileKey) {
@@ -354,6 +356,225 @@ function waitForChart(data, state, tries = 100) {
             target[field] = value;
             markDirty();
             // 輸入文字時只更新儲存提示與雷達圖/控制項，避免重繪整個表單導致輸入框失焦
+            handleStateChange({ renderEditor: false });
+            const dirtyNotice = document.getElementById('dirtyNotice');
+            const saveButton = document.getElementById('saveButton');
+            const discardButton = document.getElementById('discardButton');
+            if (dirtyNotice) dirtyNotice.hidden = false;
+            if (saveButton) saveButton.disabled = false;
+            if (discardButton) discardButton.disabled = false;
+          },
+          onSelectMetricEditor(metricId) {
+            state.activeMetricId = metricId;
+            state.activeSubMetricId = null;
+            handleStateChange();
+          },
+          onBackToMetricList() {
+            state.activeMetricId = null;
+            state.activeSubMetricId = null;
+            handleStateChange();
+          },
+          onAddMetricItem() {
+            const id = `metric-${Date.now()}`;
+            const newMetric = {
+              id,
+              name: '新主指標',
+              desc: '',
+              weight: 1,
+              enabled: true,
+              subMetrics: []
+            };
+            data.metrics.push(newMetric);
+            if (!state.enabledMetrics.includes(id)) {
+              state.enabledMetrics.push(id);
+            }
+            state.activeMetricId = id;
+            state.activeSubMetricId = null;
+            markDirty();
+            handleStateChange();
+          },
+          onDeleteMetricItem(metricId) {
+            const minActive = data.systemConfig?.limits?.minActiveMetrics ?? 3;
+            if (data.metrics.length <= minActive) {
+              alert(`至少需要保留 ${minActive} 個主指標。`);
+              return;
+            }
+            const target = data.metrics.find((item) => item.id === metricId);
+            if (!window.confirm(`確定刪除主指標「${target?.name ?? metricId}」？`)) return;
+
+            data.metrics = data.metrics.filter((item) => item.id !== metricId);
+            state.enabledMetrics = state.enabledMetrics.filter((id) => id !== metricId);
+            if (state.selectedMetricId === metricId) {
+              state.selectedMetricId = null;
+            }
+            if (state.activeMetricId === metricId) {
+              state.activeMetricId = null;
+              state.activeSubMetricId = null;
+            }
+            Object.values(state.scoreOverrides || {}).forEach((overrides) => {
+              if (overrides && metricId in overrides) {
+                delete overrides[metricId];
+              }
+            });
+            data.factions.forEach((faction) => {
+              Object.values(faction.scores?.branches || {}).forEach((branchScores) => {
+                Object.values(branchScores.classes || {}).forEach((classScores) => {
+                  if (classScores.metrics && metricId in classScores.metrics) {
+                    delete classScores.metrics[metricId];
+                  }
+                });
+              });
+            });
+
+            markDirty();
+            handleStateChange();
+          },
+          onUpdateMetricField(metricId, field, value) {
+            const metric = data.metrics.find((item) => item.id === metricId);
+            if (!metric) return;
+
+            if (field === 'id') {
+              if (value === metricId) return;
+              if (data.metrics.some((item) => item.id === value)) {
+                alert(`指標 ID「${value}」已存在。`);
+                handleStateChange();
+                return;
+              }
+              metric.id = value;
+              state.enabledMetrics = state.enabledMetrics.map((id) => (id === metricId ? value : id));
+              if (state.selectedMetricId === metricId) {
+                state.selectedMetricId = value;
+              }
+              if (state.activeMetricId === metricId) {
+                state.activeMetricId = value;
+              }
+              Object.values(state.scoreOverrides || {}).forEach((overrides) => {
+                if (overrides && metricId in overrides) {
+                  overrides[value] = overrides[metricId];
+                  delete overrides[metricId];
+                }
+              });
+              data.factions.forEach((faction) => {
+                Object.values(faction.scores?.branches || {}).forEach((branchScores) => {
+                  Object.values(branchScores.classes || {}).forEach((classScores) => {
+                    if (classScores.metrics && metricId in classScores.metrics) {
+                      classScores.metrics[value] = classScores.metrics[metricId];
+                      delete classScores.metrics[metricId];
+                    }
+                  });
+                });
+              });
+              markDirty();
+              handleStateChange();
+              return;
+            }
+
+            metric[field] = value;
+            markDirty();
+            handleStateChange({ renderEditor: false });
+            const dirtyNotice = document.getElementById('dirtyNotice');
+            const saveButton = document.getElementById('saveButton');
+            const discardButton = document.getElementById('discardButton');
+            if (dirtyNotice) dirtyNotice.hidden = false;
+            if (saveButton) saveButton.disabled = false;
+            if (discardButton) discardButton.disabled = false;
+          },
+          onSelectSubMetricEditor(_metricId, subMetricId) {
+            state.activeSubMetricId = subMetricId;
+            handleStateChange();
+          },
+          onBackToMetricCard() {
+            state.activeSubMetricId = null;
+            handleStateChange();
+          },
+          onAddSubMetricItem(metricId) {
+            const metric = data.metrics.find((item) => item.id === metricId);
+            if (!metric) return;
+            metric.subMetrics = metric.subMetrics || [];
+            const subId = `sub-metric-${Date.now()}`;
+            metric.subMetrics.push({
+              id: subId,
+              name: '新次級指標',
+              desc: '',
+              weight: 0.25
+            });
+            state.activeSubMetricId = subId;
+            markDirty();
+            handleStateChange();
+          },
+          onDeleteSubMetricItem(metricId, subMetricId) {
+            const metric = data.metrics.find((item) => item.id === metricId);
+            if (!metric) return;
+            const target = (metric.subMetrics || []).find((item) => item.id === subMetricId);
+            if (!window.confirm(`確定刪除次級指標「${target?.name ?? subMetricId}」？`)) return;
+
+            metric.subMetrics = (metric.subMetrics || []).filter((item) => item.id !== subMetricId);
+            if (state.activeSubMetricId === subMetricId) {
+              state.activeSubMetricId = null;
+            }
+            Object.values(state.scoreOverrides || {}).forEach((overrides) => {
+              const subMap = overrides?.[metricId]?.subMetrics;
+              if (subMap && subMetricId in subMap) {
+                delete subMap[subMetricId];
+              }
+            });
+            data.factions.forEach((faction) => {
+              Object.values(faction.scores?.branches || {}).forEach((branchScores) => {
+                Object.values(branchScores.classes || {}).forEach((classScores) => {
+                  const subMap = classScores.metrics?.[metricId]?.subMetrics;
+                  if (subMap && subMetricId in subMap) {
+                    delete subMap[subMetricId];
+                  }
+                });
+              });
+            });
+
+            markDirty();
+            handleStateChange();
+          },
+          onUpdateSubMetricField(metricId, subMetricId, field, value) {
+            const metric = data.metrics.find((item) => item.id === metricId);
+            if (!metric) return;
+            const subMetrics = metric.subMetrics || [];
+            const subMetric = subMetrics.find((item) => item.id === subMetricId);
+            if (!subMetric) return;
+
+            if (field === 'id') {
+              if (value === subMetricId) return;
+              if (subMetrics.some((item) => item.id === value)) {
+                alert(`次級指標 ID「${value}」已存在。`);
+                handleStateChange();
+                return;
+              }
+              subMetric.id = value;
+              if (state.activeSubMetricId === subMetricId) {
+                state.activeSubMetricId = value;
+              }
+              Object.values(state.scoreOverrides || {}).forEach((overrides) => {
+                const subMap = overrides?.[metricId]?.subMetrics;
+                if (subMap && subMetricId in subMap) {
+                  subMap[value] = subMap[subMetricId];
+                  delete subMap[subMetricId];
+                }
+              });
+              data.factions.forEach((faction) => {
+                Object.values(faction.scores?.branches || {}).forEach((branchScores) => {
+                  Object.values(branchScores.classes || {}).forEach((classScores) => {
+                    const subMap = classScores.metrics?.[metricId]?.subMetrics;
+                    if (subMap && subMetricId in subMap) {
+                      subMap[value] = subMap[subMetricId];
+                      delete subMap[subMetricId];
+                    }
+                  });
+                });
+              });
+              markDirty();
+              handleStateChange();
+              return;
+            }
+
+            subMetric[field] = value;
+            markDirty();
             handleStateChange({ renderEditor: false });
             const dirtyNotice = document.getElementById('dirtyNotice');
             const saveButton = document.getElementById('saveButton');

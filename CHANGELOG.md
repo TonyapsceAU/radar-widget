@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.3.0
+✅ Metric Editor tabs 
+    ✅ metrics list 
+        ✅ can add or delete
+        ✅ metrics card 
+            ✅ edit id,name,dicriptionand weight
+            ✅ sub metrics list
+                ✅ can add or delete
+                ✅ sub metrics card 
+                    ✅ edit id,name,dicriptionand weight
+
 ## v3.2.1
 factions Editor tabs - Basic Information
 

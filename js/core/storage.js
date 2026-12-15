@@ -136,6 +136,8 @@ export function loadSavedState(defaultState, data) {
     activeFactionEditorTab: 'basic',
     activeBranchId: null,
     activeClassId: null,
+    activeMetricId: null,
+    activeSubMetricId: null,
     hasUnsavedChanges: false,
     editingProfileKey: defaultState.activeProfiles.length
       ? getProfileKey(
@@ -258,6 +260,12 @@ export function loadSavedState(defaultState, data) {
     }
     if (typeof parsed.activeClassId === 'string') {
       nextState.activeClassId = parsed.activeClassId;
+    }
+    if (typeof parsed.activeMetricId === 'string'){
+      nextState.activeMetricId = parsed.activeMetricId;
+    }
+    if (typeof parsed.activeSubMetricId === 'string') {
+      nextState.activeSubMetricId = parsed.activeSubMetricId;
     }
   } catch (error) {
     console.warn('Unable to restore saved radar settings; using defaults.', error);

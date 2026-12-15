@@ -58,15 +58,15 @@ https://share.gemini.google/fmeM8CuUrXYw
                     ✅ reset button not working, need to close and reopen editor or refresh page for it to be enabled
                     ✅ tab.textContent use getProfileKey instead of "比較A/B/C"
             - dragging radar points to change values
-        - Metric Editor tabs 
-            - metrics list 
-                - can add or delete
-                - metrics card 
-                    - edit id,name,dicriptionand weight
-                    - sub metrics list
-                        - can add or delete
-                        - sub metrics card 
-                            - edit id,name,dicriptionand weight
+        ✅ Metric Editor tabs 
+            ✅ metrics list 
+                ✅ can add or delete
+                ✅ metrics card 
+                    ✅ edit id,name,dicriptionand weight
+                    ✅ sub metrics list
+                        ✅ can add or delete
+                        ✅ sub metrics card 
+                            ✅ edit id,name,dicriptionand weight
         ✅ factions Editor tabs
             ✅ 0. fections selecter or add new fections
                 ✅ ui 
@@ -111,20 +111,21 @@ https://share.gemini.google/fmeM8CuUrXYw
 - set up onto git page
 - link to personal page
 - create an empty defulat json
+- allow user to config tool, e.g. title.textContent = '指標編輯器';
 
 # Bugs
 
 
 # Road Map
 - Metric Editor tabs 
-- metrics list 
-- can add or delete
-- metrics card 
-- edit id,name,dicriptionand weight
-- sub metrics list
-- can add or delete
-- sub metrics card 
-- edit id,name,dicriptionand weight
+    - metrics list (coult use the common code)
+        - can add or delete
+        - metrics card 
+            - edit id,name,dicriptionand weight
+            - sub metrics list
+                - can add or delete
+                - sub metrics card 
+                    - edit id,name,dicriptionand weight
 
 # Structur
 
