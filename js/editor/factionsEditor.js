@@ -64,7 +64,7 @@ export function renderFactionsEditor(data,state,handlers) {
             renderBranchManagement(faction,state,handlers,content);
             break;
         case 'classes':
-            content.textContent = '階位開發中';
+            renderClassManagement(faction, state, handlers, content);
             break;
     }
     editorBody.append(selectorRow,tabs,content);
@@ -186,5 +186,119 @@ function renderBranchDetail(branch,handlers,content){
     backButton.textContent = 'Back To List';
     backButton.addEventListener('click',handlers.onBackToBranchList);
     detail.append(descriptionField,backButton);
+    content.appendChild(detail);
+}
+
+export function renderClassManagement(faction, state, handlers, content) {
+    const classes = faction.definition.classes || [];
+    if (!state.activeClassId) {
+        renderClassList(classes, handlers, content);
+        return;
+    }
+    const classItem = classes.find((item) => item.id === state.activeClassId);
+    if (!classItem) {
+        state.activeClassId = null;
+        renderClassList(classes, handlers, content);
+        return;
+    }
+    renderClassDetail(classItem, handlers, content);
+}
+
+function renderClassList(classes, handlers, content) {
+    content.replaceChildren();
+    const list = document.createElement('div');
+    list.className = 'branch-list';
+
+    classes.forEach((classItem) => {
+        const row = document.createElement('div');
+        row.className = 'branch-row';
+
+        const nameBtn = document.createElement('button');
+        nameBtn.type = 'button';
+        nameBtn.className = 'editor-button';
+        nameBtn.textContent = classItem.name;
+        nameBtn.addEventListener('click', () => handlers.onSelectClass(classItem.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'editor-button';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => handlers.onDeleteClass(classItem.id));
+
+        row.append(nameBtn, delBtn);
+        list.appendChild(row);
+    });
+
+    const addButton = document.createElement('button');
+    addButton.type = 'button';
+    addButton.className = 'editor-button';
+    addButton.textContent = '+ Add Class';
+    addButton.addEventListener('click', () => handlers.onAddClass());
+
+    content.append(list, addButton);
+}
+
+function renderClassDetail(classItem, handlers, content) {
+    content.replaceChildren();
+    const detail = document.createElement('div');
+    detail.className = 'branch-detail';
+
+    // Top row: Name [侯爵]   [Back to List]
+    const topRow = document.createElement('div');
+    topRow.className = 'faction-editor-selector';
+
+    const nameField = createField('Name', classItem.name);
+    const nameInput = nameField.querySelector('input');
+    nameInput.addEventListener('input', () => {
+        handlers.onUpdateClassField(classItem.id, 'name', nameInput.value);
+    });
+
+    const backButton = document.createElement('button');
+    backButton.type = 'button';
+    backButton.className = 'editor-button';
+    backButton.textContent = 'Back to List';
+    backButton.addEventListener('click', handlers.onBackToClassList);
+
+    topRow.append(nameField, backButton);
+
+    // ID [blood-marquis]
+    const idField = createField('ID', classItem.id);
+    const idInput = idField.querySelector('input');
+    idInput.addEventListener('change', () => {
+        const nextId = idInput.value.trim();
+        if (!nextId) {
+            idInput.value = classItem.id;
+            return;
+        }
+        handlers.onUpdateClassField(classItem.id, 'id', nextId);
+    });
+
+    // Height [9]
+    const heightField = createField('Height', classItem.height ?? 1);
+    const heightInput = heightField.querySelector('input');
+    heightInput.type = 'number';
+    heightInput.min = '1';
+    heightInput.max = '12';
+    heightInput.step = '1';
+    heightInput.addEventListener('input', () => {
+        const parsed = Number(heightInput.value);
+        if (Number.isFinite(parsed)) {
+            handlers.onUpdateClassField(classItem.id, 'height', parsed);
+        }
+    });
+
+    // Description [...]
+    const descriptionField = document.createElement('label');
+    descriptionField.className = 'faction-basic-field';
+    const title = document.createElement('span');
+    title.textContent = 'Description';
+    const textarea = document.createElement('textarea');
+    textarea.value = classItem.desc || '';
+    textarea.addEventListener('input', () => {
+        handlers.onUpdateClassField(classItem.id, 'desc', textarea.value);
+    });
+    descriptionField.append(title, textarea);
+
+    detail.append(topRow, idField, heightField, descriptionField);
     content.appendChild(detail);
 }

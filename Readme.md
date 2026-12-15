@@ -62,7 +62,7 @@ https://share.gemini.google/fmeM8CuUrXYw
             - edit "METRICS" and sub metrics
             - add and remove "METRICS"
             - re-name
-        - factions Editor tabs
+        ✅ factions Editor tabs
             ✅ 0. fections selecter or add new fections
                 ✅ ui 
                 ✅ [+ Add] : 
@@ -85,26 +85,10 @@ https://share.gemini.google/fmeM8CuUrXYw
                 ✅ branch card :
                     ✅ opened class card : id, name, discriptions
                     ✅ ui
-            - 3. Class Management
-                - add class
-                - ui:
-                ────────────────────
-                血奴
-                子爵
-                伯爵
-                侯爵
-                公爵
-                親王
-                血祖
-                + Add Class
-                - class card : delete
-                    - opened class card : id, name, height, discriptions
-                    - ui :
-                    ────────────────────
-                    Name [侯爵]   [back to List]
-                    ID [blood-marquis]
-                    Height [9]
-                    Description [靈肉合一高度凝練...]
+            ✅ 3. Class Management
+                ✅ add class
+                ✅ class card : delete
+                    ✅ opened class card : id, name, height, discriptions
         ✅ save
             ✅button light up if values changes
             ✅ Save → localStorage
@@ -132,8 +116,7 @@ https://share.gemini.google/fmeM8CuUrXYw
 ✅create factions Editor tabs
 ✅ add conten : Basic Information 
 ✅ add conten : Branch Management
-add conten : Class Management
-add class card
+✅ add conten : Class Management
 
 
 

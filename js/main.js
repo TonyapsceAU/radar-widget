@@ -119,10 +119,22 @@ function waitForChart(data, state, tries = 100) {
           },
           onChangeFaction(factionId) {
             state.activeFactionId = factionId;
+            state.activeBranchId = null;
+            state.activeClassId = null;
             handleStateChange();
           },
           onChangeFactionEditorTab(tab) {
             state.activeFactionEditorTab = tab;
+            state.activeBranchId = null;
+            state.activeClassId = null;
+            handleStateChange();
+          },
+          onSelectClass(classId) {
+            state.activeClassId = classId;
+            handleStateChange();
+          },
+          onBackToClassList() {
+            state.activeClassId = null;
             handleStateChange();
           },
           onDeleteFaction() {
@@ -213,6 +225,104 @@ function waitForChart(data, state, tries = 100) {
             state.activeBranchId = null;
             markDirty();
             handleStateChange();
+          },
+          onAddClass() {
+            const faction = data.factions.find((item) => item.definition.id === state.activeFactionId);
+            if (!faction) return;
+            const newClass = {
+              id: `class-${Date.now()}`,
+              name: '新階位',
+              height: 1,
+              desc: ''
+            };
+            faction.definition.classes = faction.definition.classes || [];
+            faction.definition.classes.push(newClass);
+
+            // 同步補齊各分支下的分數空物件
+            faction.scores = faction.scores || { version: 1, factionId: faction.definition.id, branches: {} };
+            faction.scores.branches = faction.scores.branches || {};
+            (faction.definition.branches || []).forEach((branch) => {
+              if (!faction.scores.branches[branch.id]) {
+                faction.scores.branches[branch.id] = { classes: {} };
+              }
+              faction.scores.branches[branch.id].classes = faction.scores.branches[branch.id].classes || {};
+              faction.scores.branches[branch.id].classes[newClass.id] = { metrics: {} };
+            });
+
+            state.activeClassId = newClass.id;
+            markDirty();
+            handleStateChange();
+          },
+          onDeleteClass(classId) {
+            const faction = data.factions.find((item) => item.definition.id === state.activeFactionId);
+            if (!faction) return;
+            const target = (faction.definition.classes || []).find((item) => item.id === classId);
+            if (!window.confirm(`確定刪除「${target?.name ?? classId}」？`)) return;
+
+            faction.definition.classes = (faction.definition.classes || []).filter((item) => item.id !== classId);
+
+            // 同步移除各分支下該階位的分數
+            Object.values(faction.scores?.branches || {}).forEach((branchScores) => {
+              if (branchScores.classes) {
+                delete branchScores.classes[classId];
+              }
+            });
+
+            // 移除比較卡片中用到此階位的項目
+            state.activeProfiles = state.activeProfiles.filter(
+              (profile) => !(profile.factionId === faction.definition.id && profile.classId === classId)
+            );
+            if (state.activeClassId === classId) {
+              state.activeClassId = null;
+            }
+
+            markDirty();
+            handleStateChange();
+          },
+          onUpdateClassField(classId, field, value) {
+            const faction = data.factions.find((item) => item.definition.id === state.activeFactionId);
+            if (!faction) return;
+            const classes = faction.definition.classes || [];
+            const target = classes.find((item) => item.id === classId);
+            if (!target) return;
+
+            if (field === 'id') {
+              if (value === classId) return;
+              if (classes.some((item) => item.id === value)) {
+                alert(`階位 ID「${value}」已存在。`);
+                handleStateChange();
+                return;
+              }
+              target.id = value;
+              // 同步搬移 scores 中的 classId 鍵名
+              Object.values(faction.scores?.branches || {}).forEach((branchScores) => {
+                if (branchScores.classes && branchScores.classes[classId]) {
+                  branchScores.classes[value] = branchScores.classes[classId];
+                  delete branchScores.classes[classId];
+                }
+              });
+              // 同步更新比較卡片中的 classId
+              state.activeProfiles.forEach((profile) => {
+                if (profile.factionId === faction.definition.id && profile.classId === classId) {
+                  profile.classId = value;
+                }
+              });
+              state.activeClassId = value;
+              markDirty();
+              handleStateChange();
+              return;
+            }
+
+            target[field] = value;
+            markDirty();
+            // 輸入文字時只更新儲存提示與雷達圖/控制項，避免重繪整個表單導致輸入框失焦
+            handleStateChange({ renderEditor: false });
+            const dirtyNotice = document.getElementById('dirtyNotice');
+            const saveButton = document.getElementById('saveButton');
+            const discardButton = document.getElementById('discardButton');
+            if (dirtyNotice) dirtyNotice.hidden = false;
+            if (saveButton) saveButton.disabled = false;
+            if (discardButton) discardButton.disabled = false;
           },
           onSaveChanges(){
             saveRadarData(transformRuntimeDataToWorkspace(data));

@@ -395,3 +395,27 @@
   min-height: 100px;
   resize: vertical;
 }
+
+
+/* branch */
+.branch-list,
+.branch-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.branch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.branch-row > button:first-child {
+  flex: 1;
+  text-align: left;
+}
+
+.branch-detail .faction-editor-selector .faction-basic-field {
+  flex: 1;
+}

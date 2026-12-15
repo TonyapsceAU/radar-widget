@@ -1,5 +1,24 @@
 # Changelog
 
+## v3.1.0 - finish factions Editor tabs
+✅ add conten : 
+Class Management
+────────────────────
+血奴
+子爵
+伯爵
+侯爵
+公爵
+親王
+血祖
++ Add Class
+class card : 
+────────────────────
+Name [侯爵]   [back to List]
+ID [blood-marquis]
+Height [9]
+Description [靈肉合一高度凝練...]
+
 ## v3.0.1 - fix onAddFaction and onAddBranch
 
 ## v3.0.0 - data storga refector
