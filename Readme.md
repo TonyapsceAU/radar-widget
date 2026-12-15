@@ -115,12 +115,13 @@ https://share.gemini.google/fmeM8CuUrXYw
             - pdf
             - image(jpeg,png)
     - load : so how to make the import to load all the datas (config, paramiters and values ) into local storage
-        - localstorage should have structur with empty values
-            - same structure as URL('../../data/', import.meta.url) but factions andscorces are empty, waiting for datas to loadin
-        - load all json data to localstorage
-        - display from localstorage
+        ✅ localstorage should have structur with empty values
+            ✅ same structure as URL('../../data/', import.meta.url) but factions andscorces are empty, waiting for datas to loadin
+        ✅ load all json data to localstorage
+        ✅ display from localstorage
 - set up onto git page
 - link to personal page
+- create an empty defulat json
 
 # Bugs
 
@@ -134,12 +135,6 @@ add conten : Class Management
 add class card
 
 
-✅Phase 1 Define LocalStorage schema
-✅Phase 2 Create storage helpers
-✅Phase 3 Populate localStorage from current JSON
-Phase 4 Verify LocalStorage structure
-Phase 5 Make radar read LocalStorage first
-Phase 6 Import
 
 # Structur
 

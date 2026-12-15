@@ -6,6 +6,7 @@ import {
   saveRadarData, 
   loadRadarWorkspace,
   transformRuntimeDataToWorkspace,
+  transformWorkspaceToRuntimeData,
   saveRadarWorkspace
 } from './core/storage.js';
 import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
@@ -14,8 +15,13 @@ import { renderEditor } from './editor/editorPanel.js';
 import {initializeTheme,toggleTheme} from './core/theme.js';
 import { syncState } from './core/stateManager.js';
 
-
 let themePreference = initializeTheme();
+
+function startApp(runtimeData){
+  const defaults = createDefaultState(runtimeData);
+  const state = loadSavedState(defaults,runtimeData);
+  waitForChart(runtimeData,state);
+}
 
 // 將資料或圖表初始化錯誤顯示在圖表區，同時保留錯誤記錄供除錯。
 function showErrorFallback(message, error) {
@@ -187,8 +193,8 @@ function waitForChart(data, state, tries = 100) {
             markDirty();
             handleStateChange();
           },
-          onSaveChanges() {
-            saveRadarData(data);
+          onSaveChanges(){
+            saveRadarData(transformRuntimeDataToWorkspace(data));
             state.hasUnsavedChanges = false;
             handleStateChange();
           },
@@ -257,16 +263,17 @@ importFile?.addEventListener('change',async (event) => {
   saveRadarData(parsed);
   location.reload();
 });
-loadRadarData()
-  .then((data) => {
-    loadSavedRadarData(data);
-    const workspace = loadRadarWorkspace();
-    if (Object.keys(workspace.factions).length === 0){
-      saveRadarWorkspace(transformRuntimeDataToWorkspace(data));
-    }
-    const defaults = createDefaultState(data);
-    const state = loadSavedState(defaults, data);
-    waitForChart(data, state);
+
+const workspace = loadRadarWorkspace();
+if (Object.keys(workspace.factions).length > 0){
+  const runtimeData = transformWorkspaceToRuntimeData(workspace);
+  startApp(runtimeData);
+}else{
+  loadRadarData().then((data) => {
+    saveRadarWorkspace(transformRuntimeDataToWorkspace(data));
+    startApp(data);
   })
-  .catch((error) => showErrorFallback('無法載入雷達資料，請確認 data 資料夾內的 JSON 檔案。', error));
-window.loadRadarWorkspace = loadRadarWorkspace;
+  .catch((error) =>
+    showErrorFallback('無法載入雷達資料...',error)
+  );
+}

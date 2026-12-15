@@ -1,13 +1,18 @@
 # Changelog
 
-## v2.24.2
+## v3.0.0 - data storga refector
+✅add Import button
+✅localstorage should have empty values
+✅Import → localStorage
+✅radar display from localStorage
 
+✅Phase 1 Define LocalStorage schema
+✅Phase 2 Create storage helpers
+✅Phase 3 Populate localStorage from current JSON
+✅Phase 4 Verify LocalStorage structure
+✅Phase 5 Make radar read LocalStorage first
+✅Phase 6 Setup Import (auto import if localstorage is empty)
 
-## v2.25.0
-✅ add Import button
-localstorage should have empty values
-Import → localStorage
-radar display from localStorage
 
 ## v2.24.1
 ✅ Save → localStorage

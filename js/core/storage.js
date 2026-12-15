@@ -4,6 +4,21 @@ import { getProfileKey, getSelectableProfiles } from '../data/profiles.js';
 const STORAGE_KEY = 'radar_widget_state_v4';
 const DATA_STORAGE_KEY = 'radar-workspace';
 
+export function transformWorkspaceToRuntimeData(workspace){
+  const runtimeData = {
+    metrics:structuredClone(workspace.metrics),
+    systemConfig:structuredClone(workspace.systemConfig),
+    factions: []
+  };
+  Object.keys(workspace.factions).forEach((factionId) => {
+    runtimeData.factions.push({
+      definition:structuredClone(workspace.factions[factionId]),
+      scores:structuredClone(workspace.scores[factionId])
+    });
+  });
+  return runtimeData;
+}
+
 export function transformRuntimeDataToWorkspace(data){
   const workspace = createEmptyWorkspace();
   workspace.systemConfig = structuredClone(data.systemConfig);
