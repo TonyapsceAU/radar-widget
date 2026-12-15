@@ -1,6 +1,16 @@
 # Changelog
 
+## v3.1.1
+editingProfileKey show outside score editor
+
 ## v3.1.0 - finish factions Editor tabs
+✅change ProfileNamesto ProfileNames
+✅murge name and ProfileNames
+✅create factions Editor tabs
+✅ add conten : Basic Information 
+✅ add conten : Branch Management
+✅ add conten : Class Management
+
 ✅ add conten : 
 Class Management
 ────────────────────

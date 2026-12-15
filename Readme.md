@@ -59,9 +59,14 @@ https://share.gemini.google/fmeM8CuUrXYw
                     ✅ tab.textContent use getProfileKey instead of "比較A/B/C"
             - dragging radar points to change values
         - Metric Editor tabs 
-            - edit "METRICS" and sub metrics
-            - add and remove "METRICS"
-            - re-name
+            - metrics list 
+                - can add or delete
+                - metrics card 
+                    - edit id,name,dicriptionand weight
+                    - sub metrics list
+                        - can add or delete
+                        - sub metrics card 
+                            - edit id,name,dicriptionand weight
         ✅ factions Editor tabs
             ✅ 0. fections selecter or add new fections
                 ✅ ui 
@@ -108,17 +113,18 @@ https://share.gemini.google/fmeM8CuUrXYw
 - create an empty defulat json
 
 # Bugs
-- save change and refesh
 
 # Road Map
-✅change ProfileNamesto ProfileNames
-✅murge name and ProfileNames
-✅create factions Editor tabs
-✅ add conten : Basic Information 
-✅ add conten : Branch Management
-✅ add conten : Class Management
-
-
+extract the commen code between branch and class menagment and put it in editor 
+- Metric Editor tabs 
+- metrics list 
+- can add or delete
+- metrics card 
+- edit id,name,dicriptionand weight
+- sub metrics list
+- can add or delete
+- sub metrics card 
+- edit id,name,dicriptionand weight
 
 # Structur
 
