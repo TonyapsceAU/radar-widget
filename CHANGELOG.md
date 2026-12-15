@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.2.0
+extract the commen code between branch and class menagment and put it in editor pannel
+
 ## v3.1.1
 editingProfileKey show outside score editor
 

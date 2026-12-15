@@ -1,3 +1,5 @@
+import {createEditorField,renderEntityListView,renderEntityDetailView} from './editorPanel.js';
+
 export function renderFactionsEditor(data,state,handlers) {
     // const title = document.getElementById('editorTitle');
     // if (title) {
@@ -75,9 +77,9 @@ export function renderFactionBasicInfo(faction,content){
     const section = document.createElement('div');
     section.className = 'faction-editor-content';
     section.append(
-        createField('ID',faction.definition.id),
-        createField('Profile Name',faction.definition.name),
-        createField('Color',faction.definition.colorIndex)
+        createEditorField('ID',faction.definition.id),
+        createEditorField('Profile Name',faction.definition.name),
+        createEditorField('Color',faction.definition.colorIndex)
     );
     const descriptionField = document.createElement('label');
     descriptionField.className = 'faction-basic-field';
@@ -102,40 +104,60 @@ function createField(label,value){
     return wrapper;
 }
 
-// export function renderBranchManagement(faction,state,handlers,content){
-//     content.replaceChildren();
-//     const list = document.createElement('div');
-//     list.className = 'branch-list';
-//     if (state.activeBranchId){
-//         const branch = faction.definition.branches.find(branch => branch.id === state.activeBranchId);
-//         backButton.addEventListener('click',handlers.onBackToBranchList);
-//     }else{
-//         faction.definition.branches.forEach(branch => {
-//             const row = document.createElement('div');
-//             row.classNae = 'branch-row';
-//             const button = document.createElement('button');
-//             button.textContent = branch.name;
-//             button.addEventListener('click',() =>handlers.onSelectBranch(branch.id));
-//             row.appendChild(button);
-//             list.appendChild(row);
-//         });
-//     }
-//     content.appendChild(list);
-// }
-
-export function renderBranchManagement(faction,state,handlers,content){
+function renderBranchManagement(faction, state, handlers, content) {
     const branches = faction.definition.branches || [];
-    if (!state.activeBranchId){
-        renderBranchList(branches,handlers,content);
+    if (!state.activeBranchId) {
+        renderEntityListView(content, {
+            items: branches,
+            addLabel: '+ Add Branch',
+            onSelect: handlers.onSelectBranch,
+            onDelete: handlers.onDeleteBranch,
+            onAdd: handlers.onAddBranch
+        });
         return;
     }
-    const branch = branches.find(branch => branch.id === state.activeBranchId);
+
+    const branch = branches.find((item) => item.id === state.activeBranchId);
     if (!branch) {
         state.activeBranchId = null;
-        renderBranchList(branches,handlers,content);
+        renderEntityListView(content, {
+            items: branches,
+            addLabel: '+ Add Branch',
+            onSelect: handlers.onSelectBranch,
+            onDelete: handlers.onDeleteBranch,
+            onAdd: handlers.onAddBranch
+        });
         return;
     }
-    renderBranchDetail(branch,handlers,content);
+
+    renderEntityDetailView(content, {
+        primaryField: {
+            label: 'Name',
+            value: branch.name,
+            onInput: (val) => handlers.onUpdateBranchField?.(branch.id, 'name', val)
+        },
+        fields: [
+            {
+                label: 'ID',
+                value: branch.id,
+                onChange: (val, input) => {
+                    const trimmed = val.trim();
+                    if (!trimmed) {
+                        input.value = branch.id;
+                        return;
+                    }
+                    handlers.onUpdateBranchField?.(branch.id, 'id', trimmed);
+                }
+            }
+        ],
+        description: {
+            label: 'Description',
+            value: branch.desc || '',
+            onInput: (val) => handlers.onUpdateBranchField?.(branch.id, 'desc', val)
+        },
+        backLabel: 'Back To List',
+        onBack: handlers.onBackToBranchList
+    });
 }
 
 function renderBranchList(branches,handlers,content){
@@ -189,19 +211,71 @@ function renderBranchDetail(branch,handlers,content){
     content.appendChild(detail);
 }
 
-export function renderClassManagement(faction, state, handlers, content) {
+function renderClassManagement(faction, state, handlers, content) {
     const classes = faction.definition.classes || [];
     if (!state.activeClassId) {
-        renderClassList(classes, handlers, content);
+        renderEntityListView(content, {
+            items: classes,
+            addLabel: '+ Add Class',
+            onSelect: handlers.onSelectClass,
+            onDelete: handlers.onDeleteClass,
+            onAdd: handlers.onAddClass
+        });
         return;
     }
+
     const classItem = classes.find((item) => item.id === state.activeClassId);
     if (!classItem) {
         state.activeClassId = null;
-        renderClassList(classes, handlers, content);
+        renderEntityListView(content, {
+            items: classes,
+            addLabel: '+ Add Class',
+            onSelect: handlers.onSelectClass,
+            onDelete: handlers.onDeleteClass,
+            onAdd: handlers.onAddClass
+        });
         return;
     }
-    renderClassDetail(classItem, handlers, content);
+
+    renderEntityDetailView(content, {
+        primaryField: {
+            label: 'Name',
+            value: classItem.name,
+            onInput: (val) => handlers.onUpdateClassField?.(classItem.id, 'name', val)
+        },
+        fields: [
+            {
+                label: 'ID',
+                value: classItem.id,
+                onChange: (val, input) => {
+                    const trimmed = val.trim();
+                    if (!trimmed) {
+                        input.value = classItem.id;
+                        return;
+                    }
+                    handlers.onUpdateClassField?.(classItem.id, 'id', trimmed);
+                }
+            },
+            {
+                label: 'Height',
+                value: classItem.height ?? 1,
+                options: { type: 'number', min: 1, max: 12, step: 1 },
+                onInput: (val) => {
+                    const parsed = Number(val);
+                    if (Number.isFinite(parsed)) {
+                        handlers.onUpdateClassField?.(classItem.id, 'height', parsed);
+                    }
+                }
+            }
+        ],
+        description: {
+            label: 'Description',
+            value: classItem.desc || '',
+            onInput: (val) => handlers.onUpdateClassField?.(classItem.id, 'desc', val)
+        },
+        backLabel: 'Back to List',
+        onBack: handlers.onBackToClassList
+    });
 }
 
 function renderClassList(classes, handlers, content) {
