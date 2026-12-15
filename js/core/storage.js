@@ -4,32 +4,40 @@ import { getProfileKey, getSelectableProfiles } from '../data/profiles.js';
 const STORAGE_KEY = 'radar_widget_state_v4';
 const DATA_STORAGE_KEY = 'radar-workspace';
 
-export function transformWorkspaceToRuntimeData(workspace){
+export function transformWorkspaceToRuntimeData(workspace) {
+  const factionsMap = workspace?.factions || {};
+  const scoresMap = workspace?.scores || {};
   const runtimeData = {
-    metrics:structuredClone(workspace.metrics),
-    systemConfig:structuredClone(workspace.systemConfig),
-    factions: []
+    metrics: structuredClone(workspace?.metrics || []),
+    systemConfig: structuredClone(workspace?.systemConfig || {}),
+    factions: Object.keys(factionsMap).map((factionId) => ({
+      definition: structuredClone(factionsMap[factionId]),
+      scores: structuredClone(scoresMap[factionId] || {
+        version: 1,
+        factionId,
+        branches: {}
+      })
+    }))
   };
-  Object.keys(workspace.factions).forEach((factionId) => {
-    runtimeData.factions.push({
-      definition:structuredClone(workspace.factions[factionId]),
-      scores:structuredClone(workspace.scores[factionId])
-    });
-  });
   return runtimeData;
 }
 
-export function transformRuntimeDataToWorkspace(data){
+export function transformRuntimeDataToWorkspace(data) {
   const workspace = createEmptyWorkspace();
-  workspace.systemConfig = structuredClone(data.systemConfig);
-  workspace.metrics = structuredClone(data.metrics);
-  data.factions.forEach((faction) => {
-    workspace.factions[faction.definition.id] = structuredClone(faction.definition);
-    workspace.scores[faction.definition.id] = structuredClone(faction.scores);
+  workspace.systemConfig = structuredClone(data.systemConfig || {});
+  workspace.metrics = structuredClone(data.metrics || []);
+  (data.factions || []).forEach((faction) => {
+    const factionId = faction.definition.id;
+    workspace.factions[factionId] = structuredClone(faction.definition);
+    workspace.scores[factionId] = structuredClone(faction.scores || {
+      version: 1,
+      factionId,
+      branches: {}
+    });
   });
   workspace.manifest = {
     factions: Object.keys(workspace.factions),
-    metrics: "metrics.json"
+    metrics: 'metrics.json'
   };
   return workspace;
 }
@@ -81,16 +89,35 @@ export function loadSavedRadarData(data){
   }
 }
 
-export function saveRadarData(data){
+export function saveRadarData(dataOrWorkspace) {
   try {
-    localStorage.setItem(DATA_STORAGE_KEY,
-      JSON.stringify({
-        factions:data.factions,
-        metrics:data.metrics
-      })
-    );
-  } catch(error) {
-    console.warn('Unable to save radar data.',error);
+    const current = loadRadarWorkspace();
+    // 若傳入的已是 workspace 物件（含 scores / systemConfig），直接完整保存；
+    // 若只傳入含 factions / metrics 的局部物件，則與既有 workspace 合併。
+    const isWorkspaceShape =
+      dataOrWorkspace &&
+      typeof dataOrWorkspace === 'object' &&
+      !Array.isArray(dataOrWorkspace) &&
+      ('scores' in dataOrWorkspace || 'systemConfig' in dataOrWorkspace || 'manifest' in dataOrWorkspace);
+
+    const nextWorkspace = isWorkspaceShape
+      ? {
+          ...createEmptyWorkspace(),
+          ...dataOrWorkspace,
+          factions: dataOrWorkspace.factions ?? current.factions ?? {},
+          scores: dataOrWorkspace.scores ?? current.scores ?? {},
+          metrics: dataOrWorkspace.metrics ?? current.metrics ?? [],
+          systemConfig: dataOrWorkspace.systemConfig ?? current.systemConfig ?? {}
+        }
+      : {
+          ...current,
+          factions: dataOrWorkspace?.factions ?? current.factions ?? {},
+          metrics: dataOrWorkspace?.metrics ?? current.metrics ?? []
+        };
+
+    localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(nextWorkspace));
+  } catch (error) {
+    console.warn('Unable to save radar data.', error);
   }
 }
 

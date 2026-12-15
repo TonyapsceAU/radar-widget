@@ -51,6 +51,11 @@ export function renderFactionsEditor(data,state,handlers) {
     const content = document.createElement('div');
     content.className = 'faction-editor-content';
     const faction = data.factions.find(item => item.definition.id === state.activeFactionId);
+    if(false){
+        console.log('activeFactionId',state.activeFactionId);
+        console.log('available',data.factions.map(item =>item.definition.id));
+        console.log('found faction',faction);
+    }
     switch (state.activeFactionEditorTab){
         case 'basic':
             renderFactionBasicInfo(faction,content);

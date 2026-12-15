@@ -124,6 +124,7 @@ https://share.gemini.google/fmeM8CuUrXYw
 - create an empty defulat json
 
 # Bugs
+- save change and refesh
 
 # Road Map
 ✅change ProfileNamesto ProfileNames

@@ -152,11 +152,22 @@ function waitForChart(data, state, tries = 100) {
           },
           onAddFaction() {
             const id = `new-faction-${Date.now()}`;
+            const defaultBranchId = 'default';
             const newFaction = {
-              definition: {id,name: '新體系',colorIndex: 1,desc: ''},
-              branches: [{id: 'default',name: 'Default',desc: ''}],
-              classes: [],
-              profileNames: {}
+              definition: {
+                id,
+                name: '新體系',
+                colorIndex: 1,
+                desc: '',
+                branches: [{ id: defaultBranchId, name: 'Default', desc: '' }],
+                classes: [],
+                profileNames: {}
+              },
+              scores:{
+                version: 1,
+                factionId: id,
+                branches: {[defaultBranchId]:{classes: {}}}
+              }
             };
             data.factions.push(newFaction);
             state.activeFactionId = id;
@@ -174,12 +185,22 @@ function waitForChart(data, state, tries = 100) {
           },
           onAddBranch(){
             const faction = data.factions.find(item => item.definition.id === state.activeFactionId);
+            if (!faction) return;
             const branch = {
               id:`branch-${Date.now()}`,
               name:'New Branch',
               desc:''
             };
+            faction.definition.branches = faction.definition.branches || [];
             faction.definition.branches.push(branch);
+            faction.scores = faction.scores || { version: 1, factionId: faction.definition.id, branches: {} };
+            faction.scores.branches = faction.scores.branches || {};
+            if (!faction.scores.branches[branch.id]) {
+              const classEntries = Object.fromEntries(
+                (faction.definition.classes || []).map((cls) => [cls.id, { metrics: {} }])
+              );
+              faction.scores.branches[branch.id] = { classes: classEntries };
+            }
             state.activeBranchId = branch.id;
             markDirty();
             handleStateChange();  
