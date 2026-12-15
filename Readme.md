@@ -114,8 +114,8 @@ https://share.gemini.google/fmeM8CuUrXYw
 
 # Bugs
 
+
 # Road Map
-extract the commen code between branch and class menagment and put it in editor 
 - Metric Editor tabs 
 - metrics list 
 - can add or delete

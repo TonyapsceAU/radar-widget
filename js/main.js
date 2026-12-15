@@ -279,6 +279,44 @@ function waitForChart(data, state, tries = 100) {
             markDirty();
             handleStateChange();
           },
+          onUpdateFactionField(factionId, field, value) {
+            const faction = data.factions.find((item) => item.definition.id === factionId);
+            if (!faction) return;
+            const def = faction.definition;
+            if (field === 'id') {
+              if (value === factionId) return;
+              if (data.factions.some((item) => item.definition.id === value)) {
+                alert(`體系 ID「${value}」已存在。`);
+                handleStateChange();
+                return;
+              }
+              def.id = value;
+              if (faction.scores) {
+                faction.scores.factionId = value;
+              }
+              state.activeProfiles.forEach((profile) => {
+                if (profile.factionId === factionId) {
+                  profile.factionId = value;
+                }
+              });
+              if (state.activeFactionId === factionId) {
+                state.activeFactionId = value;
+              }
+              markDirty();
+              handleStateChange();
+              return;
+            }
+
+            def[field] = value;
+            markDirty();
+            handleStateChange({ renderEditor: false });
+            const dirtyNotice = document.getElementById('dirtyNotice');
+            const saveButton = document.getElementById('saveButton');
+            const discardButton = document.getElementById('discardButton');
+            if (dirtyNotice) dirtyNotice.hidden = false;
+            if (saveButton) saveButton.disabled = false;
+            if (discardButton) discardButton.disabled = false;
+          },
           onUpdateClassField(classId, field, value) {
             const faction = data.factions.find((item) => item.definition.id === state.activeFactionId);
             if (!faction) return;

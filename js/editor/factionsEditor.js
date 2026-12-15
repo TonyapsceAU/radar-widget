@@ -60,7 +60,7 @@ export function renderFactionsEditor(data,state,handlers) {
     }
     switch (state.activeFactionEditorTab){
         case 'basic':
-            renderFactionBasicInfo(faction,content);
+            renderFactionBasicInfo(faction,content,handlers);
             break;
         case 'branches':
             renderBranchManagement(faction,state,handlers,content);
@@ -72,23 +72,54 @@ export function renderFactionsEditor(data,state,handlers) {
     editorBody.append(selectorRow,tabs,content);
 }
 
-export function renderFactionBasicInfo(faction,content){
+export function renderFactionBasicInfo(faction,content,handlers = {}){
     content.replaceChildren();
+    if (!faction?.definition) return content;
+
+    const def = faction.definition;
     const section = document.createElement('div');
     section.className = 'faction-editor-content';
-    section.append(
-        createEditorField('ID',faction.definition.id),
-        createEditorField('Profile Name',faction.definition.name),
-        createEditorField('Color',faction.definition.colorIndex)
-    );
+
+    const idField = createEditorField('ID', def.id);
+    idField.input.addEventListener('change', () => {
+        const nextId = idField.input.value.trim();
+        if (!nextId) {
+            idField.input.value = def.id;
+            return;
+        }
+        handlers.onUpdateFactionField?.(def.id, 'id', nextId);
+    });
+
+    const nameField = createEditorField('Profile Name', def.name);
+    nameField.input.addEventListener('input', () => {
+        handlers.onUpdateFactionField?.(def.id, 'name', nameField.input.value);
+    });
+
+    const colorField = createEditorField('Color', def.colorIndex, {
+        type: 'number',
+        min: 0,
+        max: 9,
+        step: 1
+    });
+    colorField.input.addEventListener('input', () => {
+        const parsed = Number(colorField.input.value);
+        if (Number.isFinite(parsed)) {
+            handlers.onUpdateFactionField?.(def.id, 'colorIndex', parsed);
+        }
+    });
+
     const descriptionField = document.createElement('label');
     descriptionField.className = 'faction-basic-field';
     const descriptionTitle = document.createElement('span');
     descriptionTitle.textContent = 'Description';
     const textarea = document.createElement('textarea');
     textarea.value = faction.definition.desc || '';
+    textarea.addEventListener('input', () => {
+        handlers.onUpdateFactionField?.(def.id, 'desc', textarea.value);
+    });
     descriptionField.append(descriptionTitle,textarea);
-    section.appendChild(descriptionField);
+
+    section.append(idField.wrapper, nameField.wrapper, colorField.wrapper, descriptionField);
     content.appendChild(section);
     return content;
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.2.1
+factions Editor tabs - Basic Information
+
 ## v3.2.0
 extract the commen code between branch and class menagment and put it in editor pannel
 
