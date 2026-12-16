@@ -67,12 +67,32 @@ function getVisibleMetrics(data, state) {
 }
 
 function getPointLabelColors(metrics, state, tokens) {
-  if (!state.showAllSubMetrics) return tokens.textColor;
+  const sourceMetrics = radarData?.metrics || [];
+
+  // 1. 展開全部子指標：依所屬父主指標分群上色
+  if (state.showAllSubMetrics) {
+    return metrics.map((metric) => {
+      const groupIndex = sourceMetrics.findIndex((item) => item.id === metric?.parentMetricId);
+      return groupIndex >= 0
+        ? (tokens.metricGroups[groupIndex % tokens.metricGroups.length] || tokens.textColor)
+        : tokens.textColor;
+    });
+  }
+
+  // 2. 下鑽單一主指標的子指標：維持原本文字色
+  if (state.selectedMetricId) {
+    return tokens.textColor;
+  }
+
+  // 3. 主指標收合模式（總覽）：每個主指標標籤依自身色票著色
   return metrics.map((metric) => {
-    const groupIndex = radarData.metrics.findIndex((item) => item.id === metric?.parentMetricId);
-    return tokens.metricGroups[groupIndex] || tokens.textColor;
+    const metricIndex = sourceMetrics.findIndex((item) => item.id === metric?.id);
+    return metricIndex >= 0
+      ? (tokens.metricGroups[metricIndex % tokens.metricGroups.length] || tokens.textColor)
+      : tokens.textColor;
   });
 }
+
 
 function getScore(data, state, profile, faction, metric, subMetric) {
   const { branchId, classId } = profile;

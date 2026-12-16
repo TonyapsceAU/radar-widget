@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.0.0
+
+## v3.6.2 - metrics collapes mode lable coloring
+when radar is on metrics collapes mode, lables should also be colored
+
 ## v3.6.1
 white background white word
 
