@@ -1,6 +1,10 @@
 # Changelog
 
-V3.5.0
+## v3.6.0
+✅ pdf
+✅ image(jpeg,png)
+
+## V3.5.0
 ✅ murge all datas into 1 json for easyier ditrabution
 
 ## v3.4.0

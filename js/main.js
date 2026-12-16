@@ -8,7 +8,9 @@ import {
   transformWorkspaceToRuntimeData,
   saveRadarWorkspace,
   exportWorkspaceToDirectory,
-  exportWorkspaceAsMergedJsonFile
+  exportWorkspaceAsMergedJsonFile,
+  exportRadarCanvasImage,
+  exportRadarCanvasPdf
 } from './core/storage.js';
 import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls/controls.js';
@@ -667,6 +669,23 @@ function waitForChart(data, state, tries = 100) {
           exportMergedButton.addEventListener('click', () => {
             const latestWorkspace = ensureLatestWorkspaceSaved(data, state, handlers);
             exportWorkspaceAsMergedJsonFile(latestWorkspace);
+            closeAppMenu();
+          });
+        }        
+        
+        const exportImageButton = document.getElementById('exportImageButton');
+        if (exportImageButton) {
+          exportImageButton.addEventListener('click', () => {
+            ensureLatestWorkspaceSaved(data, state, handlers);
+            exportRadarCanvasImage('png');
+            closeAppMenu();
+          });
+        }
+        const exportPDFButton = document.getElementById('exportPDFButton');
+        if (exportPDFButton) {
+          exportPDFButton.addEventListener('click', () => {
+            ensureLatestWorkspaceSaved(data, state, handlers);
+            exportRadarCanvasPdf('radar-chart.pdf');
             closeAppMenu();
           });
         }

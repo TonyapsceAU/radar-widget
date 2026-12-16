@@ -104,8 +104,11 @@ https://share.gemini.google/fmeM8CuUrXYw
             ✅ json
                 ✅ each as individul json
                 ✅ murge all datas into 1 json for easyier ditrabution
-            - pdf
-            - image(jpeg,png)
+            ✅ pdf
+                - color mode effect export result, white background white word
+            ✅ image(jpeg,png)
+            - move to export.js?
+            - export as?
         - load : so how to make the import to load all the datas (config, paramiters and values ) into local storage
             ✅ localstorage should have structur with empty values
                 ✅ same structure as URL('../../data/', import.meta.url) but factions andscorces are empty, waiting for datas to loadin

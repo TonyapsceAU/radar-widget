@@ -392,3 +392,66 @@ export function exportWorkspaceAsMergedJsonFile(workspace, filename = 'radar-bun
   downloadSingleJsonFile(filename, mergedPayload);
   return { mode: 'merged-single', filename };
 }
+
+function downloadDataUrl(filename, dataUrl) {
+  const link = document.createElement('a');
+  link.href = dataUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+export function exportRadarCanvasImage(format = 'png', filename = null) {
+  const canvas = document.getElementById('radarCanvas');
+  if (!canvas) return;
+
+  const isJpeg = format === 'jpeg' || format === 'jpg';
+  const mimeType = isJpeg ? 'image/jpeg' : 'image/png';
+  const finalName = filename || `radar-chart.${isJpeg ? 'jpg' : 'png'}`;
+
+  if (!isJpeg) {
+    downloadDataUrl(finalName, canvas.toDataURL(mimeType));
+    return;
+  }
+
+  // JPEG 不支援透明底，先鋪一層背景色避免變黑
+  const bgColor =
+    getComputedStyle(document.body).getPropertyValue('--surface-bright').trim() || '#111827';
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = canvas.width;
+  tempCanvas.height = canvas.height;
+  const ctx = tempCanvas.getContext('2d');
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+  ctx.drawImage(canvas, 0, 0);
+
+  downloadDataUrl(finalName, tempCanvas.toDataURL(mimeType, 0.92));
+}
+
+// 範例：搭配 jsPDF（需先載入 jspdf）將雷達圖圖片包成 PDF 下載
+export function exportRadarCanvasPdf(filename = 'radar-chart.pdf') {
+  const canvas = document.getElementById('radarCanvas');
+  const JsPDF = window.jspdf?.jsPDF;
+  if (!canvas || !JsPDF) {
+    console.warn('jsPDF 尚未載入');
+    return;
+  }
+
+  const imgData = canvas.toDataURL('image/png');
+  const doc = new JsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+
+  const margin = 36;
+  const maxW = pageWidth - margin * 2;
+  const maxH = pageHeight - margin * 2;
+  const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+  const drawW = canvas.width * ratio;
+  const drawH = canvas.height * ratio;
+  const x = (pageWidth - drawW) / 2;
+  const y = (pageHeight - drawH) / 2;
+
+  doc.addImage(imgData, 'PNG', x, y, drawW, drawH);
+  doc.save(filename);
+}
