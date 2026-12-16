@@ -434,11 +434,25 @@ export function exportRadarCanvasPdf(filename = 'radar-chart.pdf') {
   const canvas = document.getElementById('radarCanvas');
   const JsPDF = window.jspdf?.jsPDF;
   if (!canvas || !JsPDF) {
-    console.warn('jsPDF 尚未載入');
+    console.warn('Unable to export PDF: canvas or jsPDF is not available.');
     return;
   }
 
-  const imgData = canvas.toDataURL('image/png');
+  // 取得目前主題的背景色（深色 / 淺色模式皆適用）
+  const bgColor =
+    getComputedStyle(document.body).getPropertyValue('--surface-bright').trim() ||
+    getComputedStyle(document.documentElement).getPropertyValue('--surface-bright').trim() ||
+    '#0f172a';
+
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = canvas.width;
+  tempCanvas.height = canvas.height;
+  const ctx = tempCanvas.getContext('2d');
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+  ctx.drawImage(canvas, 0, 0);
+
+  const imgData = tempCanvas.toDataURL('image/png');
   const doc = new JsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -446,12 +460,13 @@ export function exportRadarCanvasPdf(filename = 'radar-chart.pdf') {
   const margin = 36;
   const maxW = pageWidth - margin * 2;
   const maxH = pageHeight - margin * 2;
-  const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
-  const drawW = canvas.width * ratio;
-  const drawH = canvas.height * ratio;
+  const ratio = Math.min(maxW / tempCanvas.width, maxH / tempCanvas.height);
+  const drawW = tempCanvas.width * ratio;
+  const drawH = tempCanvas.height * ratio;
   const x = (pageWidth - drawW) / 2;
   const y = (pageHeight - drawH) / 2;
 
   doc.addImage(imgData, 'PNG', x, y, drawW, drawH);
   doc.save(filename);
 }
+

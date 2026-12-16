@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.6.1
+white background white word
+
 ## v3.6.0
 ✅ pdf
 ✅ image(jpeg,png)

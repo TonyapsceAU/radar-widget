@@ -105,7 +105,6 @@ https://share.gemini.google/fmeM8CuUrXYw
                 ✅ each as individul json
                 ✅ murge all datas into 1 json for easyier ditrabution
             ✅ pdf
-                - color mode effect export result, white background white word
             ✅ image(jpeg,png)
             - move to export.js?
             - export as?
