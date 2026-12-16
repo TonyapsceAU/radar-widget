@@ -662,6 +662,21 @@ function waitForChart(data, state, tries = 100) {
   setTimeout(() => waitForChart(data, state, tries - 1), 30);
 }
 
+
+const appMenuButton = document.getElementById('appMenuButton');
+const appMenu = document.getElementById('appMenu');
+appMenuButton?.addEventListener('click',() => {
+  const open = appMenu.hidden;
+  appMenu.hidden = !open;
+  appMenuButton.setAttribute('aria-expanded',open);
+});
+document.addEventListener('click',(event) => {
+  if (!appMenu?.contains(event.target) && event.target !== appMenuButton) {
+    appMenu.hidden = true;
+    appMenuButton?.setAttribute('aria-expanded','false');
+  }
+});
+
 // 先載入 JSON 並驗證儲存狀態，再等待圖表函式庫完成初始化。
 const importButton = document.getElementById('importButton');
 const importFile = document.getElementById('importFile');

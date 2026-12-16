@@ -25,18 +25,23 @@
           <p class="lumi-chart-subtitle">設定最多三組體系、分支與階位進行比較；點選主指標可檢視子指標。</p>
         </div>
         <div class="radar-header-actions">
-          <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
-            切換深色模式
-          </button>
           <button class="editor-toggle" id="editorToggle" type="button" aria-expanded="false" aria-controls="editorPanel">
             編輯器
           </button>
-          <button class="theme-toggle" id="importButton" type="button">
-            匯入
+          <button id="appMenuButton" class="theme-toggle" type="button" aria-expanded="false">
+          ⋯
           </button>
-          <button class="theme-toggle" id="exportButton" type="button">
-            匯出
-          </button>
+          <div id="appMenu" class="app-menu" hidden>
+            <button id="themeToggle" type="button">
+                切換淺色模式
+            </button>
+            <button id="importButton" type="button">
+                匯入
+            </button>
+            <button id="exportButton" type="button">
+                匯出
+            </button>
+          </div>
           <input type="file" id="importFile" accept=".json" hidden>
         </div>
       </div>

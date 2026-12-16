@@ -1,6 +1,9 @@
 # Changelog
 
 ## v3.4.0
+a "..." button similar to brower's "setting and more" to contain dark mode export and import buttons
+
+## v3.4.0
 - export : save unchane to loacalstorage and export loacalstorage
     - json
         - each as individul json
@@ -17,7 +20,7 @@
                     ✅ edit id,name,dicriptionand weight
 
 ## v3.2.1
-factions Editor tabs - Basic Information
+fix factions Editor tabs - Basic Information no showing all
 
 ## v3.2.0
 extract the commen code between branch and class menagment and put it in editor pannel

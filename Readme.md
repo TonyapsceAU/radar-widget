@@ -97,11 +97,12 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ save
             ✅button light up if values changes
             ✅ Save → localStorage
-    - a "..." button similar to brower's "setting and more"
+    ✅ a "..." button similar to brower's "setting and more"
         ✅ dark mode
-        - export : save unchane to loacalstorage and export loacalstorage
-            - json
-                - each as individul json
+        - export : 
+            ✅ save unchane to loacalstorage and export loacalstorage
+            ✅ json
+                ✅ each as individul json
                 - murge all datas into 1 json for easyier ditrabution
             - pdf
             - image(jpeg,png)

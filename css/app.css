@@ -1,3 +1,37 @@
+.app-menu {
+    position: absolute;
+    top: 44px;
+    right: 0;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    border: 1px solid var(--stroke-default);
+    border-radius: 10px;
+    background: var(--surface-bright);
+    box-shadow:0 8px 32px rgba(0,0,0,.25);
+    z-index: 100;
+}
+
+.app-menu button {
+    appearance: none;
+    min-height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--on-surface);
+    text-align: left;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.app-menu button:hover {
+    background:var(--surface-container-high);
+}
+
+.app-menu[hidden] {
+  display: none;
+}
+
 /* ============================================================
  * GLOBAL ACTION BUTTONS
  * Shared top-level actions displayed in the radar card header.
