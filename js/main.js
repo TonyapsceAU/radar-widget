@@ -21,6 +21,7 @@ import { syncState } from './core/stateManager.js';
 let themePreference = initializeTheme();
 
 function startApp(runtimeData){
+  applyChartTitle(runtimeData)
   const defaults = createDefaultState(runtimeData);
   const state = loadSavedState(defaults,runtimeData);
   waitForChart(runtimeData,state);
@@ -672,7 +673,7 @@ function waitForChart(data, state, tries = 100) {
             closeAppMenu();
           });
         }        
-        
+
         const exportImageButton = document.getElementById('exportImageButton');
         if (exportImageButton) {
           exportImageButton.addEventListener('click', () => {
@@ -706,6 +707,19 @@ function waitForChart(data, state, tries = 100) {
   setTimeout(() => waitForChart(data, state, tries - 1), 30);
 }
 
+const DEFAULT_CHART_TITLE = '雷達圖';
+function applyChartTitle(data) {
+  const rawTitle = data?.systemConfig?.title;
+  const title = typeof rawTitle === 'string' && rawTitle.trim()
+    ? rawTitle.trim()
+    : DEFAULT_CHART_TITLE;
+
+  document.title = title;
+  const heading = document.getElementById('chart-heading');
+  if (heading) {
+    heading.textContent = title;
+  }
+}
 
 const appMenuButton = document.getElementById('appMenuButton');
 const appMenu = document.getElementById('appMenu');
