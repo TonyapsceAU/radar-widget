@@ -1,26 +1,3 @@
-## References
-
-https://share.gemini.google/fmeM8CuUrXYw
-
-魔法師戰力 : https://share.gemini.google/biXaa5mR7Iak 
-
-傳統煉金術士 : https://share.gemini.google/1Ub8tedPrNbp 
-
-傳統魔導學士 : https://share.gemini.google/eO3qjgbNq6Vx 
-
-主流煉金術士 : https://share.gemini.google/k0pushpbYYFP 
-
-主流魔導學士 : https://share.gemini.google/KbGprraQfS2Z 
-
-海族：https://share.gemini.google/BYefJxdLxEGO 
-
-血族：https://share.gemini.google/gLOS98QwJICp 
-
-狼人：https://share.gemini.google/hY8Zi8DB6NlF 
-
-神話異種 : https://share.gemini.google/ShCvdF0c8nF4 
-
-
 # Features
 ✅ css
     ✅ inspect arcitacture
@@ -50,14 +27,13 @@ https://share.gemini.google/fmeM8CuUrXYw
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
     - 3d 
-    - editor pannel
-        - value editor
+    ✅ editor pannel
+        ✅ value editor
             ✅ edit submetric values with sliders in a right-side drawer, switch between comparison profiles, auto-save locally, and restore original values
                 ✅ ui improvement
                     ✅ metrics lable coloring(same as radar)
                     ✅ reset button not working, need to close and reopen editor or refresh page for it to be enabled
                     ✅ tab.textContent use getProfileKey instead of "比較A/B/C"
-            - dragging radar points to change values
         ✅ Metric Editor tabs 
             ✅ metrics list 
                 ✅ can add or delete
@@ -99,30 +75,31 @@ https://share.gemini.google/fmeM8CuUrXYw
             ✅ Save → localStorage
     ✅ a "..." button similar to brower's "setting and more"
         ✅ dark mode
-        - export : 
+        ✅ export : 
             ✅ save unchane to loacalstorage and export loacalstorage
             ✅ json
                 ✅ each as individul json
                 ✅ murge all datas into 1 json for easyier ditrabution
             ✅ pdf
             ✅ image(jpeg,png)
-            - move to export.js?
-            - export as?
         - load : so how to make the import to load all the datas (config, paramiters and values ) into local storage
             ✅ localstorage should have structur with empty values
                 ✅ same structure as URL('../../data/', import.meta.url) but factions andscorces are empty, waiting for datas to loadin
             ✅ load all json data to localstorage
             ✅ display from localstorage
-- link to personal page
-    - set up onto git page
-- create an empty defulat json
-- allow user to config tool, e.g. title.textContent = '指標編輯器';
 
 # Bugs
 
 
 # Road Map
-
+- 3d
+- test load features
+- link to personal page
+    - set up onto git page
+- create an empty defulat json
+- allow user to config tool, e.g. title.textContent = '指標編輯器';
+- user manue
+    - could export folder , edit indivuduil json and export the changed.
 
 # Structur
 
@@ -167,3 +144,26 @@ data/
 # full reset
 localStorage.clear();
 location.reload();
+
+
+## References
+
+https://share.gemini.google/fmeM8CuUrXYw
+
+魔法師戰力 : https://share.gemini.google/biXaa5mR7Iak 
+
+傳統煉金術士 : https://share.gemini.google/1Ub8tedPrNbp 
+
+傳統魔導學士 : https://share.gemini.google/eO3qjgbNq6Vx 
+
+主流煉金術士 : https://share.gemini.google/k0pushpbYYFP 
+
+主流魔導學士 : https://share.gemini.google/KbGprraQfS2Z 
+
+海族：https://share.gemini.google/BYefJxdLxEGO 
+
+血族：https://share.gemini.google/gLOS98QwJICp 
+
+狼人：https://share.gemini.google/hY8Zi8DB6NlF 
+
+神話異種 : https://share.gemini.google/ShCvdF0c8nF4 
