@@ -7,7 +7,8 @@ import {
   transformRuntimeDataToWorkspace,
   transformWorkspaceToRuntimeData,
   saveRadarWorkspace,
-  exportWorkspaceToDirectory
+  exportWorkspaceToDirectory,
+  exportWorkspaceAsMergedJsonFile
 } from './core/storage.js';
 import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls/controls.js';
@@ -646,6 +647,30 @@ function waitForChart(data, state, tries = 100) {
             }
           });
         }
+        
+        function ensureLatestWorkspaceSaved(data, state, handlers) {
+          if (state.hasUnsavedChanges) {
+            handlers.onSaveChanges();
+          } else if (!Object.keys(loadRadarWorkspace().factions || {}).length) {
+            saveRadarWorkspace(transformRuntimeDataToWorkspace(data));
+          }
+          return loadRadarWorkspace();
+        }
+
+        function closeAppMenu() {
+          if (appMenu) appMenu.hidden = true;
+          appMenuButton?.setAttribute('aria-expanded', 'false');
+        }
+
+        const exportMergedButton = document.getElementById('exportMergedButton');
+        if (exportMergedButton) {
+          exportMergedButton.addEventListener('click', () => {
+            const latestWorkspace = ensureLatestWorkspaceSaved(data, state, handlers);
+            exportWorkspaceAsMergedJsonFile(latestWorkspace);
+            closeAppMenu();
+          });
+        }
+
         renderControls(data, state, handlers);
         renderChartNavigation(data, state, returnToOverview);
         renderEditor(data, state, handlers);

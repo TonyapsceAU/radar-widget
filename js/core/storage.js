@@ -365,3 +365,30 @@ export async function exportWorkspaceToDirectory(workspace) {
   downloadSingleJsonFile('radar-workspace.json', safeWorkspace);
   return { mode: 'fallback-single', count: 1 };
 }
+
+export function exportWorkspaceAsMergedJsonFile(workspace, filename = 'radar-bundle.json') {
+  const safeWorkspace = {
+    ...createEmptyWorkspace(),
+    ...(workspace || {}),
+    factions: workspace?.factions || {},
+    scores: workspace?.scores || {},
+    metrics: workspace?.metrics || [],
+    systemConfig: workspace?.systemConfig || {}
+  };
+
+  const mergedPayload = {
+    version: safeWorkspace.version || 1,
+    exportedAt: new Date().toISOString(),
+    manifest: safeWorkspace.manifest || {
+      factions: Object.keys(safeWorkspace.factions),
+      metrics: 'metrics.json'
+    },
+    systemConfig: safeWorkspace.systemConfig,
+    metrics: safeWorkspace.metrics,
+    factions: safeWorkspace.factions,
+    scores: safeWorkspace.scores
+  };
+
+  downloadSingleJsonFile(filename, mergedPayload);
+  return { mode: 'merged-single', filename };
+}

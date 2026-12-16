@@ -1,5 +1,8 @@
 # Changelog
 
+V3.5.0
+✅ murge all datas into 1 json for easyier ditrabution
+
 ## v3.4.0
 a "..." button similar to brower's "setting and more" to contain dark mode export and import buttons
 

@@ -103,7 +103,7 @@ https://share.gemini.google/fmeM8CuUrXYw
             ✅ save unchane to loacalstorage and export loacalstorage
             ✅ json
                 ✅ each as individul json
-                - murge all datas into 1 json for easyier ditrabution
+                ✅ murge all datas into 1 json for easyier ditrabution
             - pdf
             - image(jpeg,png)
         - load : so how to make the import to load all the datas (config, paramiters and values ) into local storage
