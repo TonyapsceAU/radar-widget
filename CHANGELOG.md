@@ -2,6 +2,9 @@
 
 ## v4.0.0
 
+## v3.6.3
+clean up
+
 ## v3.6.2 - metrics collapes mode lable coloring
 when radar is on metrics collapes mode, lables should also be colored
 

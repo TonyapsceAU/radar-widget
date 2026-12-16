@@ -5,11 +5,6 @@ export function renderMetricsEditor(data, state, handlers) {
     if (!editorBody) return;
     editorBody.replaceChildren();
 
-    const title = document.getElementById('editorTitle');
-    if (title) {
-        title.textContent = '指標編輯器';
-    }
-
     const metrics = data.metrics || [];
     const content = document.createElement('div');
     content.className = 'faction-editor-content';

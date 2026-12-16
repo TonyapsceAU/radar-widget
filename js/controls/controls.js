@@ -266,7 +266,7 @@ export function renderTacticalBanner(info) {
 
   banner.replaceChildren();
   if (!info) {
-    banner.textContent = '戰術情報：懸停或使用鍵盤選取圖表節點以查看指標說明。';
+    banner.textContent = '詳情：懸停或使用鍵盤選取圖表節點以查看指標說明。';
     return;
   }
 

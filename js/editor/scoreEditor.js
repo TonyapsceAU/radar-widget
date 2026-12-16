@@ -6,10 +6,6 @@ import { createProfileTabs } from './editorProfileTabs.js';
 export function renderScoreEditor(data, state, handlers) {
   const editorBody = document.getElementById('editorContent');
   editorBody.replaceChildren();
-  const editorTitle = document.getElementById('editorTitle');
-  if (editorTitle) {
-    editorTitle.textContent = '分數編輯器';
-  }
   const editorTabs = document.getElementById('editorTabs');
   if (editorTabs) {
     editorTabs.replaceChildren(createProfileTabs(data,state,handlers));

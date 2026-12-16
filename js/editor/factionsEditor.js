@@ -1,10 +1,6 @@
 import {createEditorField,renderEntityListView,renderEntityDetailView} from './editorPanel.js';
 
 export function renderFactionsEditor(data,state,handlers) {
-    // const title = document.getElementById('editorTitle');
-    // if (title) {
-    //     title.textContent = '體系編輯器';
-    // }
     // 0. fections selecter or add new fections
     const editorBody = document.getElementById('editorContent');
     if (!editorBody) return;

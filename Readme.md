@@ -94,10 +94,8 @@
 # Road Map
 - able to edit height
 - allow user to config tool, 
-    - title.textContent = '指標編輯器';
-    - lumi-chart-title
-    - 戰術情報：懸停或使用鍵盤選取圖表節點以查看指標說明。
-    - 體系、分支和階位
+    - <title>超自然體系戰力雷達圖</title>
+    - <h2 class="lumi-chart-title" id="chart-heading">超自然體系戰力雷達圖</h2>
 - test load features
 - 3d
 - user manue
