@@ -206,13 +206,13 @@ function waitForChart(data, state, tries = 100) {
             state.activeBranchId = null;
             handleStateChange();
           },
-          onAddBranch(){
-            const faction = data.factions.find(item => item.definition.id === state.activeFactionId);
+          onAddBranch() {
+            const faction = data.factions.find((item) => item.definition.id === state.activeFactionId);
             if (!faction) return;
             const branch = {
-              id:`branch-${Date.now()}`,
-              name:'New Branch',
-              desc:''
+              id: `branch-${Date.now()}`,
+              name: 'New Branch',
+              desc: ''
             };
             faction.definition.branches = faction.definition.branches || [];
             faction.definition.branches.push(branch);
@@ -220,13 +220,16 @@ function waitForChart(data, state, tries = 100) {
             faction.scores.branches = faction.scores.branches || {};
             if (!faction.scores.branches[branch.id]) {
               const classEntries = Object.fromEntries(
-                (faction.definition.classes || []).map((cls) => [cls.id, { metrics: {} }])
+                (faction.definition.classes || []).map((cls) => [
+                  cls.id,
+                  { metrics: createDefaultMetricsScores(data.metrics) }
+                ])
               );
               faction.scores.branches[branch.id] = { classes: classEntries };
             }
             state.activeBranchId = branch.id;
             markDirty();
-            handleStateChange();  
+            handleStateChange();
           },
           onDeleteBranch(branchId){
             if(!confirm(`確定刪除「${branchId}」？`)) return;
@@ -249,7 +252,7 @@ function waitForChart(data, state, tries = 100) {
             faction.definition.classes = faction.definition.classes || [];
             faction.definition.classes.push(newClass);
 
-            // 同步補齊各分支下的分數空物件
+            // 同步補齊各分支下新階位的預設 0 分指標結構
             faction.scores = faction.scores || { version: 1, factionId: faction.definition.id, branches: {} };
             faction.scores.branches = faction.scores.branches || {};
             (faction.definition.branches || []).forEach((branch) => {
@@ -257,7 +260,9 @@ function waitForChart(data, state, tries = 100) {
                 faction.scores.branches[branch.id] = { classes: {} };
               }
               faction.scores.branches[branch.id].classes = faction.scores.branches[branch.id].classes || {};
-              faction.scores.branches[branch.id].classes[newClass.id] = { metrics: {} };
+              faction.scores.branches[branch.id].classes[newClass.id] = {
+                metrics: createDefaultMetricsScores(data.metrics)
+              };
             });
 
             state.activeClassId = newClass.id;
@@ -715,7 +720,19 @@ function waitForChart(data, state, tries = 100) {
             exportWorkspaceAsMergedJsonFile(latestWorkspace);
             closeAppMenu();
           });
-        }        
+        }  
+        
+        function createDefaultMetricsScores(metrics) {
+          const result = {};
+          (metrics || []).forEach((metric) => {
+            const subMetrics = {};
+            (metric.subMetrics || []).forEach((sub) => {
+              subMetrics[sub.id] = 0;
+            });
+            result[metric.id] = { subMetrics };
+          });
+          return result;
+        }
 
         const exportImageButton = document.getElementById('exportImageButton');
         if (exportImageButton) {

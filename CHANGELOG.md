@@ -2,6 +2,9 @@
 
 ## v4.0.0
 
+## v3.6.7
+default values for new branch and new class
+
 ## v3.6.6
 when metric create default have 1 submetric which values is default as 0
 
