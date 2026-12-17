@@ -2,6 +2,9 @@
 
 ## v4.0.0
 
+## V3.6.8
+add new faction - missing : classes, progile name
+
 ## v3.6.7
 default values for new branch and new class
 

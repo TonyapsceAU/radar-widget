@@ -176,6 +176,9 @@ function waitForChart(data, state, tries = 100) {
           onAddFaction() {
             const id = `new-faction-${Date.now()}`;
             const defaultBranchId = 'default';
+            const defaultClassId = 'default-class';
+            const defaultClassName = '預設階位';
+            const defaultMetricsScores = createDefaultMetricsScores(data.metrics);
             const newFaction = {
               definition: {
                 id,
@@ -183,13 +186,17 @@ function waitForChart(data, state, tries = 100) {
                 colorIndex: 1,
                 desc: '',
                 branches: [{ id: defaultBranchId, name: 'Default', desc: '' }],
-                classes: [],
-                profileNames: {}
+                classes: [{id: defaultClassId,name: defaultClassName,height: 1,desc: ''}],
+                ProfileNames: {[defaultClassId]: defaultClassName}
               },
               scores:{
                 version: 1,
                 factionId: id,
-                branches: {[defaultBranchId]:{classes: {}}}
+                branches: {
+                  [defaultBranchId]:{
+                    classes: {[defaultClassId]: {metrics: defaultMetricsScores}}
+                  }
+                }
               }
             };
             data.factions.push(newFaction);
