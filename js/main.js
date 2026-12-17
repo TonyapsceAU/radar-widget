@@ -10,7 +10,8 @@ import {
   exportWorkspaceToDirectory,
   exportWorkspaceAsMergedJsonFile,
   exportRadarCanvasImage,
-  exportRadarCanvasPdf
+  exportRadarCanvasPdf,
+  applyScoreOverridesToRuntimeData
 } from './core/storage.js';
 import { initRadarChart, updateRadarChart } from './chart/radarChart.js';
 import { renderChartNavigation, renderControls, renderTacticalBanner } from './controls/controls.js';
@@ -119,7 +120,9 @@ function waitForChart(data, state, tries = 100) {
               state.scoreOverrides[profileKey][metricId] = { subMetrics: {} };
             }
             state.scoreOverrides[profileKey][metricId].subMetrics[subMetricId] = value;
+            markDirty()
             handleStateChange({ renderControls: false, renderEditor: false });
+            updateDirtyUi();
           },
           onResetScores(profileKey) {
             delete state.scoreOverrides[profileKey];
@@ -590,6 +593,7 @@ function waitForChart(data, state, tries = 100) {
             if (discardButton) discardButton.disabled = false;
           },
           onSaveChanges(){
+            applyScoreOverridesToRuntimeData(data, state);
             saveRadarData(transformRuntimeDataToWorkspace(data));
             state.hasUnsavedChanges = false;
             handleStateChange();
@@ -600,6 +604,14 @@ function waitForChart(data, state, tries = 100) {
         };
         function markDirty() {
             state.hasUnsavedChanges = true;
+        }
+        function updateDirtyUi() {
+          const dirtyNotice = document.getElementById('dirtyNotice');
+          const saveButton = document.getElementById('saveButton');
+          const discardButton = document.getElementById('discardButton');
+          if (dirtyNotice) dirtyNotice.hidden = false;
+          if (saveButton) saveButton.disabled = false;
+          if (discardButton) discardButton.disabled = false;
         }
         // const handlers = createStateHandlers(data,state,handleStateChange);
         function handleStateChange(options = {}) {

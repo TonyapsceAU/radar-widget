@@ -2,6 +2,12 @@
 
 ## v4.0.0
 
+## v3.6.5
+editing score would not triger "unsave change"
+
+## v3.6.4
+configerable title
+
 ## v3.6.3
 clean up
 

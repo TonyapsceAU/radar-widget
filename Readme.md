@@ -87,16 +87,38 @@
                 ✅ same structure as URL('../../data/', import.meta.url) but factions andscorces are empty, waiting for datas to loadin
             ✅ load all json data to localstorage
             ✅ display from localstorage
+            1. 支援的匯入來源與格式
+                - 合併單一 JSON（Bundle）：例如先前合併匯出的檔案，包含 metrics、factions、scores、systemConfig（以及可選的 manifest）。
+                - 多檔批次匯入（Directory / 多選 JSON）：使用者一次選取多個 .json（或選取整個 data/ 資料夾），自動辨識 radar-manifest.json、metrics.json、system-config.json、factions/*.json 與 scores/*.json。
+                - 單一體系 / 單一分數 / 單一指標檔：只匯入單一體系定義、單一體系分數，或單一指標設定，能併入目前工作區而非整包洗掉。
+            2. 驗證與衝突處理（防呆）
+                - 格式與欄位檢查：先驗證 JSON 語法與必要結構（例如 factions 需有 id 與 name、metrics 為陣列、數值型欄位避免 NaN），無效檔案給出明確錯誤提示而不破壞現有資料。
+                - ID / 體系衝突策略：當匯入的體系 id 或指標 id 已存在於目前工作區時，要採用哪種預設行為（例如：詢問／選擇「覆寫既有」、「建立副本／重新命名」或「略過」），以及是否自動同步更新 activeProfiles、enabledMetrics 與 scoreOverrides 以免指向已不存在的 ID。
+            3. 匯入模式與狀態同步
+                - 整包覆蓋
+                - 同步與重繪：寫入 localStorage（radar-workspace）並清理或驗證過期的使用者狀態（如 radar_widget_state_v4 中的無效 activeProfiles / editingProfileKey）後，更新介面與標題（含 systemConfig.title）。
+                - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
 
 # Bugs
-
+when metric create default have 1 submetric which values is default as 0
 
 # Road Map
-- able to edit height
-- allow user to config tool, 
-    - <title>超自然體系戰力雷達圖</title>
-    - <h2 class="lumi-chart-title" id="chart-heading">超自然體系戰力雷達圖</h2>
+1. **只支援完整工作區匯入（整包覆蓋）**
+   * **合併單一 JSON**（如 `radar-bundle.json` 或含 `factions`、`scores`、`metrics`、`systemConfig` 的檔案）。
+   * **多檔 / 資料夾批次匯入**（一次選多個 `.json`，自動辨識 `radar-manifest.json`、`metrics.json`、`system-config.json`、`factions/*.json` 與 `scores/*.json`）。
+   * 若使用者誤選單一體系、單一分數或單一指標檔，直接提示「目前僅支援完整工作區或合併 JSON 匯入」並略過，不異動現有資料。
+2. **確認與防呆**
+   * **整包覆蓋確認**：解析並驗證通過後，跳出 `confirm` 顯示「將匯入 X 個體系、Y 個主指標，這會覆蓋目前工作區，是否繼續？」，確認後才寫入 `radar-workspace`。
+   * **ID 衝突處理**：同一次匯入的多檔中若出現重複的體系或指標 ID，跳出提示讓使用者處理（或擋下並列出重複 ID）。
+    - 格式與欄位檢查：先驗證 JSON 語法與必要結構（例如 factions 需有 id 與 name、metrics 為陣列、數值型欄位避免 NaN），無效檔案給出明確錯誤提示而不破壞現有資料。
+3. **狀態同步**
+   * 覆蓋寫入 `radar-workspace` 後重載頁面，讓 `loadSavedState` 自動過濾已不存在的 `activeProfiles` / `enabledMetrics` / `scoreOverrides`，並同步更新標題與圖表。
+   - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
 - test load features
+
+
+- able to edit height
+    
 - 3d
 - user manue
     - could export folder , edit indivuduil json and export the changed.

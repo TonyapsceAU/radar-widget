@@ -470,3 +470,37 @@ export function exportRadarCanvasPdf(filename = 'radar-chart.pdf') {
   doc.save(filename);
 }
 
+export function applyScoreOverridesToRuntimeData(data, state) {
+  const overridesMap = state?.scoreOverrides || {};
+  Object.entries(overridesMap).forEach(([profileKey, metricOverrides]) => {
+    const [factionId, branchId, classId] = profileKey.split(':');
+    if (!factionId || !branchId || !classId || !metricOverrides) return;
+
+    const faction = (data.factions || []).find((item) => item.definition?.id === factionId);
+    if (!faction) return;
+
+    faction.scores = faction.scores || { version: 1, factionId, branches: {} };
+    faction.scores.branches = faction.scores.branches || {};
+    faction.scores.branches[branchId] = faction.scores.branches[branchId] || { classes: {} };
+    faction.scores.branches[branchId].classes = faction.scores.branches[branchId].classes || {};
+    faction.scores.branches[branchId].classes[classId] =
+      faction.scores.branches[branchId].classes[classId] || { metrics: {} };
+
+    const classMetrics = faction.scores.branches[branchId].classes[classId].metrics;
+    Object.entries(metricOverrides).forEach(([metricId, override]) => {
+      if (!override || typeof override !== 'object') return;
+      classMetrics[metricId] = classMetrics[metricId] || { subMetrics: {} };
+      classMetrics[metricId].subMetrics = classMetrics[metricId].subMetrics || {};
+      if (Number.isFinite(override.value)) {
+        classMetrics[metricId].value = override.value;
+      }
+      if (override.subMetrics && typeof override.subMetrics === 'object') {
+        Object.entries(override.subMetrics).forEach(([subMetricId, scoreVal]) => {
+          if (Number.isFinite(scoreVal)) {
+            classMetrics[metricId].subMetrics[subMetricId] = scoreVal;
+          }
+        });
+      }
+    });
+  });
+}
