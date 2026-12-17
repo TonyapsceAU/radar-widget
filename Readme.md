@@ -28,12 +28,14 @@
         ✅ compare with up to three selector cards instead of a large set of buttons
     - 3d : Three.js or  p5.js or 純原生 Canvas / WebGL
         - radar
-            - multipuls radar(from same faction and branch, just different calss)
-            - distence between each "class" is determin by the hight value
-            - connect and became a 3d object
-            - 主指標與次級指標：2D 雷達圖已經有「主指標收合」、「單一主指標子指標」與「展開全部子指標」三種視圖，3D 也能沿用同一套 getVisibleMetrics 與分數計算規則。
+            ✅ multipuls radar(from same faction and branch, just different calss)
+            ✅ distence between each "class" is determin by the hight value
+            ✅ connect and became a 3d object
+            ✅ 主指標與次級指標：2D 雷達圖已經有「主指標收合」、「單一主指標子指標」與「展開全部子指標」三種視圖，3D 也能沿用同一套 getVisibleMetrics 與分數計算規則。
         - controller
-            - MVP : simple toggle to enabel 3d mode
+            ✅ MVP : simple toggle to enabel 3d mode
+            - close the editor
+            - different controls-deck , 
             - move around
             - roate view
             - pick class/branch/faction
@@ -110,7 +112,7 @@
                 - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
 
 # Bugs
-
+- label location
 
 # Road Map
 1. **只支援完整工作區匯入（整包覆蓋）**

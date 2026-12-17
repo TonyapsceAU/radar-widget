@@ -660,10 +660,6 @@ function waitForChart(data, state, tries = 100) {
           if (saveButton) saveButton.disabled = false;
           if (discardButton) discardButton.disabled = false;
         }
-        // const handlers = createStateHandlers(data,state,handleStateChange);
-        function handleStateChange(options = {}) {
-          syncState(data,state,handlers,returnToOverview,options);
-        }
         function returnToOverview() {
           state.selectedMetricId = null;
           state.showAllSubMetrics = false;
@@ -694,10 +690,22 @@ function waitForChart(data, state, tries = 100) {
           }
 
           if (enabled3d) {
-            if (canvas2d) canvas2d.hidden = true;
-            if (legend2d) legend2d.hidden = true;
+            if (canvas2d) {
+              canvas2d.hidden = true;
+              canvas2d.style.display = 'none';
+            }
+            if (legend2d) {
+              legend2d.hidden = true;
+              legend2d.style.display = 'none';
+            }
             if (container3d) {
               container3d.hidden = false;
+              container3d.style.display = 'block';
+              container3d.style.position = 'relative';
+              container3d.style.zIndex = '5';
+              container3d.style.width = '100%';
+              container3d.style.height = '100%';
+              container3d.style.minHeight = '420px';
               if (!container3d.querySelector('canvas')) {
                 mountRadar3D(container3d, data, state);
               } else {
@@ -706,11 +714,22 @@ function waitForChart(data, state, tries = 100) {
             }
           } else {
             unmountRadar3D();
-            if (container3d) container3d.hidden = true;
-            if (canvas2d) canvas2d.hidden = false;
-            if (legend2d) legend2d.hidden = false;
+            if (container3d) {
+              container3d.hidden = true;
+              container3d.style.display = 'none';
+              container3d.style.zIndex = '';
+            }
+            if (canvas2d) {
+              canvas2d.hidden = false;
+              canvas2d.style.display = '';
+            }
+            if (legend2d) {
+              legend2d.hidden = false;
+              legend2d.style.display = '';
+            }
           }
         }
+
         initRadarChart(data, state, renderTacticalBanner, handlers.onSelectMetric);
         const expandButton = document.getElementById('chartExpand');
         if (expandButton) expandButton.addEventListener('click', handlers.onToggleAllSubMetrics);

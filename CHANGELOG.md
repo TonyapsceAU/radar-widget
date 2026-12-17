@@ -1,6 +1,10 @@
 # Changelog
 
 ## v4.0.0
+✅ multipuls radar(from same faction and branch, just different calss)
+✅ distence between each "class" is determin by the hight value
+✅ connect and became a 3d object
+✅ 主指標與次級指標：2D 雷達圖已經有「主指標收合」、「單一主指標子指標」與「展開全部子指標」三種視圖，3D 也能沿用同一套 getVisibleMetrics 與分數計算規則。
 
 ## V3.6.8
 add new faction - missing : classes, progile name
