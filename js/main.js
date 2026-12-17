@@ -18,6 +18,7 @@ import { renderChartNavigation, renderControls, renderTacticalBanner } from './c
 import { renderEditor } from './editor/editorPanel.js';
 import {initializeTheme,toggleTheme} from './core/theme.js';
 import { syncState } from './core/stateManager.js';
+import { mountRadar3D, updateRadar3D, unmountRadar3D } from './chart/radar3dPrototype.js';
 
 let themePreference = initializeTheme();
 
@@ -38,7 +39,6 @@ function showErrorFallback(message, error) {
   notice.textContent = message;
   container.replaceChildren(notice);
 }
-
 
 function waitForChart(data, state, tries = 100) {
   if (typeof window.Chart !== 'undefined') {
@@ -644,6 +644,10 @@ function waitForChart(data, state, tries = 100) {
           onDiscardChanges() {
             location.reload();
           },
+          onToggle3dMode() {
+            state.is3dMode = !state.is3dMode;
+            handleStateChange();
+          },
         };
         function markDirty() {
             state.hasUnsavedChanges = true;
@@ -665,7 +669,48 @@ function waitForChart(data, state, tries = 100) {
           state.showAllSubMetrics = false;
           handleStateChange();
         }
+        function applyNextState(nextState) {
+          Object.assign(state, nextState);
+          handleStateChange();
+        }
+        function handleStateChange(options = {}) {
+          syncState(data, state, handlers, returnToOverview, options);
+          sync3dView(data, state);
+        }
+        const toggle3dButton = document.getElementById('toggle3dMode');
+        if (toggle3dButton) {
+          toggle3dButton.addEventListener('click', handlers.onToggle3dMode);
+        } 
+        function sync3dView(data, state) {
+          const enabled3d = Boolean(state.is3dMode);
+          const canvas2d = document.getElementById('radarCanvas');
+          const legend2d = document.getElementById('radarLegend');
+          const container3d = document.getElementById('radar3dContainer');
+          const btn3d = document.getElementById('toggle3dMode');
 
+          if (btn3d) {
+            btn3d.setAttribute('aria-pressed', String(enabled3d));
+            btn3d.textContent = enabled3d ? '回到 2D' : '3D 模式';
+          }
+
+          if (enabled3d) {
+            if (canvas2d) canvas2d.hidden = true;
+            if (legend2d) legend2d.hidden = true;
+            if (container3d) {
+              container3d.hidden = false;
+              if (!container3d.querySelector('canvas')) {
+                mountRadar3D(container3d, data, state);
+              } else {
+                updateRadar3D(data, state);
+              }
+            }
+          } else {
+            unmountRadar3D();
+            if (container3d) container3d.hidden = true;
+            if (canvas2d) canvas2d.hidden = false;
+            if (legend2d) legend2d.hidden = false;
+          }
+        }
         initRadarChart(data, state, renderTacticalBanner, handlers.onSelectMetric);
         const expandButton = document.getElementById('chartExpand');
         if (expandButton) expandButton.addEventListener('click', handlers.onToggleAllSubMetrics);

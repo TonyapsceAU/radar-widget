@@ -139,6 +139,7 @@ export function loadSavedState(defaultState, data) {
     activeMetricId: null,
     activeSubMetricId: null,
     hasUnsavedChanges: false,
+    is3dMode : false,
     editingProfileKey: defaultState.activeProfiles.length
       ? getProfileKey(
         defaultState.activeProfiles[0].factionId,

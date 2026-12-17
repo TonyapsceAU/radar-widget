@@ -126,6 +126,7 @@
    - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
 - test load features
 - 3d
+- orginize main.js
 - user manue
 - link to personal page
     - set up onto git page
