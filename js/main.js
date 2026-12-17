@@ -385,15 +385,46 @@ function waitForChart(data, state, tries = 100) {
           },
           onAddMetricItem() {
             const id = `metric-${Date.now()}`;
+            const defaultSubId = `${id}-sub-1`;
             const newMetric = {
               id,
               name: '新主指標',
               desc: '',
               weight: 1,
               enabled: true,
-              subMetrics: []
+              subMetrics: [
+                {
+                  id: defaultSubId,
+                  name: '預設次級指標',
+                  desc: '',
+                  weight: 1
+                }
+              ]
             };
+
             data.metrics.push(newMetric);
+
+            // 同步為現有各體系、分支與階位建立預設 0 分的次級指標紀錄
+            (data.factions || []).forEach((faction) => {
+              const factionId = faction?.definition?.id;
+              if (!factionId) return;
+              faction.scores = faction.scores || { version: 1, factionId, branches: {} };
+              faction.scores.branches = faction.scores.branches || {};
+              (faction.definition?.branches || []).forEach((branch) => {
+                faction.scores.branches[branch.id] = faction.scores.branches[branch.id] || { classes: {} };
+                faction.scores.branches[branch.id].classes = faction.scores.branches[branch.id].classes || {};
+                (faction.definition?.classes || []).forEach((cls) => {
+                  faction.scores.branches[branch.id].classes[cls.id] =
+                    faction.scores.branches[branch.id].classes[cls.id] || { metrics: {} };
+                  faction.scores.branches[branch.id].classes[cls.id].metrics =
+                    faction.scores.branches[branch.id].classes[cls.id].metrics || {};
+                  faction.scores.branches[branch.id].classes[cls.id].metrics[id] = {
+                    subMetrics: { [defaultSubId]: 0 }
+                  };
+                });
+              });
+            });
+
             if (!state.enabledMetrics.includes(id)) {
               state.enabledMetrics.push(id);
             }

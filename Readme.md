@@ -100,7 +100,7 @@
                 - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
 
 # Bugs
-when metric create default have 1 submetric which values is default as 0
+
 
 # Road Map
 1. **只支援完整工作區匯入（整包覆蓋）**
