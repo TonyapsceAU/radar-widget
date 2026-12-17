@@ -1,0 +1,36 @@
+{
+  "id": "default",
+  "name": "default",
+  "colorIndex": 4,
+  "desc": "default",
+  "ProfileNames": {
+    "default": "default"
+  },
+  "classes": [
+    {
+      "id": "a",
+      "name": "a",
+      "height": 8,
+      "desc": "a"
+    },
+    {
+      "id": "b",
+      "name": "b",
+      "height": 9,
+      "desc": "b"
+    },
+    {
+      "id": "c",
+      "name": "c",
+      "height": 11,
+      "desc": "c"
+    }
+  ],
+  "branches": [
+    {
+      "id": "default",
+      "name": "default",
+      "desc": "default"
+    }
+  ]
+}

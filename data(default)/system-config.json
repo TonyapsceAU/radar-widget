@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": "雷達圖",
+  "limits": {
+    "maxSelectedProfiles": 3,
+    "minActiveMetrics": 3,
+    "scoreMin": 0,
+    "scoreMax": 10,
+    "scoreStep": 0.5,
+    "classHeightMin": 1,
+    "classHeightMax": 10,
+    "classHeightStep": 1
+  },
+  "defaults": {
+    "activeFactionProfiles": {},
+    "subMetricCalculation": "weighted",
+    "classHeightMode": "display"
+  }
+}

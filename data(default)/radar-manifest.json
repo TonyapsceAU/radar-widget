@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "metrics": "./metrics.json",
+  "factions": [
+    {
+      "id": "default",
+      "definition": "./factions/default.json",
+      "scores": "./scores/default.json"
+    }
+  ]
+}

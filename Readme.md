@@ -115,10 +115,7 @@
    * 覆蓋寫入 `radar-workspace` 後重載頁面，讓 `loadSavedState` 自動過濾已不存在的 `activeProfiles` / `enabledMetrics` / `scoreOverrides`，並同步更新標題與圖表。
    - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
 - test load features
-
-
 - able to edit height
-    
 - 3d
 - user manue
     - could export folder , edit indivuduil json and export the changed.

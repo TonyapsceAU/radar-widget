@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "factionId": "default",
+  "branches": {
+    "default": {
+      "classes": {
+        "a": {
+          "metrics": {
+            "default a": {
+              "subMetrics": {
+                "default a1": 0,
+                "default a2": 0,
+                "default a3": 0
+              }
+            },
+            "default b": {
+              "subMetrics": {
+                "default b1": 0,
+                "default b2": 0
+              }
+            },
+            "default c": {
+              "subMetrics": {
+                "default c1": 0,
+                "default c2": 0
+              }
+            }
+          }
+        },
+        "b": {
+          "metrics": {
+            "default a": {
+              "subMetrics": {
+                "default a1": 0,
+                "default a2": 0,
+                "default a3": 0
+              }
+            },
+            "default b": {
+              "subMetrics": {
+                "default b1": 0,
+                "default b2": 0
+              }
+            },
+            "default c": {
+              "subMetrics": {
+                "default c1": 0,
+                "default c2": 0
+              }
+            }
+          }
+        },
+        "c": {
+          "metrics": {
+            "default a": {
+              "subMetrics": {
+                "default a1": 0,
+                "default a2": 0,
+                "default a3": 0
+              }
+            },
+            "default b": {
+              "subMetrics": {
+                "default b1": 0,
+                "default b2": 0
+              }
+            },
+            "default c": {
+              "subMetrics": {
+                "default c1": 0,
+                "default c2": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

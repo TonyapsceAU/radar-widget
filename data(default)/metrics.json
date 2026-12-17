@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "metrics": [
+    {
+      "id": "default a",
+      "name": "default a",
+      "desc": "default a",
+      "enabled": true,
+      "subMetrics": [
+        {
+          "id": "default a1",
+          "name": "default a1",
+          "desc": "default a1",
+          "weight": 0.25
+        },
+        {
+          "id": "default a2",
+          "name": "default a2",
+          "desc": "default a2",
+          "weight": 0.25
+        },
+        {
+          "id": "default a3",
+          "name": "default a3",
+          "desc": "default a3",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "id": "default b",
+      "name": "default b",
+      "desc": "default b",
+      "enabled": true,
+      "subMetrics": [
+        {
+          "id": "default b1",
+          "name": "default b1",
+          "desc": "default b1",
+          "weight": 0.25
+        },
+        {
+          "id": "default b2",
+          "name": "default b2",
+          "desc": "default b2",
+          "weight": 0.25
+        },
+        {
+          "id": "default b2",
+          "name": "default b2",
+          "desc": "default b2",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "id": "default c",
+      "name": "default c",
+      "desc": "default c",
+      "enabled": true,
+      "subMetrics": [
+        {
+          "id": "default c1",
+          "name": "default c1",
+          "desc": "default c1",
+          "weight": 0.25
+        },
+        {
+          "id": "default c2",
+          "name": "default c2",
+          "desc": "default c2",
+          "weight": 0.25
+        },
+        {
+          "id": "default c2",
+          "name": "default c2",
+          "desc": "default c2",
+          "weight": 0.5
+        }
+      ]
+    }
+  ]
+}
