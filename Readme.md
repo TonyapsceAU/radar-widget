@@ -26,7 +26,17 @@
     ✅ different levels
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
-    - 3d 
+    - 3d : Three.js or  p5.js or 純原生 Canvas / WebGL
+        - radar
+            - multipuls radar(from same faction and branch, just different calss)
+            - distence between each "class" is determin by the hight value
+            - connect and became a 3d object
+            - 主指標與次級指標：2D 雷達圖已經有「主指標收合」、「單一主指標子指標」與「展開全部子指標」三種視圖，3D 也能沿用同一套 getVisibleMetrics 與分數計算規則。
+        - controller
+            - MVP : simple toggle to enabel 3d mode
+            - move around
+            - roate view
+            - pick class/branch/faction
     ✅ editor pannel
         ✅ value editor
             ✅ edit submetric values with sliders in a right-side drawer, switch between comparison profiles, auto-save locally, and restore original values
