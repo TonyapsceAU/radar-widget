@@ -1,13 +1,13 @@
 # Changelog
 
 ## v4.0.6
-- rotate oposite direction to the mouse movement
+
 
 ## v4.0.5
-- radar colors
+- rotate oposite direction to the mouse movement
 
 ## v4.0.4
-- only showing 1 tower
+✅ multi tower
 
 ## v4.0.3 - color
 ✅ label matching color

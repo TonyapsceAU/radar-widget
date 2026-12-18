@@ -113,7 +113,6 @@
 
 # Bugs
 - only showing 1 tower
-- radar colors
 - rotate oposite direction to the mouse movement
 
 # Road Map
