@@ -35,7 +35,7 @@
         - controller
             ✅ MVP : simple toggle to enabel 3d mode
             - close the editor
-            - different controls-deck , 
+            - different controls-deck , i think the way to select what to disply on 3d mode is by control-dect, when change to 3d mod, the class list will be disable .
             - move around
             - roate view
             - pick class/branch/faction
@@ -113,8 +113,18 @@
 
 # Bugs
 - label location
+- only showing 1 tower
+- radar colors
+- rotate oposite direction to the mouse movement
 
 # Road Map
+- 3d
+    - bug fix
+    - auto close the editor when mode change?
+    - different controls-deck , i think the way to select what to disply on 3d mode is by control-dect, when change to 3d mod, the class list will be disable .
+    - move around
+    - roate view
+    - pick class/branch/faction
 1. **只支援完整工作區匯入（整包覆蓋）**
    * **合併單一 JSON**（如 `radar-bundle.json` 或含 `factions`、`scores`、`metrics`、`systemConfig` 的檔案）。
    * **多檔 / 資料夾批次匯入**（一次選多個 `.json`，自動辨識 `radar-manifest.json`、`metrics.json`、`system-config.json`、`factions/*.json` 與 `scores/*.json`）。
@@ -127,7 +137,6 @@
    * 覆蓋寫入 `radar-workspace` 後重載頁面，讓 `loadSavedState` 自動過濾已不存在的 `activeProfiles` / `enabledMetrics` / `scoreOverrides`，並同步更新標題與圖表。
    - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
 - test load features
-- 3d
 - orginize main.js
 - user manue
 - link to personal page

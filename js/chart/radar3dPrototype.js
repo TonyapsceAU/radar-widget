@@ -67,289 +67,290 @@ function getClassMetricScore(data, state, faction, branchId, classId, metric) {
 }
 
 function projectPoint(x, y, z, centerX, centerY, scale) {
-  // 繞 Y 軸旋轉（yaw）
-  const cosY = Math.cos(viewAngle.yaw);
-  const sinY = Math.sin(viewAngle.yaw);
-  const x1 = x * cosY - z * sinY;
-  const z1 = x * sinY + z * cosY;
+    // 繞 Y 軸旋轉（yaw）
+    const cosY = Math.cos(viewAngle.yaw);
+    const sinY = Math.sin(viewAngle.yaw);
+    const x1 = x * cosY - z * sinY;
+    const z1 = x * sinY + z * cosY;
 
-  // 繞 X 軸俯仰（pitch）
-  const cosP = Math.cos(viewAngle.pitch);
-  const sinP = Math.sin(viewAngle.pitch);
-  const y2 = y * cosP - z1 * sinP;
-  const z2 = y * sinP + z1 * cosP;
+    // 繞 X 軸俯仰（pitch）
+    const cosP = Math.cos(viewAngle.pitch);
+    const sinP = Math.sin(viewAngle.pitch);
+    const y2 = y * cosP - z1 * sinP;
+    const z2 = y * sinP + z1 * cosP;
 
-  // 簡易透視投影
-  const fov = 520;
-  const factor = fov / Math.max(120, fov + z2);
-  return {
-    sx: centerX + x1 * scale * factor,
-    sy: centerY - y2 * scale * factor
-  };
+    // 簡易透視投影
+    const fov = 520;
+    const factor = fov / Math.max(120, fov + z2);
+    return {
+        sx: centerX + x1 * scale * factor,
+        sy: centerY - y2 * scale * factor
+    };
 }
 
 function buildLayers(data, state) {
-  const activeProfile = state.activeProfiles?.[0];
-  const faction =
-    data.factions.find((f) => f.definition.id === activeProfile?.factionId) || data.factions[0];
-  if (!faction) return { layers: [], metrics: [], label: '' };
+    const activeProfile = state.activeProfiles?.[0];
+    const faction = data.factions.find((f) => 
+        f.definition.id === activeProfile?.factionId) || data.factions[0];
+    if (!faction) return { layers: [], metrics: [], label: '' };
 
-  const branchId =
+    const branchId =
     activeProfile?.branchId ||
     faction.definition.branches?.[0]?.id ||
     Object.keys(faction.scores?.branches || {})[0];
 
-  const metrics = getVisibleMetrics(data, state);
-  const classes = faction.definition.classes || [];
-  const scoreMax = data.systemConfig?.limits?.scoreMax || 10;
+    const metrics = getVisibleMetrics(data, state);
+    const classes = faction.definition.classes || [];
+    const scoreMax = data.systemConfig?.limits?.scoreMax || 10;
 
-  // 1. 先取出每個階位的 raw height（無效值視為 0）並依高度由低到高排序
-  const rawLayers = classes
-    .map((cls, idx) => {
-      const rawHeight = Number(cls.height);
-      const heightValue = Number.isFinite(rawHeight) ? rawHeight : 0;
-      return { cls, idx, heightValue };
-    })
-    .sort((a, b) => a.heightValue - b.heightValue);
+    // 1. 先取出每個階位的 raw height（無效值視為 0）並依高度由低到高排序
+    const rawLayers = classes
+        .map((cls, idx) => {
+            const rawHeight = Number(cls.height);
+            const heightValue = Number.isFinite(rawHeight) ? rawHeight : 0;
+            return { cls, idx, heightValue };
+        })
+        .sort((a, b) => a.heightValue - b.heightValue);
 
-  // 2. 計算高度範圍與中心點，讓整根 3D 柱體垂直置中於畫面
-  const heights = rawLayers.map((item) => item.heightValue);
-  const minH = heights.length ? Math.min(...heights) : 0;
-  const maxH = heights.length ? Math.max(...heights) : 0;
-  const centerH = (minH + maxH) / 2;
-  const spanH = maxH - minH;
-  // 若高度差很大，適度壓縮 Y 軸比例避免衝出畫面；距離仍嚴格成正比於 height 差值
-  const heightScale = spanH > 0 ? Math.min(0.65, 2.8 / spanH) : 0.65;
+    // 2. 計算高度範圍與中心點，讓整根 3D 柱體垂直置中於畫面
+    const heights = rawLayers.map((item) => item.heightValue);
+    const minH = heights.length ? Math.min(...heights) : 0;
+    const maxH = heights.length ? Math.max(...heights) : 0;
+    const centerH = (minH + maxH) / 2;
+    const spanH = maxH - minH;
+    // 若高度差很大，適度壓縮 Y 軸比例避免衝出畫面；距離仍嚴格成正比於 height 差值
+    const heightScale = spanH > 0 ? Math.min(0.65, 2.8 / spanH) : 0.65;
 
-  const layers = rawLayers.map(({ cls, idx, heightValue }) => {
-    const yCoord = (heightValue - centerH) * heightScale;
-    const points3D = metrics.map((metric, mIdx) => {
-      const score = getClassMetricScore(data, state, faction, branchId, cls.id, metric);
-      const ratio = Math.max(0, score / scoreMax);
-      const radius = ratio * 1.4;
-      const angle = -Math.PI / 2 + (mIdx / Math.max(1, metrics.length)) * Math.PI * 2;
-      return {
-        x: Math.cos(angle) * radius,
-        z: Math.sin(angle) * radius,
-        y: yCoord
-      };
+    const layers = rawLayers.map(({ cls, idx, heightValue }) => {
+        const yCoord = (heightValue - centerH) * heightScale;
+        const points3D = metrics.map((metric, mIdx) => {
+        const score = getClassMetricScore(data, state, faction, branchId, cls.id, metric);
+        const ratio = Math.max(0, score / scoreMax);
+        const radius = ratio * 1.4;
+        const angle = -Math.PI / 2 + (mIdx / Math.max(1, metrics.length)) * Math.PI * 2;
+        return {
+            x: Math.cos(angle) * radius,
+            z: Math.sin(angle) * radius,
+            y: yCoord
+        };
+        });
+        // console.log({"profilename":(faction, branchId, cls.id) , "name":cls.name , "class":`Class ${idx + 1}`});
+        return {
+            id: cls.id,
+            name: cls.name || `Class ${idx + 1}`,
+            heightCoord: heightValue,
+            yCoord,
+            points3D
+        };
     });
 
     return {
-      id: cls.id,
-      name: getProfileName(faction, branchId, cls.id) || cls.name || `Class ${idx + 1}`,
-      heightCoord: heightValue,
-      yCoord,
-      points3D
+        layers,
+        metrics,
+        minY: (minH - centerH) * heightScale,
+        maxY: (maxH - centerH) * heightScale,
+        label: `${faction.definition.name} · ${branchId || ''}`
     };
-  });
-
-  return {
-    layers,
-    metrics,
-    minY: (minH - centerH) * heightScale,
-    maxY: (maxH - centerH) * heightScale,
-    label: `${faction.definition.name} · ${branchId || ''}`
-  };
 }
 
 function drawFrame() {
-  if (!canvasEl || !currentData || !currentState) return;
+    if (!canvasEl || !currentData || !currentState) return;
+    // console.log(currentData);
+    // console.log(currentState);
 
-  if (!viewAngle.dragging && autoRotate) {
-    viewAngle.yaw += 0.008;
-  }
+    if (!viewAngle.dragging && autoRotate) {
+        viewAngle.yaw += 0.008;
+    }
 
-  const rect = canvasEl.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(1, Math.floor(rect.width));
-  const h = Math.max(1, Math.floor(rect.height));
+    const rect = canvasEl.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
 
-  if (canvasEl.width !== w * dpr || canvasEl.height !== h * dpr) {
-    canvasEl.width = w * dpr;
-    canvasEl.height = h * dpr;
-  }
+    if (canvasEl.width !== w * dpr || canvasEl.height !== h * dpr) {
+        canvasEl.width = w * dpr;
+        canvasEl.height = h * dpr;
+    }
 
     const ctx = canvasEl.getContext('2d');
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    // 測試用：先填滿明顯底色與邊框，確認 canvas 可見範圍
     ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 3;
 
 
-  const colors = getThemeColors();
-  const { layers, metrics, minY, maxY, label } = buildLayers(currentData, currentState);
+    const colors = getThemeColors();
+    const { layers, metrics, minY, maxY, label } = buildLayers(currentData, currentState);
+    // console.log(layers);
 
-  // 1. 先用基準比例投影所有點，找出畫面上的實際邊界
-  const baseScale = Math.min(w, h) * 0.25;
-  const rawPts = [
-    projectPoint(0, minY - 0.3, 0, 0, 0, baseScale),
-    projectPoint(0, maxY + 0.3, 0, 0, 0, baseScale)
-  ];
-  layers.forEach((layer) => {
-    layer.points3D.forEach((pt) => {
-      rawPts.push(projectPoint(pt.x, pt.y, pt.z, 0, 0, baseScale));
+    // 1. 先用基準比例投影所有點，找出畫面上的實際邊界
+    const baseScale = Math.min(w, h) * 0.25;
+    const rawPts = [
+        projectPoint(0, minY - 0.3, 0, 0, 0, baseScale),
+        projectPoint(0, maxY + 0.3, 0, 0, 0, baseScale)
+    ];
+    layers.forEach((layer) => {
+        layer.points3D.forEach((pt) => {
+            rawPts.push(projectPoint(pt.x, pt.y, pt.z, 0, 0, baseScale));
+        });
     });
-  });
 
-  let minPx = Infinity;
-  let maxPx = -Infinity;
-  let minPy = Infinity;
-  let maxPy = -Infinity;
-  rawPts.forEach((p) => {
-    if (p.sx < minPx) minPx = p.sx;
-    if (p.sx > maxPx) maxPx = p.sx;
-    if (p.sy < minPy) minPy = p.sy;
-    if (p.sy > maxPy) maxPy = p.sy;
-  });
+    let minPx = Infinity;
+    let maxPx = -Infinity;
+    let minPy = Infinity;
+    let maxPy = -Infinity;
+    rawPts.forEach((p) => {
+        if (p.sx < minPx) minPx = p.sx;
+        if (p.sx > maxPx) maxPx = p.sx;
+        if (p.sy < minPy) minPy = p.sy;
+        if (p.sy > maxPy) maxPy = p.sy;
+    });
 
-  const boxW = Math.max(40, maxPx - minPx);
-  const boxH = Math.max(40, maxPy - minPy);
-  const paddingX = 90;
-  const paddingY = 64;
-  const fitRatio = Math.min(
-    (w - paddingX * 2) / boxW,
-    (h - paddingY * 2) / boxH,
-    1.6
-  );
-  const scale = baseScale * Math.max(0.25, fitRatio);
-
-  const boxCenterX = (minPx + maxPx) / 2 * (scale / baseScale);
-  const boxCenterY = (minPy + maxPy) / 2 * (scale / baseScale);
-  const centerX = w / 2 - boxCenterX;
-  const centerY = h / 2 - boxCenterY;
-
-  // 2. 中心垂直高度軸
-  const axisStart = projectPoint(0, minY - 0.3, 0, centerX, centerY, scale);
-  const axisEnd = projectPoint(0, maxY + 0.3, 0, centerX, centerY, scale);
-  ctx.strokeStyle = colors.grid;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(axisStart.sx, axisStart.sy);
-  ctx.lineTo(axisEnd.sx, axisEnd.sy);
-  ctx.stroke();
-
-  // 3. 連接相鄰階位層的側邊連線
-  for (let i = 0; i < layers.length - 1; i++) {
-    const a = layers[i];
-    const b = layers[i + 1];
-    const count = Math.min(a.points3D.length, b.points3D.length);
-    for (let v = 0; v < count; v++) {
-      const p1 = projectPoint(a.points3D[v].x, a.points3D[v].y, a.points3D[v].z, centerX, centerY, scale);
-      const p2 = projectPoint(b.points3D[v].x, b.points3D[v].y, b.points3D[v].z, centerX, centerY, scale);
-      ctx.strokeStyle = colors.secondary;
-      ctx.globalAlpha = 0.55;
-      ctx.beginPath();
-      ctx.moveTo(p1.sx, p1.sy);
-      ctx.lineTo(p2.sx, p2.sy);
-      ctx.stroke();
-    }
-  }
-  ctx.globalAlpha = 1;
-
-  // 4. 繪製各階位雷達多邊形
-  layers.forEach((layer, idx) => {
-    if (!layer.points3D.length) return;
-    const projected = layer.points3D.map((pt) =>
-      projectPoint(pt.x, pt.y, pt.z, centerX, centerY, scale)
+    const boxW = Math.max(40, maxPx - minPx);
+    const boxH = Math.max(40, maxPy - minPy);
+    const paddingX = 90;
+    const paddingY = 64;
+    const fitRatio = Math.min(
+        (w - paddingX * 2) / boxW,
+        (h - paddingY * 2) / boxH,
+        1.6
     );
+    const scale = baseScale * Math.max(0.25, fitRatio);
 
+    const boxCenterX = (minPx + maxPx) / 2 * (scale / baseScale);
+    const boxCenterY = (minPy + maxPy) / 2 * (scale / baseScale);
+    const centerX = w / 2 - boxCenterX;
+    const centerY = h / 2 - boxCenterY;
+
+    // 2. 中心垂直高度軸
+    const axisStart = projectPoint(0, minY - 0.3, 0, centerX, centerY, scale);
+    const axisEnd = projectPoint(0, maxY + 0.3, 0, centerX, centerY, scale);
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    projected.forEach((pt, idxPt) => {
-      if (idxPt === 0) ctx.moveTo(pt.sx, pt.sy);
-      else ctx.lineTo(pt.sx, pt.sy);
-    });
-    ctx.closePath();
-
-    ctx.fillStyle = idx % 2 === 0 ? colors.accent : colors.secondary;
-    ctx.globalAlpha = 0.18;
-    ctx.fill();
-
-    ctx.globalAlpha = 0.95;
-    ctx.strokeStyle = idx % 2 === 0 ? colors.accent : colors.secondary;
-    ctx.lineWidth = 2;
+    ctx.moveTo(axisStart.sx, axisStart.sy);
+    ctx.lineTo(axisEnd.sx, axisEnd.sy);
     ctx.stroke();
 
+    // 3. 連接相鄰階位層的側邊連線
+    for (let i = 0; i < layers.length - 1; i++) {
+        const a = layers[i];
+        const b = layers[i + 1];
+        const count = Math.min(a.points3D.length, b.points3D.length);
+        for (let v = 0; v < count; v++) {
+            const p1 = projectPoint(a.points3D[v].x, a.points3D[v].y, a.points3D[v].z, centerX, centerY, scale);
+            const p2 = projectPoint(b.points3D[v].x, b.points3D[v].y, b.points3D[v].z, centerX, centerY, scale);
+            ctx.strokeStyle = colors.secondary;
+            ctx.globalAlpha = 0.55;
+            ctx.beginPath();
+            ctx.moveTo(p1.sx, p1.sy);
+            ctx.lineTo(p2.sx, p2.sy);
+            ctx.stroke();
+        }
+    }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = colors.text;
-    ctx.font = '12px sans-serif';
-    ctx.fillText(`${layer.name} (h:${layer.heightCoord})`, projected[0].sx + 8, projected[0].sy);
-  });
 
+    // 4. 繪製各階位雷達多邊形
+    layers.forEach((layer, idx) => {
+        if (!layer.points3D.length) return;
+        const projected = layer.points3D.map((pt) =>
+            projectPoint(pt.x, pt.y, pt.z, centerX, centerY, scale)
+        );
 
-  // 左上角除錯資訊：確認層數、指標數與目前 yaw 角度
+        ctx.beginPath();
+        projected.forEach((pt, idxPt) => {
+            if (idxPt === 0) ctx.moveTo(pt.sx, pt.sy);
+            else ctx.lineTo(pt.sx, pt.sy);
+        });
+        ctx.closePath();
+
+        ctx.fillStyle = idx % 2 === 0 ? colors.accent : colors.secondary;
+        ctx.globalAlpha = 0.18;
+        ctx.fill();
+
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = idx % 2 === 0 ? colors.accent : colors.secondary;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = colors.text;
+        ctx.font = '12px sans-serif';
+        ctx.fillText(`${layer.name} (h:${layer.heightCoord})`, projected[0].sx + 8, projected[0].sy);
+    });
+
+    // 左上角除錯資訊：確認層數、指標數與目前 yaw 角度
     ctx.fillStyle = '#ffffff';
     ctx.font = '13px sans-serif';
-    ctx.fillText(`3D · ${label} · 層數:${layers.length} · 指標:${metrics.length} · yaw:${viewAngle.yaw.toFixed(2)}`,14,24);
+    ctx.fillText(`3D · ${label} · 層數:${layers.length} · 指標:${metrics.length}`,14,24);
+    // ctx.fillText(`3D · ${label} · 層數:${layers.length} · 指標:${metrics.length} · yaw:${viewAngle.yaw.toFixed(2)}`,14,24);
 
-  ctx.restore();
-  animFrameId = requestAnimationFrame(drawFrame);
+    ctx.restore();
+    animFrameId = requestAnimationFrame(drawFrame);
 }
 
 
 export function mountRadar3D(targetContainer, data, state) {
-  console.log("hi");
-  unmountRadar3D();
-  containerEl = targetContainer;
-  currentData = data;
-  currentState = state;
-  if (!containerEl) return;
+    unmountRadar3D();
+    containerEl = targetContainer;
+    currentData = data;
+    currentState = state;
+    if (!containerEl) return;
 
-  containerEl.innerHTML = '';
-  canvasEl = document.createElement('canvas');
-  canvasEl.style.width = '100%';
-  canvasEl.style.height = '100%';
-  canvasEl.style.display = 'block';
-  canvasEl.style.cursor = 'grab';
-  containerEl.appendChild(canvasEl);
+    containerEl.innerHTML = '';
+    canvasEl = document.createElement('canvas');
+    canvasEl.style.width = '100%';
+    canvasEl.style.height = '100%';
+    canvasEl.style.display = 'block';
+    canvasEl.style.cursor = 'grab';
+    containerEl.appendChild(canvasEl);
 
-  canvasEl.addEventListener('pointerdown', (e) => {
-    viewAngle.dragging = true;
-    viewAngle.lastX = e.clientX;
-    viewAngle.lastY = e.clientY;
-    canvasEl.style.cursor = 'grabbing';
-  });
-  window.addEventListener('pointermove', onPointerMove);
-  window.addEventListener('pointerup', onPointerUp);
+    canvasEl.addEventListener('pointerdown', (e) => {
+        viewAngle.dragging = true;
+        viewAngle.lastX = e.clientX;
+        viewAngle.lastY = e.clientY;
+        canvasEl.style.cursor = 'grabbing';
+    });
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
 
-  animFrameId = requestAnimationFrame(drawFrame);
+    animFrameId = requestAnimationFrame(drawFrame);
 }
 
 function onPointerMove(e) {
-  if (!viewAngle.dragging) return;
-  const dx = e.clientX - viewAngle.lastX;
-  const dy = e.clientY - viewAngle.lastY;
-  viewAngle.lastX = e.clientX;
-  viewAngle.lastY = e.clientY;
-  viewAngle.yaw += dx * 0.008;
-  viewAngle.pitch = Math.max(-1.2, Math.min(1.2, viewAngle.pitch + dy * 0.008));
+    if (!viewAngle.dragging) return;
+    const dx = e.clientX - viewAngle.lastX;
+    const dy = e.clientY - viewAngle.lastY;
+    viewAngle.lastX = e.clientX;
+    viewAngle.lastY = e.clientY;
+    viewAngle.yaw += dx * 0.008;
+    viewAngle.pitch = Math.max(-1.2, Math.min(1.2, viewAngle.pitch + dy * 0.008));
 }
 
 function onPointerUp() {
-  if (!viewAngle.dragging) return;
-  viewAngle.dragging = false;
-  if (canvasEl) canvasEl.style.cursor = 'grab';
+    if (!viewAngle.dragging) return;
+    viewAngle.dragging = false;
+    if (canvasEl) canvasEl.style.cursor = 'grab';
 }
 
 export function updateRadar3D(data, state) {
-  currentData = data;
-  currentState = state;
+    currentData = data;
+    currentState = state;
 }
 
 export function unmountRadar3D() {
-  if (animFrameId) {
-    cancelAnimationFrame(animFrameId);
-    animFrameId = null;
-  }
-  window.removeEventListener('pointermove', onPointerMove);
-  window.removeEventListener('pointerup', onPointerUp);
-  if (containerEl) {
-    containerEl.innerHTML = '';
-  }
-  canvasEl = null;
-  containerEl = null;
+    if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+    }
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    if (containerEl) {
+        containerEl.innerHTML = '';
+    }
+    canvasEl = null;
+    containerEl = null;
 }

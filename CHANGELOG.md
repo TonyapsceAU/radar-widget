@@ -1,5 +1,20 @@
 # Changelog
 
+## v4.0.5
+- rotate oposite direction to the mouse movement
+
+## v4.0.4
+- radar colors
+
+## v4.0.3
+- only showing 1 tower
+
+## v4.0.2
+- label location
+
+## v4.0.1
+✅ lable name
+
 ## v4.0.0
 ✅ multipuls radar(from same faction and branch, just different calss)
 ✅ distence between each "class" is determin by the hight value
