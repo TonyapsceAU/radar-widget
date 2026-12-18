@@ -279,7 +279,8 @@ function drawFrame() {
         ctx.globalAlpha = 1;
         ctx.fillStyle = colors.text;
         ctx.font = '12px sans-serif';
-        ctx.fillText(`${layer.name} (h:${layer.heightCoord})`, projected[0].sx + 8, projected[0].sy);
+        const layerCenter = projectPoint(0, layer.yCoord, 0, centerX, centerY, scale);
+        ctx.fillText(`${layer.name} (h:${layer.heightCoord})`, layerCenter.sx, layerCenter.sy);
     });
 
     // 左上角除錯資訊：確認層數、指標數與目前 yaw 角度

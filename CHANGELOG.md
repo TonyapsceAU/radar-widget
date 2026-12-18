@@ -10,7 +10,7 @@
 - only showing 1 tower
 
 ## v4.0.2
-- label location
+✅ label location
 
 ## v4.0.1
 ✅ lable name
