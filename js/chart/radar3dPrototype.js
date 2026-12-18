@@ -6,7 +6,7 @@ let containerEl = null;
 let canvasEl = null;
 let currentData = null;
 let currentState = null;
-let autoRotate = true;
+let autoRotate = false;
 
 function parseCssColor(color) {
   if (typeof color !== 'string') return null;
@@ -414,7 +414,7 @@ function onPointerMove(e) {
   const dy = e.clientY - viewAngle.lastY;
   viewAngle.lastX = e.clientX;
   viewAngle.lastY = e.clientY;
-  viewAngle.yaw += dx * 0.008;
+  viewAngle.yaw -= dx * 0.008;
   viewAngle.pitch = Math.max(-1.2, Math.min(1.2, viewAngle.pitch + dy * 0.008));
 }
 

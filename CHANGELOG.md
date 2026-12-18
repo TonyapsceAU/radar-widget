@@ -4,7 +4,7 @@
 
 
 ## v4.0.5
-- rotate oposite direction to the mouse movement
+✅ rotate oposite direction to the mouse movement
 
 ## v4.0.4
 ✅ multi tower
