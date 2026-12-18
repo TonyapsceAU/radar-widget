@@ -1,13 +1,17 @@
 # Changelog
 
-## v4.0.5
+## v4.0.6
 - rotate oposite direction to the mouse movement
 
-## v4.0.4
+## v4.0.5
 - radar colors
 
-## v4.0.3
+## v4.0.4
 - only showing 1 tower
+
+## v4.0.3 - color
+✅ label matching color
+✅ tower uniform color : each and every radar belong the the same tower should be the same as color as the profike-slot-card, same logic as 2d mode
 
 ## v4.0.2
 ✅ label location

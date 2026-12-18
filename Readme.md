@@ -112,7 +112,6 @@
                 - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
 
 # Bugs
-- label location
 - only showing 1 tower
 - radar colors
 - rotate oposite direction to the mouse movement

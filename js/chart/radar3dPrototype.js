@@ -8,6 +8,57 @@ let currentData = null;
 let currentState = null;
 let autoRotate = true;
 
+function parseCssColor(color) {
+  if (typeof color !== 'string') return null;
+  const trimmed = color.trim();
+
+  if (trimmed.startsWith('#')) {
+    let hex = trimmed.slice(1);
+    if (hex.length === 3) {
+      hex = hex.split('').map((ch) => ch + ch).join('');
+    }
+    if (hex.length !== 6) return null;
+    return {
+      r: parseInt(hex.slice(0, 2), 16),
+      g: parseInt(hex.slice(2, 4), 16),
+      b: parseInt(hex.slice(4, 6), 16)
+    };
+  }
+
+  const rgbMatch = trimmed.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+  if (rgbMatch) {
+    return {
+      r: Number(rgbMatch[1]),
+      g: Number(rgbMatch[2]),
+      b: Number(rgbMatch[3])
+    };
+  }
+
+  return null;
+}
+
+function isDarkTheme() {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+  const rgb = parseCssColor(bg);
+  if (!rgb) return true;
+  const luminance = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
+  return luminance < 0.5;
+}
+
+function toneColorForLabel(color, darkTheme = true) {
+  const rgb = parseCssColor(color);
+  if (!rgb) return color;
+
+  // Mix slightly toward light on dark surfaces, or slightly toward dark on light surfaces.
+  const target = darkTheme ? 235 : 28;
+  const mix = darkTheme ? 0.32 : 0.38;
+  const r = Math.round(rgb.r + (target - rgb.r) * mix);
+  const g = Math.round(rgb.g + (target - rgb.g) * mix);
+  const b = Math.round(rgb.b + (target - rgb.b) * mix);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+
 // 簡單的軌道角度狀態，方便先看立體層次與連線
 const viewAngle = {
     yaw: 0.65,
@@ -18,15 +69,37 @@ const viewAngle = {
 };
 
 function getThemeColors() {
-    const cs = getComputedStyle(document.documentElement);
-    return {
-        text: cs.getPropertyValue('--on-surface').trim() || '#e2e8f0',
-        muted: cs.getPropertyValue('--on-surface-variant').trim() || '#94a3b8',
-        grid: cs.getPropertyValue('--stroke-default').trim() || 'rgba(148, 163, 184, 0.25)',
-        accent: cs.getPropertyValue('--chart-1').trim() || '#38bdf8',
-        secondary: cs.getPropertyValue('--chart-2').trim() || '#818cf8'
-    };
+  const cs = getComputedStyle(document.documentElement);
+  const series = Array.from({ length: 10 }, (_, index) =>
+    cs.getPropertyValue(`--chart-${index + 1}`).trim()
+  ).filter(Boolean);
+
+  return {
+    text: cs.getPropertyValue('--on-surface').trim() || '#e2e8f0',
+    muted: cs.getPropertyValue('--on-surface-variant').trim() || '#94a3b8',
+    grid: cs.getPropertyValue('--stroke-default').trim() || 'rgba(148, 163, 184, 0.25)',
+    series: series.length ? series : ['#2575fc', '#5b6e9e', '#228a49']
+  };
 }
+
+function getTowerSeriesColor(data, state, faction, branchId, colors) {
+  const profiles = state.activeProfiles || [];
+  const factionId = faction.definition.id;
+
+  let slotIndex = profiles.findIndex(
+    (p) => p.factionId === factionId && p.branchId === branchId
+  );
+  if (slotIndex === -1) {
+    slotIndex = profiles.findIndex((p) => p.factionId === factionId);
+  }
+  if (slotIndex === -1) {
+    const defIndex = (data.factions || []).findIndex((f) => f.definition.id === factionId);
+    slotIndex = defIndex >= 0 ? defIndex : 0;
+  }
+
+  return colors.series[slotIndex % colors.series.length];
+}
+
 
 function getVisibleMetrics(data, state) {
     const selectedMetric = data.metrics.find((m) => m.id === state.selectedMetricId);
@@ -155,8 +228,6 @@ function buildLayers(data, state) {
 
 function drawFrame() {
     if (!canvasEl || !currentData || !currentState) return;
-    // console.log(currentData);
-    // console.log(currentState);
 
     if (!viewAngle.dragging && autoRotate) {
         viewAngle.yaw += 0.008;
@@ -178,13 +249,16 @@ function drawFrame() {
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 3;
-
 
     const colors = getThemeColors();
-    const { layers, metrics, minY, maxY, label } = buildLayers(currentData, currentState);
-    // console.log(layers);
+    const {
+        layers,
+        metrics,
+        minY,
+        maxY,
+        label,
+        towerColor = colors.series?.[0] || '#38bdf8'
+    } = buildLayers(currentData, currentState, colors);
 
     // 1. 先用基準比例投影所有點，找出畫面上的實際邊界
     const baseScale = Math.min(w, h) * 0.25;
@@ -243,7 +317,7 @@ function drawFrame() {
         for (let v = 0; v < count; v++) {
             const p1 = projectPoint(a.points3D[v].x, a.points3D[v].y, a.points3D[v].z, centerX, centerY, scale);
             const p2 = projectPoint(b.points3D[v].x, b.points3D[v].y, b.points3D[v].z, centerX, centerY, scale);
-            ctx.strokeStyle = colors.secondary;
+            ctx.strokeStyle = towerColor;
             ctx.globalAlpha = 0.55;
             ctx.beginPath();
             ctx.moveTo(p1.sx, p1.sy);
@@ -254,8 +328,10 @@ function drawFrame() {
     ctx.globalAlpha = 1;
 
     // 4. 繪製各階位雷達多邊形
-    layers.forEach((layer, idx) => {
+    const darkTheme = isDarkTheme();
+    layers.forEach((layer) => {
         if (!layer.points3D.length) return;
+        const labelColor = toneColorForLabel(towerColor, darkTheme);
         const projected = layer.points3D.map((pt) =>
             projectPoint(pt.x, pt.y, pt.z, centerX, centerY, scale)
         );
@@ -267,31 +343,45 @@ function drawFrame() {
         });
         ctx.closePath();
 
-        ctx.fillStyle = idx % 2 === 0 ? colors.accent : colors.secondary;
+        ctx.fillStyle = towerColor;
         ctx.globalAlpha = 0.18;
         ctx.fill();
 
         ctx.globalAlpha = 0.95;
-        ctx.strokeStyle = idx % 2 === 0 ? colors.accent : colors.secondary;
+        ctx.strokeStyle = towerColor;
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = colors.text;
-        ctx.font = '12px sans-serif';
         const layerCenter = projectPoint(0, layer.yCoord, 0, centerX, centerY, scale);
-        ctx.fillText(`${layer.name} (h:${layer.heightCoord})`, layerCenter.sx, layerCenter.sy);
+        const text = `${layer.name} (h:${layer.heightCoord})`;
+
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const padX = 6;
+        const textW = ctx.measureText(text).width;
+        ctx.fillStyle = darkTheme ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.82)';
+        ctx.fillRect(layerCenter.sx - textW / 2 - padX, layerCenter.sy - 9, textW + padX * 2, 18);
+
+        ctx.fillStyle = labelColor;
+        ctx.fillText(text, layerCenter.sx, layerCenter.sy);
+        ctx.restore();
     });
 
     // 左上角除錯資訊：確認層數、指標數與目前 yaw 角度
     ctx.fillStyle = '#ffffff';
     ctx.font = '13px sans-serif';
-    ctx.fillText(`3D · ${label} · 層數:${layers.length} · 指標:${metrics.length}`,14,24);
-    // ctx.fillText(`3D · ${label} · 層數:${layers.length} · 指標:${metrics.length} · yaw:${viewAngle.yaw.toFixed(2)}`,14,24);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`3D · ${label} · 層數:${layers.length} · 指標:${metrics.length}`, 14, 24);
 
     ctx.restore();
     animFrameId = requestAnimationFrame(drawFrame);
 }
+
 
 
 export function mountRadar3D(targetContainer, data, state) {
