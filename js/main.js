@@ -683,7 +683,13 @@ function waitForChart(data, state, tries = 100) {
           const legend2d = document.getElementById('radarLegend');
           const container3d = document.getElementById('radar3dContainer');
           const btn3d = document.getElementById('toggle3dMode');
+          const controlsDeck = document.querySelector('.controls-deck');
 
+          if (controlsDeck) {
+            controlsDeck.dataset.mode3d = enabled3d ? 'true' : 'false';
+          }
+          renderControls(data, state, handlers);
+          
           if (btn3d) {
             btn3d.setAttribute('aria-pressed', String(enabled3d));
             btn3d.textContent = enabled3d ? '回到 2D' : '3D 模式';

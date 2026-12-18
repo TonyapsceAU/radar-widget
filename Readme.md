@@ -27,7 +27,7 @@
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
     - 3d : Three.js or  p5.js or 純原生 Canvas / WebGL
-        - radar
+        ✅ radar
             ✅ multipuls radar(from same faction and branch, just different calss)
             ✅ distence between each "class" is determin by the hight value
             ✅ connect and became a 3d object
@@ -35,10 +35,10 @@
         - controller
             ✅ MVP : simple toggle to enabel 3d mode
             - close the editor
-            - different controls-deck , i think the way to select what to disply on 3d mode is by control-dect, when change to 3d mod, the class list will be disable .
-            - move around
-            - roate view
-            - pick class/branch/faction
+            ✅ different controls-deck , i think the way to select what to disply on 3d mode is by control-dect, when change to 3d mod, the class list will be disable .
+            ✅ move around
+            ✅ roate view
+            ✅s pick class/branch/faction
     ✅ editor pannel
         ✅ value editor
             ✅ edit submetric values with sliders in a right-side drawer, switch between comparison profiles, auto-save locally, and restore original values
@@ -115,12 +115,8 @@
 
 # Road Map
 - 3d
-    - bug fix
+    - better lable method
     - auto close the editor when mode change?
-    - different controls-deck , i think the way to select what to disply on 3d mode is by control-dect, when change to 3d mod, the class list will be disable .
-    - move around
-    - roate view
-    - pick class/branch/faction
 1. **只支援完整工作區匯入（整包覆蓋）**
    * **合併單一 JSON**（如 `radar-bundle.json` 或含 `factions`、`scores`、`metrics`、`systemConfig` 的檔案）。
    * **多檔 / 資料夾批次匯入**（一次選多個 `.json`，自動辨識 `radar-manifest.json`、`metrics.json`、`system-config.json`、`factions/*.json` 與 `scores/*.json`）。

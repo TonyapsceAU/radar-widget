@@ -1,9 +1,9 @@
 # Changelog
 
-## v4.0.6
+## v4.1.0
+✅ control-dect class selecter disable
 
-
-## v4.0.5
+## v4.0.5s
 ✅ rotate oposite direction to the mouse movement
 
 ## v4.0.4

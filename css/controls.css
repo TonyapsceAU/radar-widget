@@ -18,6 +18,11 @@
   min-width: 0;
 }
 
+.profile-field select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 
 /* ============================================================
  * PROFILE SELECTOR HEADER

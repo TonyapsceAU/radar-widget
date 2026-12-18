@@ -8,6 +8,7 @@ function createSelectField(labelText, options, selectedId, onChange) {
   label.textContent = labelText;
 
   const select = document.createElement('select');
+  select.dataset.field = labelText === '階位' ? 'class' : labelText;
   select.value = selectedId;
   options.forEach((optionData) => {
     const option = document.createElement('option');
@@ -144,6 +145,10 @@ export function renderControls(data, state, handlers) {
           handlers.onChangeProfile(index, { ...profile, classId });
         })
       );
+      const classSelect = card.querySelector('select[data-field="class"]');
+      if (classSelect) {
+        classSelect.disabled = Boolean(state.is3dMode);
+      }
 
       const meta = document.createElement('div');
       meta.className = 'profile-meta';
