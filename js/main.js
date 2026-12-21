@@ -18,7 +18,7 @@ import { renderChartNavigation, renderControls, renderTacticalBanner } from './c
 import { renderEditor } from './editor/editorPanel.js';
 import {initializeTheme,toggleTheme} from './core/theme.js';
 import { syncState } from './core/stateManager.js';
-import { mountRadar3D, updateRadar3D, unmountRadar3D } from './chart/radar3dPrototype.js';
+import { mountRadar3D, updateRadar3D, unmountRadar3D, setRadar3DLabelsVisible } from './chart/radar3dPrototype.js';
 
 let themePreference = initializeTheme();
 
@@ -677,6 +677,16 @@ function waitForChart(data, state, tries = 100) {
         if (toggle3dButton) {
           toggle3dButton.addEventListener('click', handlers.onToggle3dMode);
         } 
+
+        const toggle3dLabelsButton = document.getElementById('toggle3dLabels');
+        if (toggle3dLabelsButton) {
+          toggle3dLabelsButton?.addEventListener('click', () => {
+            state.show3dLabels = state.show3dLabels === false ? true : false;
+            setRadar3DLabelsVisible(state.show3dLabels);
+            sync3dView(data, state);
+          });
+        }
+
         function sync3dView(data, state) {
           const enabled3d = Boolean(state.is3dMode);
           const canvas2d = document.getElementById('radarCanvas');
@@ -684,12 +694,22 @@ function waitForChart(data, state, tries = 100) {
           const container3d = document.getElementById('radar3dContainer');
           const btn3d = document.getElementById('toggle3dMode');
           const controlsDeck = document.querySelector('.controls-deck');
+          const labelsVisible = state.show3dLabels !== false;
+          setRadar3DLabelsVisible(labelsVisible);
+
+          if (toggle3dLabelsButton) {
+            toggle3dLabelsButton.hidden = !enabled3d;
+            toggle3dLabelsButton.style.display = enabled3d ? '' : 'none';
+            toggle3dLabelsButton.setAttribute('aria-pressed', String(labelsVisible));
+            toggle3dLabelsButton.textContent = labelsVisible ? '隱藏標籤' : '顯示標籤';
+          }
+          
 
           if (controlsDeck) {
             controlsDeck.dataset.mode3d = enabled3d ? 'true' : 'false';
           }
           renderControls(data, state, handlers);
-          
+
           if (btn3d) {
             btn3d.setAttribute('aria-pressed', String(enabled3d));
             btn3d.textContent = enabled3d ? '回到 2D' : '3D 模式';

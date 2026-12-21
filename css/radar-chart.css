@@ -34,6 +34,30 @@
   overflow: hidden;
 }
 
+.widget-viewport-inner {
+  position: relative;
+}
+
+.radar-3d-label-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  appearance: none;
+  border: 1px solid var(--stroke-default, rgba(148, 163, 184, 0.35));
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #e2e8f0;
+  font: 500 12px/1.2 var(--ff-sans, sans-serif);
+  cursor: pointer;
+}
+
+.radar-3d-label-toggle:hover {
+  border-color: var(--primary, #38bdf8);
+}
+
+
 /* ============================================================
  * CHART NAVIGATION TOOLBAR
  * Contains drill-down controls and chart view actions.

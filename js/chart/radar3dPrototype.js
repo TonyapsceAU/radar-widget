@@ -7,6 +7,11 @@ let canvasEl = null;
 let currentData = null;
 let currentState = null;
 let autoRotate = false;
+let showLabels = false;
+
+export function setRadar3DLabelsVisible(visible) {
+  showLabels = Boolean(visible);
+}
 
 function parseCssColor(color) {
   if (typeof color !== 'string') return null;
@@ -298,7 +303,9 @@ function drawFrame() {
   const darkTheme = isDarkTheme();
   towers.forEach((tower) => {
     const { layers, towerColor, towerOffsetX, towerIndex, towerCount, minY, maxY } = tower;
-    const labelOffsetY = (towerIndex - (towerCount - 1) / 2) * 20;
+    // Fan labels left/right horizontally so overlapping towers keep their labels separated.
+    const labelFanStep = towerCount >= 3 ? 96 : 112;
+    const labelOffsetX = (towerIndex - (towerCount - 1) / 2) * labelFanStep;
 
     const axisStart = projectPoint(towerOffsetX, minY - 0.3, 0, centerX, centerY, scale);
     const axisEnd = projectPoint(towerOffsetX, maxY + 0.3, 0, centerX, centerY, scale);
@@ -310,63 +317,83 @@ function drawFrame() {
     ctx.stroke();
 
     for (let i = 0; i < layers.length - 1; i++) {
-      const a = layers[i];
-      const b = layers[i + 1];
-      const count = Math.min(a.points3D.length, b.points3D.length);
-      for (let v = 0; v < count; v++) {
-        const p1 = projectPoint(a.points3D[v].x, a.points3D[v].y, a.points3D[v].z, centerX, centerY, scale);
-        const p2 = projectPoint(b.points3D[v].x, b.points3D[v].y, b.points3D[v].z, centerX, centerY, scale);
-        ctx.strokeStyle = towerColor;
-        ctx.globalAlpha = 0.55;
-        ctx.beginPath();
-        ctx.moveTo(p1.sx, p1.sy);
-        ctx.lineTo(p2.sx, p2.sy);
-        ctx.stroke();
-      }
+        const a = layers[i];
+        const b = layers[i + 1];
+        const count = Math.min(a.points3D.length, b.points3D.length);
+        for (let v = 0; v < count; v++) {
+            const p1 = projectPoint(a.points3D[v].x, a.points3D[v].y, a.points3D[v].z, centerX, centerY, scale);
+            const p2 = projectPoint(b.points3D[v].x, b.points3D[v].y, b.points3D[v].z, centerX, centerY, scale);
+            ctx.strokeStyle = towerColor;
+            ctx.globalAlpha = 0.55;
+            ctx.beginPath();
+            ctx.moveTo(p1.sx, p1.sy);
+            ctx.lineTo(p2.sx, p2.sy);
+            ctx.stroke();
+        }
     }
+
     ctx.globalAlpha = 1;
-
     layers.forEach((layer) => {
-      if (!layer.points3D.length) return;
-      const labelColor = toneColorForLabel(towerColor, darkTheme);
-      const projected = layer.points3D.map((pt) =>
-        projectPoint(pt.x, pt.y, pt.z, centerX, centerY, scale)
-      );
+        if (!layer.points3D.length) return;
+        const labelColor = toneColorForLabel(towerColor, darkTheme);
+        const projected = layer.points3D.map((pt) =>
+            projectPoint(pt.x, pt.y, pt.z, centerX, centerY, scale)
+        );
 
-      ctx.beginPath();
-      projected.forEach((pt, idxPt) => {
-        if (idxPt === 0) ctx.moveTo(pt.sx, pt.sy);
-        else ctx.lineTo(pt.sx, pt.sy);
-      });
-      ctx.closePath();
+        ctx.beginPath();
+        projected.forEach((pt, idxPt) => {
+            if (idxPt === 0) ctx.moveTo(pt.sx, pt.sy);
+            else ctx.lineTo(pt.sx, pt.sy);
+        });
+        ctx.closePath();
 
-      ctx.fillStyle = towerColor;
-      ctx.globalAlpha = 0.18;
-      ctx.fill();
+        ctx.fillStyle = towerColor;
+        ctx.globalAlpha = 0.18;
+        ctx.fill();
 
-      ctx.globalAlpha = 0.95;
-      ctx.strokeStyle = towerColor;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = towerColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
-      const layerCenter = projectPoint(towerOffsetX, layer.yCoord, 0, centerX, centerY, scale);
-      const labelY = layerCenter.sy + labelOffsetY;
-      const text = `${layer.name} (h:${layer.heightCoord})`;
+        if (showLabels) {
+            const layerCenter = projectPoint(towerOffsetX, layer.yCoord, 0, centerX, centerY, scale);
+            const labelX = layerCenter.sx + labelOffsetX;
+            const labelY = layerCenter.sy;
+            const text = `${layer.name} (h:${layer.heightCoord})`;
 
-      ctx.save();
-      ctx.globalAlpha = 1;
-      ctx.font = '12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+            ctx.save();
+            ctx.globalAlpha = 1;
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
 
-      const padX = 6;
-      const textW = ctx.measureText(text).width;
-      ctx.fillStyle = darkTheme ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.82)';
-      ctx.fillRect(layerCenter.sx - textW / 2 - padX, labelY - 9, textW + padX * 2, 18);
+            const padX = 6;
+            const textW = ctx.measureText(text).width;
+            const pillLeft = labelX - textW / 2 - padX;
+            const pillRight = labelX + textW / 2 + padX;
 
-      ctx.fillStyle = labelColor;
-      ctx.fillText(text, layerCenter.sx, labelY);
-      ctx.restore();
+            // Leader line connecting the fanned pill back to the tower's vertical axis.
+            if (Math.abs(labelOffsetX) > 1) {
+                const anchorX = labelOffsetX > 0 ? pillLeft : pillRight;
+                ctx.save();
+                ctx.strokeStyle = labelColor;
+                ctx.globalAlpha = 0.5;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(layerCenter.sx, layerCenter.sy);
+                ctx.lineTo(anchorX, labelY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.fillStyle = darkTheme ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 255, 255, 0.86)';
+            ctx.fillRect(pillLeft, labelY - 9, textW + padX * 2, 18);
+
+            ctx.fillStyle = labelColor;
+            ctx.fillText(text, labelX, labelY);
+            ctx.restore();
+        }
     });
   });
 
