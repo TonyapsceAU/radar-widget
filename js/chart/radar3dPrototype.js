@@ -397,23 +397,34 @@ function drawFrame() {
     });
   });
 
-  const summaryLabel = towers.map((t) => t.label).join(' | ');
-  const summaryText = `3D · ${summaryLabel} · 塔數:${towers.length} · 指標:${metrics.length}`;
+  const summaryLines = [
+    '3D 模式',
+    ...towers.map((t, i) => `塔 ${i + 1}: ${t.label}`),
+    `塔數: ${towers.length} · 指標: ${metrics.length}`
+  ];
 
   ctx.save();
   ctx.font = '13px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 
+  const lineHeight = 18;
   const padX = 8;
-  const textW = ctx.measureText(summaryText).width;
-  const barY = h - 30;
+  const padY = 5;
+  const maxTextW = Math.max(...summaryLines.map((line) => ctx.measureText(line).width), 0);
+  const blockH = summaryLines.length * lineHeight + padY * 2;
+  const blockTop = h - 10 - blockH;
+
   ctx.fillStyle = darkTheme ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.82)';
-  ctx.fillRect(14 - padX, barY, textW + padX * 2, 22);
+  ctx.fillRect(14 - padX, blockTop, maxTextW + padX * 2, blockH);
 
   ctx.fillStyle = darkTheme ? '#ffffff' : '#0f172a';
-  ctx.fillText(summaryText, 14, h - 14);
+  summaryLines.forEach((line, idx) => {
+    const baselineY = blockTop + padY + (idx + 0.8) * lineHeight;
+    ctx.fillText(line, 14, baselineY);
+  });
   ctx.restore();
+
 
   animFrameId = requestAnimationFrame(drawFrame);
 }

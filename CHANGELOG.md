@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.2
+summaryLines
+
 ## v4.2.1
 summaryLabel relocation
 
