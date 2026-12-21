@@ -398,13 +398,23 @@ function drawFrame() {
   });
 
   const summaryLabel = towers.map((t) => t.label).join(' | ');
-  ctx.fillStyle = '#ffffff';
+  const summaryText = `3D · ${summaryLabel} · 塔數:${towers.length} · 指標:${metrics.length}`;
+
+  ctx.save();
   ctx.font = '13px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(`3D · ${summaryLabel} · 塔數:${towers.length} · 指標:${metrics.length}`, 14, 24);
 
+  const padX = 8;
+  const textW = ctx.measureText(summaryText).width;
+  const barY = h - 30;
+  ctx.fillStyle = darkTheme ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.82)';
+  ctx.fillRect(14 - padX, barY, textW + padX * 2, 22);
+
+  ctx.fillStyle = darkTheme ? '#ffffff' : '#0f172a';
+  ctx.fillText(summaryText, 14, h - 14);
   ctx.restore();
+
   animFrameId = requestAnimationFrame(drawFrame);
 }
 

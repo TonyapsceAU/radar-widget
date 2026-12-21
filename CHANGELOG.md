@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.1
+summaryLabel relocation
+
+## v4.2.0
+3d tower class lable toggle
+
 ## v4.1.0
 ✅ control-dect class selecter disable
 
