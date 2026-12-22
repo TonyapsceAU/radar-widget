@@ -10,7 +10,7 @@
             ✅ compare different branches and classes/ranks within each system
     ✅ implement json format
     - compare values horizontally with each factions each branchs each classes to set valuse
-- radar 
+✅ radar 
     ✅ basic display
         ✅ intail
             ✅ point and show
@@ -26,7 +26,7 @@
     ✅ different levels
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
-    - 3d : Three.js or  p5.js or 純原生 Canvas / WebGL
+    ✅ 3d : Three.js or  p5.js or 純原生 Canvas / WebGL
         ✅ radar
             ✅ multipuls radar(from same faction and branch, just different calss)
             ✅ distence between each "class" is determin by the hight value
@@ -114,9 +114,6 @@
 # Bugs
 
 # Road Map
-- 3d
-    - better lable method
-    - auto close the editor when mode change?
 1. **只支援完整工作區匯入（整包覆蓋）**
    * **合併單一 JSON**（如 `radar-bundle.json` 或含 `factions`、`scores`、`metrics`、`systemConfig` 的檔案）。
    * **多檔 / 資料夾批次匯入**（一次選多個 `.json`，自動辨識 `radar-manifest.json`、`metrics.json`、`system-config.json`、`factions/*.json` 與 `scores/*.json`）。
