@@ -1,4 +1,5 @@
 # Features
+
 ✅ css
     ✅ inspect arcitacture
     ✅ update one by one
@@ -23,7 +24,7 @@
         ✅ 展開全部主指標的子指標（目前共 24 項），可同時比較所選體系／分支／階位
         ✅ color or add prefix to the sub metrics labes
         ✅ 主指標篩選同步套用至展開模式，只顯示已啟用主指標所屬的子指標
-    ✅ different levels
+    ✅ different levelsgit 
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
     ✅ 3d : Three.js or  p5.js or 純原生 Canvas / WebGL
@@ -110,10 +111,17 @@
                 - 整包覆蓋
                 - 同步與重繪：寫入 localStorage（radar-workspace）並清理或驗證過期的使用者狀態（如 radar_widget_state_v4 中的無效 activeProfiles / editingProfileKey）後，更新介面與標題（含 systemConfig.title）。
                 - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
+allow user to drag to adjust the size of eahc window/card
 
 # Bugs
+change branch card dont trigger "unsave change" and woulnt enable save button
 
 # Road Map
+allow user to drag to adjust the size of eahc window/card
+fid a way to make 3d comparison easyer, may be mix the color of overlap sections e.g. wearwolf is red and mage is blue overlap part is purpel
+create mortal_human 凡人 faction
+determin "height"
+
 1. **只支援完整工作區匯入（整包覆蓋）**
    * **合併單一 JSON**（如 `radar-bundle.json` 或含 `factions`、`scores`、`metrics`、`systemConfig` 的檔案）。
    * **多檔 / 資料夾批次匯入**（一次選多個 `.json`，自動辨識 `radar-manifest.json`、`metrics.json`、`system-config.json`、`factions/*.json` 與 `scores/*.json`）。
