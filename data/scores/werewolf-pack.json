@@ -1,67 +1,413 @@
 {
-  "version": 1,
+  "version": 2,
   "factionId": "werewolf-pack",
   "branches": {
     "frost-peak": {
       "classes": {
         "werewolf-beast": {
-          "metrics": {}
+          "metrics": {
+            "energy-sustainability": {
+              "value": 3.5,
+              "subMetrics": {
+                "core-energy-pool": 3.5,
+                "recharge-regeneration-rate": 3.5,
+                "transduction-efficiency": 3.0,
+                "consumable-load-adaptivity": 4.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 3.5,
+              "subMetrics": {
+                "peak-burst-power": 4.5,
+                "penetration-deconstruction": 3.0,
+                "sustained-pressure-firepower": 3.5,
+                "authority-law-interference": 3.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 3.5,
+              "subMetrics": {
+                "activation-latency": 4.0,
+                "multithreading-parallel-control": 2.5,
+                "recovery-backlash-resilience": 3.5,
+                "interrupt-resistance-chain-tempo": 4.0
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 4.0,
+              "subMetrics": {
+                "effective-range-reach": 3.5,
+                "aoe-scale-domain-coverage": 3.0,
+                "trajectory-spatial-vector": 3.5,
+                "environmental-adaptation-alteration": 6.0
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 4.5,
+              "subMetrics": {
+                "ward-external-armor": 3.5,
+                "physical-somatic-tolerance": 5.0,
+                "regenerative-phase-shift-repair": 4.5,
+                "undying-system-purge": 5.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 3.5,
+              "subMetrics": {
+                "scouting-deconstruction": 4.0,
+                "stealth-countermeasures": 5.0,
+                "crowd-control-mind-erasure": 3.0,
+                "tactical-versatility-strategy": 2.0
+              }
+            }
+          }
         },
         "werewolf-hunter": {
-          "metrics": {}
+          "metrics": {
+            "energy-sustainability": {
+              "value": 6.0,
+              "subMetrics": {
+                "core-energy-pool": 6.0,
+                "recharge-regeneration-rate": 6.5,
+                "transduction-efficiency": 6.0,
+                "consumable-load-adaptivity": 5.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 6.0,
+              "subMetrics": {
+                "peak-burst-power": 7.5,
+                "penetration-deconstruction": 6.0,
+                "sustained-pressure-firepower": 5.5,
+                "authority-law-interference": 5.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 6.5,
+              "subMetrics": {
+                "activation-latency": 7.0,
+                "multithreading-parallel-control": 6.5,
+                "recovery-backlash-resilience": 6.0,
+                "interrupt-resistance-chain-tempo": 6.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 7.0,
+              "subMetrics": {
+                "effective-range-reach": 6.5,
+                "aoe-scale-domain-coverage": 6.0,
+                "trajectory-spatial-vector": 6.5,
+                "environmental-adaptation-alteration": 9.0
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 7.0,
+              "subMetrics": {
+                "ward-external-armor": 6.0,
+                "physical-somatic-tolerance": 7.5,
+                "regenerative-phase-shift-repair": 7.5,
+                "undying-system-purge": 7.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 7.0,
+              "subMetrics": {
+                "scouting-deconstruction": 7.5,
+                "stealth-countermeasures": 8.5,
+                "crowd-control-mind-erasure": 6.0,
+                "tactical-versatility-strategy": 6.0
+              }
+            }
+          }
         },
         "werewolf-chieftain": {
           "metrics": {
             "energy-sustainability": {
-              "value": 7.25,
+              "value": 7.5,
               "subMetrics": {
-                "core-energy-pool": 7.5,
-                "recharge-regeneration-rate": 7.0,
-                "transduction-efficiency": 8.5,
+                "core-energy-pool": 8.0,
+                "recharge-regeneration-rate": 7.5,
+                "transduction-efficiency": 7.5,
+                "consumable-load-adaptivity": 7.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 7.5,
+              "subMetrics": {
+                "peak-burst-power": 8.5,
+                "penetration-deconstruction": 7.5,
+                "sustained-pressure-firepower": 7.0,
+                "authority-law-interference": 7.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 8.0,
+              "subMetrics": {
+                "activation-latency": 8.0,
+                "multithreading-parallel-control": 9.0,
+                "recovery-backlash-resilience": 7.5,
+                "interrupt-resistance-chain-tempo": 7.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 8.5,
+              "subMetrics": {
+                "effective-range-reach": 9.0,
+                "aoe-scale-domain-coverage": 8.0,
+                "trajectory-spatial-vector": 7.5,
+                "environmental-adaptation-alteration": 10.0
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 8.0,
+              "subMetrics": {
+                "ward-external-armor": 7.0,
+                "physical-somatic-tolerance": 8.5,
+                "regenerative-phase-shift-repair": 8.5,
+                "undying-system-purge": 8.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 8.5,
+              "subMetrics": {
+                "scouting-deconstruction": 9.0,
+                "stealth-countermeasures": 9.5,
+                "crowd-control-mind-erasure": 7.5,
+                "tactical-versatility-strategy": 8.0
+              }
+            }
+          }
+        },
+        "werewolf-priest": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 7.5,
+              "subMetrics": {
+                "core-energy-pool": 8.0,
+                "recharge-regeneration-rate": 7.5,
+                "transduction-efficiency": 7.5,
+                "consumable-load-adaptivity": 7.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 7.0,
+              "subMetrics": {
+                "peak-burst-power": 7.5,
+                "penetration-deconstruction": 7.0,
+                "sustained-pressure-firepower": 6.5,
+                "authority-law-interference": 7.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 7.5,
+              "subMetrics": {
+                "activation-latency": 7.5,
+                "multithreading-parallel-control": 8.0,
+                "recovery-backlash-resilience": 7.5,
+                "interrupt-resistance-chain-tempo": 7.0
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 9.0,
+              "subMetrics": {
+                "effective-range-reach": 9.0,
+                "aoe-scale-domain-coverage": 9.5,
+                "trajectory-spatial-vector": 7.5,
+                "environmental-adaptation-alteration": 10.0
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 7.5,
+              "subMetrics": {
+                "ward-external-armor": 6.5,
+                "physical-somatic-tolerance": 7.5,
+                "regenerative-phase-shift-repair": 8.0,
+                "undying-system-purge": 8.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 9.0,
+              "subMetrics": {
+                "scouting-deconstruction": 8.5,
+                "stealth-countermeasures": 9.0,
+                "crowd-control-mind-erasure": 10.0,
+                "tactical-versatility-strategy": 8.5
+              }
+            }
+          }
+        }
+      }
+    },
+    "gloomy-mire": {
+      "classes": {
+        "werewolf-beast": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 3.5,
+              "subMetrics": {
+                "core-energy-pool": 3.5,
+                "recharge-regeneration-rate": 3.5,
+                "transduction-efficiency": 3.0,
+                "consumable-load-adaptivity": 4.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 3.0,
+              "subMetrics": {
+                "peak-burst-power": 3.5,
+                "penetration-deconstruction": 3.0,
+                "sustained-pressure-firepower": 3.0,
+                "authority-law-interference": 2.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 3.5,
+              "subMetrics": {
+                "activation-latency": 3.5,
+                "multithreading-parallel-control": 3.0,
+                "recovery-backlash-resilience": 3.5,
+                "interrupt-resistance-chain-tempo": 4.0
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 3.5,
+              "subMetrics": {
+                "effective-range-reach": 3.0,
+                "aoe-scale-domain-coverage": 3.5,
+                "trajectory-spatial-vector": 3.0,
+                "environmental-adaptation-alteration": 4.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 4.0,
+              "subMetrics": {
+                "ward-external-armor": 3.0,
+                "physical-somatic-tolerance": 4.0,
+                "regenerative-phase-shift-repair": 4.5,
+                "undying-system-purge": 4.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 4.0,
+              "subMetrics": {
+                "scouting-deconstruction": 4.5,
+                "stealth-countermeasures": 4.5,
+                "crowd-control-mind-erasure": 4.5,
+                "tactical-versatility-strategy": 2.5
+              }
+            }
+          }
+        },
+        "werewolf-hunter": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 6.0,
+              "subMetrics": {
+                "core-energy-pool": 6.0,
+                "recharge-regeneration-rate": 6.0,
+                "transduction-efficiency": 6.0,
                 "consumable-load-adaptivity": 6.0
               }
             },
             "strike-quality-penetration": {
-              "value": 8.0,
+              "value": 5.5,
               "subMetrics": {
-                "peak-burst-power": 8.5,
-                "penetration-deconstruction": 7.0,
-                "sustained-pressure-firepower": 8.0,
-                "authority-law-interference": 8.5
+                "peak-burst-power": 6.0,
+                "penetration-deconstruction": 5.5,
+                "sustained-pressure-firepower": 5.5,
+                "authority-law-interference": 5.0
               }
             },
             "tempo-processing-load": {
-              "value": 8.5,
+              "value": 6.5,
               "subMetrics": {
-                "activation-latency": 9.0,
-                "multithreading-parallel-control": 9.0,
-                "recovery-backlash-resilience": 7.5,
-                "interrupt-resistance-chain-tempo": 8.5
+                "activation-latency": 6.5,
+                "multithreading-parallel-control": 7.0,
+                "recovery-backlash-resilience": 6.0,
+                "interrupt-resistance-chain-tempo": 6.5
               }
             },
             "spatial-boundary-vector-control": {
-              "value": 8.13,
+              "value": 6.5,
               "subMetrics": {
-                "effective-range-reach": 7.5,
-                "aoe-scale-domain-coverage": 8.5,
-                "trajectory-spatial-vector": 7.0,
-                "environmental-adaptation-alteration": 9.5
+                "effective-range-reach": 6.5,
+                "aoe-scale-domain-coverage": 6.5,
+                "trajectory-spatial-vector": 6.0,
+                "environmental-adaptation-alteration": 7.0
               }
             },
             "structural-hardiness-resilience": {
-              "value": 7.63,
+              "value": 6.0,
               "subMetrics": {
-                "ward-external-armor": 5.5,
-                "physical-somatic-tolerance": 9.0,
-                "regenerative-phase-shift-repair": 8.5,
-                "undying-system-purge": 7.5
+                "ward-external-armor": 5.0,
+                "physical-somatic-tolerance": 6.0,
+                "regenerative-phase-shift-repair": 7.0,
+                "undying-system-purge": 6.0
               }
             },
             "information-dominance-tactical-utility": {
-              "value": 8.75,
+              "value": 7.5,
               "subMetrics": {
                 "scouting-deconstruction": 8.0,
-                "stealth-countermeasures": 9.0,
+                "stealth-countermeasures": 7.5,
+                "crowd-control-mind-erasure": 8.0,
+                "tactical-versatility-strategy": 6.5
+              }
+            }
+          }
+        },
+        "werewolf-chieftain": {
+          "metrics": {
+            "energy-sustainability": {
+              "value": 7.5,
+              "subMetrics": {
+                "core-energy-pool": 7.5,
+                "recharge-regeneration-rate": 7.5,
+                "transduction-efficiency": 7.5,
+                "consumable-load-adaptivity": 7.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 7.0,
+              "subMetrics": {
+                "peak-burst-power": 7.0,
+                "penetration-deconstruction": 7.0,
+                "sustained-pressure-firepower": 7.5,
+                "authority-law-interference": 6.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 8.0,
+              "subMetrics": {
+                "activation-latency": 8.0,
+                "multithreading-parallel-control": 9.0,
+                "recovery-backlash-resilience": 7.5,
+                "interrupt-resistance-chain-tempo": 7.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 8.0,
+              "subMetrics": {
+                "effective-range-reach": 8.5,
+                "aoe-scale-domain-coverage": 8.5,
+                "trajectory-spatial-vector": 7.5,
+                "environmental-adaptation-alteration": 7.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 7.0,
+              "subMetrics": {
+                "ward-external-armor": 6.0,
+                "physical-somatic-tolerance": 7.0,
+                "regenerative-phase-shift-repair": 8.0,
+                "undying-system-purge": 7.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 9.0,
+              "subMetrics": {
+                "scouting-deconstruction": 9.5,
+                "stealth-countermeasures": 8.5,
                 "crowd-control-mind-erasure": 9.5,
                 "tactical-versatility-strategy": 8.5
               }
@@ -69,39 +415,298 @@
           }
         },
         "werewolf-priest": {
-          "metrics": {}
-        }
-      }
-    },
-    "gloomy-mire": {
-      "classes": {
-        "werewolf-beast": {
-          "metrics": {}
-        },
-        "werewolf-hunter": {
-          "metrics": {}
-        },
-        "werewolf-chieftain": {
-          "metrics": {}
-        },
-        "werewolf-priest": {
-          "metrics": {}
+          "metrics": {
+            "energy-sustainability": {
+              "value": 7.5,
+              "subMetrics": {
+                "core-energy-pool": 7.5,
+                "recharge-regeneration-rate": 7.5,
+                "transduction-efficiency": 7.5,
+                "consumable-load-adaptivity": 7.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 7.0,
+              "subMetrics": {
+                "peak-burst-power": 6.5,
+                "penetration-deconstruction": 7.0,
+                "sustained-pressure-firepower": 7.0,
+                "authority-law-interference": 7.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 7.5,
+              "subMetrics": {
+                "activation-latency": 7.5,
+                "multithreading-parallel-control": 8.5,
+                "recovery-backlash-resilience": 7.5,
+                "interrupt-resistance-chain-tempo": 6.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 8.5,
+              "subMetrics": {
+                "effective-range-reach": 8.5,
+                "aoe-scale-domain-coverage": 9.5,
+                "trajectory-spatial-vector": 8.0,
+                "environmental-adaptation-alteration": 8.0
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 7.0,
+              "subMetrics": {
+                "ward-external-armor": 6.0,
+                "physical-somatic-tolerance": 6.5,
+                "regenerative-phase-shift-repair": 8.0,
+                "undying-system-purge": 7.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 9.5,
+              "subMetrics": {
+                "scouting-deconstruction": 9.0,
+                "stealth-countermeasures": 9.0,
+                "crowd-control-mind-erasure": 10.0,
+                "tactical-versatility-strategy": 10.0
+              }
+            }
+          }
         }
       }
     },
     "crimson-wasteland": {
       "classes": {
         "werewolf-beast": {
-          "metrics": {}
+          "metrics": {
+            "energy-sustainability": {
+              "value": 4.0,
+              "subMetrics": {
+                "core-energy-pool": 4.0,
+                "recharge-regeneration-rate": 4.0,
+                "transduction-efficiency": 3.5,
+                "consumable-load-adaptivity": 4.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 4.5,
+              "subMetrics": {
+                "peak-burst-power": 5.5,
+                "penetration-deconstruction": 4.0,
+                "sustained-pressure-firepower": 5.0,
+                "authority-law-interference": 3.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 3.5,
+              "subMetrics": {
+                "activation-latency": 4.0,
+                "multithreading-parallel-control": 2.0,
+                "recovery-backlash-resilience": 3.0,
+                "interrupt-resistance-chain-tempo": 5.0
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 3.5,
+              "subMetrics": {
+                "effective-range-reach": 3.0,
+                "aoe-scale-domain-coverage": 4.0,
+                "trajectory-spatial-vector": 3.0,
+                "environmental-adaptation-alteration": 4.0
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 5.5,
+              "subMetrics": {
+                "ward-external-armor": 4.5,
+                "physical-somatic-tolerance": 6.5,
+                "regenerative-phase-shift-repair": 5.5,
+                "undying-system-purge": 5.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 2.5,
+              "subMetrics": {
+                "scouting-deconstruction": 2.5,
+                "stealth-countermeasures": 1.5,
+                "crowd-control-mind-erasure": 3.5,
+                "tactical-versatility-strategy": 2.5
+              }
+            }
+          }
         },
         "werewolf-hunter": {
-          "metrics": {}
+          "metrics": {
+            "energy-sustainability": {
+              "value": 6.5,
+              "subMetrics": {
+                "core-energy-pool": 6.5,
+                "recharge-regeneration-rate": 6.5,
+                "transduction-efficiency": 6.5,
+                "consumable-load-adaptivity": 6.5
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 7.0,
+              "subMetrics": {
+                "peak-burst-power": 8.0,
+                "penetration-deconstruction": 6.5,
+                "sustained-pressure-firepower": 7.5,
+                "authority-law-interference": 6.0
+              }
+            },
+            "tempo-processing-load": {
+              "value": 6.0,
+              "subMetrics": {
+                "activation-latency": 6.5,
+                "multithreading-parallel-control": 5.5,
+                "recovery-backlash-resilience": 5.5,
+                "interrupt-resistance-chain-tempo": 6.5
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 6.0,
+              "subMetrics": {
+                "effective-range-reach": 5.5,
+                "aoe-scale-domain-coverage": 6.5,
+                "trajectory-spatial-vector": 5.5,
+                "environmental-adaptation-alteration": 6.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 8.0,
+              "subMetrics": {
+                "ward-external-armor": 7.0,
+                "physical-somatic-tolerance": 9.0,
+                "regenerative-phase-shift-repair": 8.0,
+                "undying-system-purge": 8.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 5.5,
+              "subMetrics": {
+                "scouting-deconstruction": 5.5,
+                "stealth-countermeasures": 4.0,
+                "crowd-control-mind-erasure": 7.0,
+                "tactical-versatility-strategy": 5.5
+              }
+            }
+          }
         },
         "werewolf-chieftain": {
-          "metrics": {}
+          "metrics": {
+            "energy-sustainability": {
+              "value": 8.0,
+              "subMetrics": {
+                "core-energy-pool": 8.0,
+                "recharge-regeneration-rate": 8.0,
+                "transduction-efficiency": 8.0,
+                "consumable-load-adaptivity": 8.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 8.5,
+              "subMetrics": {
+                "peak-burst-power": 9.5,
+                "penetration-deconstruction": 8.0,
+                "sustained-pressure-firepower": 9.0,
+                "authority-law-interference": 7.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 7.5,
+              "subMetrics": {
+                "activation-latency": 7.5,
+                "multithreading-parallel-control": 8.0,
+                "recovery-backlash-resilience": 7.0,
+                "interrupt-resistance-chain-tempo": 8.0
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 7.5,
+              "subMetrics": {
+                "effective-range-reach": 7.0,
+                "aoe-scale-domain-coverage": 8.5,
+                "trajectory-spatial-vector": 7.0,
+                "environmental-adaptation-alteration": 7.5
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 9.0,
+              "subMetrics": {
+                "ward-external-armor": 8.0,
+                "physical-somatic-tolerance": 10.0,
+                "regenerative-phase-shift-repair": 9.0,
+                "undying-system-purge": 9.0
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 7.0,
+              "subMetrics": {
+                "scouting-deconstruction": 7.0,
+                "stealth-countermeasures": 5.5,
+                "crowd-control-mind-erasure": 8.5,
+                "tactical-versatility-strategy": 7.0
+              }
+            }
+          }
         },
         "werewolf-priest": {
-          "metrics": {}
+          "metrics": {
+            "energy-sustainability": {
+              "value": 8.0,
+              "subMetrics": {
+                "core-energy-pool": 8.0,
+                "recharge-regeneration-rate": 8.0,
+                "transduction-efficiency": 8.0,
+                "consumable-load-adaptivity": 8.0
+              }
+            },
+            "strike-quality-penetration": {
+              "value": 8.0,
+              "subMetrics": {
+                "peak-burst-power": 8.5,
+                "penetration-deconstruction": 7.5,
+                "sustained-pressure-firepower": 8.5,
+                "authority-law-interference": 7.5
+              }
+            },
+            "tempo-processing-load": {
+              "value": 7.0,
+              "subMetrics": {
+                "activation-latency": 7.0,
+                "multithreading-parallel-control": 7.5,
+                "recovery-backlash-resilience": 6.5,
+                "interrupt-resistance-chain-tempo": 7.0
+              }
+            },
+            "spatial-boundary-vector-control": {
+              "value": 8.0,
+              "subMetrics": {
+                "effective-range-reach": 7.5,
+                "aoe-scale-domain-coverage": 9.0,
+                "trajectory-spatial-vector": 7.5,
+                "environmental-adaptation-alteration": 8.0
+              }
+            },
+            "structural-hardiness-resilience": {
+              "value": 8.5,
+              "subMetrics": {
+                "ward-external-armor": 7.5,
+                "physical-somatic-tolerance": 9.0,
+                "regenerative-phase-shift-repair": 9.0,
+                "undying-system-purge": 8.5
+              }
+            },
+            "information-dominance-tactical-utility": {
+              "value": 8.0,
+              "subMetrics": {
+                "scouting-deconstruction": 7.5,
+                "stealth-countermeasures": 6.5,
+                "crowd-control-mind-erasure": 9.5,
+                "tactical-versatility-strategy": 8.5
+              }
+            }
+          }
         }
       }
     }
