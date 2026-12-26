@@ -28,14 +28,14 @@
         ✅ can compare with different factions's different baranch's differen classes
         ✅ compare with up to three selector cards instead of a large set of buttons
     ✅ 3d : Three.js or  p5.js or 純原生 Canvas / WebGL
+        - find a way to make 3d comparison easyer, may be mix the color of overlap sections e.g. wearwolf is red and mage is blue overlap part is purpel
         ✅ radar
             ✅ multipuls radar(from same faction and branch, just different calss)
             ✅ distence between each "class" is determin by the hight value
             ✅ connect and became a 3d object
             ✅ 主指標與次級指標：2D 雷達圖已經有「主指標收合」、「單一主指標子指標」與「展開全部子指標」三種視圖，3D 也能沿用同一套 getVisibleMetrics 與分數計算規則。
-        - controller
+        ✅ controller
             ✅ MVP : simple toggle to enabel 3d mode
-            - close the editor
             ✅ different controls-deck , i think the way to select what to disply on 3d mode is by control-dect, when change to 3d mod, the class list will be disable .
             ✅ move around
             ✅ roate view
@@ -111,15 +111,21 @@
                 - 整包覆蓋
                 - 同步與重繪：寫入 localStorage（radar-workspace）並清理或驗證過期的使用者狀態（如 radar_widget_state_v4 中的無效 activeProfiles / editingProfileKey）後，更新介面與標題（含 systemConfig.title）。
                 - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
-allow user to drag to adjust the size of eahc window/card
+- allow user to drag to adjust the size of eahc window/card
+- setting page
+    - title
+    - limits
+    
 
 # Bugs
-change branch card dont trigger "unsave change" and woulnt enable save button
+change branch card dont trigger "unsave change" and woulnt enable save button and cant save
+3d mode dont have a light mode background
+only export metrics.json correctly and 2 empty folder "factions" and "scores", files too lage takes too long to download and connectionlost.
 
 # Road Map
 allow user to drag to adjust the size of eahc window/card
 3d mode dont have a light mode background
-fid a way to make 3d comparison easyer, may be mix the color of overlap sections e.g. wearwolf is red and mage is blue overlap part is purpel
+find a way to make 3d comparison easyer, may be mix the color of overlap sections e.g. wearwolf is red and mage is blue overlap part is purpel
 create mortal_human 凡人 faction
 determin "height"
 
