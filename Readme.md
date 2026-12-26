@@ -118,6 +118,7 @@ change branch card dont trigger "unsave change" and woulnt enable save button
 
 # Road Map
 allow user to drag to adjust the size of eahc window/card
+3d mode dont have a light mode background
 fid a way to make 3d comparison easyer, may be mix the color of overlap sections e.g. wearwolf is red and mage is blue overlap part is purpel
 create mortal_human 凡人 faction
 determin "height"

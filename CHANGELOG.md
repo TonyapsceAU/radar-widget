@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.3.2
+blood score fill
+
+## v4.2.3.1
+factions corrections and mage score fill
+
 ## v4.2.3 
 waitForChart Cleanup
 
