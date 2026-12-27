@@ -8,6 +8,7 @@ let currentData = null;
 let currentState = null;
 let autoRotate = false;
 let showLabels = false;
+let hoverPosition = null;
 
 export function setRadar3DLabelsVisible(visible) {
   showLabels = Boolean(visible);
@@ -215,7 +216,9 @@ function buildTowers(data, state, colors) {
         return {
           x: towerOffsetX + Math.cos(angle) * radius,
           z: Math.sin(angle) * radius,
-          y: yCoord
+          y: yCoord,
+          metric,
+          score
         };
       });
 
@@ -320,6 +323,95 @@ function drawFloorRadar(ctx, metrics, sourceMetrics, centerX, centerY, scale, fl
   ctx.restore();
 }
 
+function drawHoveredNode(ctx, nodes, centerX, centerY, scale, floorY, colors, darkTheme, canvasWidth, canvasHeight) {
+  if (!hoverPosition || !nodes.length) return;
+
+  let closest = null;
+  let closestDistance = 16;
+  nodes.forEach((node) => {
+    const dx = node.projected.sx - hoverPosition.x;
+    const dy = node.projected.sy - hoverPosition.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < closestDistance) {
+      closest = node;
+      closestDistance = distance;
+    }
+  });
+  if (!closest) return;
+
+  const floorPoint = projectPoint(closest.point.x, floorY, closest.point.z, centerX, centerY, scale);
+  const color = closest.towerColor;
+  const pointRadius = 5;
+
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(closest.projected.sx, closest.projected.sy);
+  ctx.lineTo(floorPoint.sx, floorPoint.sy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = colors.background;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(floorPoint.sx, floorPoint.sy, pointRadius + 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(closest.projected.sx, closest.projected.sy, pointRadius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = colors.background;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const metricName = closest.point.metric.name || 'Metric';
+  const formattedScore = Number.isFinite(closest.point.score)
+    ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(closest.point.score)
+    : '—';
+  const scoreText = `${formattedScore} / ${closest.scoreMax}`;
+  const contextText = `${closest.towerLabel} · ${closest.layerName}`;
+  ctx.font = '12px sans-serif';
+  ctx.textBaseline = 'alphabetic';
+  const labelWidth = Math.max(ctx.measureText(metricName).width, ctx.measureText(contextText).width);
+  const valueWidth = ctx.measureText(scoreText).width;
+  const boxWidth = Math.max(labelWidth + valueWidth + 34, 190);
+  const boxHeight = 54;
+  let boxX = closest.projected.sx + 14;
+  let boxY = closest.projected.sy - boxHeight - 12;
+  if (boxX + boxWidth > canvasWidth - 8) boxX = closest.projected.sx - boxWidth - 14;
+  if (boxY < 8) boxY = closest.projected.sy + 14;
+  boxX = Math.max(8, Math.min(canvasWidth - boxWidth - 8, boxX));
+  boxY = Math.max(8, Math.min(canvasHeight - boxHeight - 8, boxY));
+
+  ctx.fillStyle = darkTheme ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.96)';
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 9);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = darkTheme ? '#f8fafc' : '#0f172a';
+  ctx.font = '600 12px sans-serif';
+  ctx.fillText(metricName, boxX + 10, boxY + 17);
+  ctx.fillStyle = colors.muted;
+  ctx.font = '10px sans-serif';
+  ctx.fillText(contextText, boxX + 10, boxY + 37, boxWidth - 76);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = color;
+  ctx.font = '600 12px sans-serif';
+  ctx.fillText(scoreText, boxX + boxWidth - 10, boxY + 17);
+  ctx.restore();
+}
+
 function drawFrame() {
   if (!canvasEl || !currentData || !currentState) return;
 
@@ -385,6 +477,7 @@ function drawFrame() {
   const scale = baseScale * Math.max(0.25, fitRatio);
   const centerX = w / 2 - ((minPx + maxPx) / 2) * (scale / baseScale);
   const centerY = h / 2 - ((minPy + maxPy) / 2) * (scale / baseScale);
+  const hoverNodes = [];
 
   // 2. Draw each tower on the shared center axis
   const darkTheme = isDarkTheme();
@@ -427,6 +520,16 @@ function drawFrame() {
         const projected = layer.points3D.map((pt) =>
             projectPoint(pt.x, pt.y, pt.z, centerX, centerY, scale)
         );
+        layer.points3D.forEach((point, pointIndex) => {
+          hoverNodes.push({
+            point,
+            projected: projected[pointIndex],
+            towerColor,
+            towerLabel: tower.label,
+            layerName: layer.name,
+            scoreMax
+          });
+        });
 
         ctx.beginPath();
         projected.forEach((pt, idxPt) => {
@@ -485,6 +588,8 @@ function drawFrame() {
     });
   });
 
+  drawHoveredNode(ctx, hoverNodes, centerX, centerY, scale, floorY, colors, darkTheme, w, h);
+
   const summaryLines = [
     '3D 模式',
     ...towers.map((t, i) => `塔 ${i + 1}: ${t.label}`),
@@ -535,10 +640,19 @@ export function mountRadar3D(targetContainer, data, state) {
   containerEl.appendChild(canvasEl);
 
   canvasEl.addEventListener('pointerdown', (e) => {
+    hoverPosition = null;
     viewAngle.dragging = true;
     viewAngle.lastX = e.clientX;
     viewAngle.lastY = e.clientY;
     canvasEl.style.cursor = 'grabbing';
+  });
+  canvasEl.addEventListener('pointermove', (event) => {
+    if (viewAngle.dragging) return;
+    const rect = canvasEl.getBoundingClientRect();
+    hoverPosition = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  });
+  canvasEl.addEventListener('pointerleave', () => {
+    hoverPosition = null;
   });
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
@@ -577,6 +691,7 @@ export function unmountRadar3D() {
   if (containerEl) {
     containerEl.innerHTML = '';
   }
+  hoverPosition = null;
   canvasEl = null;
   containerEl = null;
 }
