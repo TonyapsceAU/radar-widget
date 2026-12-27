@@ -43,7 +43,7 @@ function parseCssColor(color) {
 }
 
 function isDarkTheme() {
-  const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface-dim').trim();
   const rgb = parseCssColor(bg);
   if (!rgb) return true;
   const luminance = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
@@ -81,6 +81,7 @@ function getThemeColors() {
     text: cs.getPropertyValue('--on-surface').trim() || '#e2e8f0',
     muted: cs.getPropertyValue('--on-surface-variant').trim() || '#94a3b8',
     grid: cs.getPropertyValue('--stroke-default').trim() || 'rgba(148, 163, 184, 0.25)',
+    background: cs.getPropertyValue('--surface-dim').trim() || '#f2f0f0',
     series: series.length ? series : ['#2575fc', '#5b6e9e', '#228a49']
   };
 }
@@ -257,13 +258,13 @@ function drawFrame() {
   }
 
   const ctx = canvasEl.getContext('2d');
+  const colors = getThemeColors();
   ctx.save();
   ctx.scale(dpr, dpr);
 
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.fillStyle = colors.background;
   ctx.fillRect(0, 0, w, h);
 
-  const colors = getThemeColors();
   const metrics = getVisibleMetrics(currentData, currentState);
   const towers = buildTowers(currentData, currentState, colors);
 
@@ -425,6 +426,8 @@ function drawFrame() {
   });
   ctx.restore();
 
+  // Restore the per-frame DPR transform; otherwise it compounds every animation frame.
+  ctx.restore();
 
   animFrameId = requestAnimationFrame(drawFrame);
 }
