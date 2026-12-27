@@ -1,17 +1,3 @@
-@media (max-width: 900px) {
-  .profile-slot-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .editor-panel {
-    max-height: 520px;
-  }
-
-  .dashboard-layout.is-expanded .editor-panel {
-    max-height: 640px;
-  }
-}
-
 @media (max-width: 600px) {
   .radar-header {
     flex-direction: column;

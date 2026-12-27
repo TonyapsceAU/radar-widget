@@ -18,6 +18,7 @@ import { renderChartNavigation, renderControls, renderTacticalBanner } from './c
 import { renderEditor } from './editor/editorPanel.js';
 import {initializeTheme,toggleTheme} from './core/theme.js';
 import { syncState } from './core/stateManager.js';
+import { initializeResizeHandles } from './core/resize.js';
 import { mountRadar3D, updateRadar3D, unmountRadar3D, setRadar3DLabelsVisible } from './chart/radar3dPrototype.js';
 
 let themePreference = initializeTheme();
@@ -712,6 +713,7 @@ function waitForChart(data, state, tries = 100) {
       renderControls(data, state, handlers);
       renderChartNavigation(data, state, returnToOverview);
       renderEditor(data, state, handlers);
+      initializeResizeHandles();
     })
     .catch((error) => showErrorFallback('無法初始化雷達圖，請重新整理頁面。', error));
 }

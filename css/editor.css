@@ -9,7 +9,8 @@
 
 .editor-panel {
   min-width: 0;
-  max-height: clamp(340px, 52vw, 520px);
+  height: var(--chart-canvas-height, clamp(340px, 52vw, 520px));
+  min-height: 300px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -69,7 +70,7 @@
  * ============================================================ */
 
 .dashboard-layout.is-expanded .editor-panel {
-  max-height: clamp(520px, 72vw, 760px);
+  height: var(--chart-canvas-height, clamp(520px, 72vw, 760px));
 }
 
 .editor-button {

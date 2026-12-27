@@ -84,6 +84,7 @@
  * Displays contextual metric descriptions and node details.
  * ============================================================ */
 .tactical-panel {
+  position: relative;
   background: var(--surface-dim);
   border-radius: var(--lumi-sys-shape--large);
   padding: var(--lumi-sys-spacing--m) var(--lumi-sys-spacing--l);

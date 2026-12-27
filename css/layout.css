@@ -57,5 +57,5 @@
 }
 
 .dashboard-layout.is-editor-open {
-  grid-template-columns: minmax(0, 1fr) minmax(240px, min(360px, 38vw));
+  grid-template-columns: minmax(0, var(--chart-column-width, 1fr)) minmax(240px, 1fr);
 }
