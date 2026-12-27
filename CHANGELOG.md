@@ -1,7 +1,13 @@
 # Changelog
 
+## v4.3.1
+resixzer ui
+
 ## v4.3.0
 allow user to drag to adjust the size of eahc window/card
+
+## v4.2.5
+3d mode loght mode backgroing
 
 ## v4.2.4
 change branch card dont trigger "unsave change" and woulnt enable save button and cant save

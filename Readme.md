@@ -121,7 +121,6 @@
 only export metrics.json correctly and 2 empty folder "factions" and "scores", files too lage takes too long to download and connectionlost.
 
 # Road Map
-3d mode dont have a light mode background
 find a way to make 3d comparison easyer, may be mix the color of overlap sections e.g. wearwolf is red and mage is blue overlap part is purpel
 create mortal_human 凡人 faction
 determin "height"

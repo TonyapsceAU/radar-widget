@@ -25,42 +25,73 @@
 .resize-handle {
   position: absolute;
   z-index: 20;
-  right: 3px;
-  bottom: 3px;
-  width: 20px;
-  height: 20px;
+  right: 0;
+  bottom: 0;
+  width: 42px;
+  height: 42px;
   padding: 0;
-  border: 1px solid var(--stroke-default);
-  border-radius: 6px;
-  background: var(--surface-bright);
+  border: 0;
+  border-radius: 0 0 var(--lumi-sys-shape--large-max) 0;
+  background: transparent;
   cursor: nwse-resize;
   touch-action: none;
-  opacity: 0.72;
+  transition: background-color 150ms ease, filter 150ms ease;
 }
 
-.resize-handle::before,
+.resize-handle::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 38px;
+  height: 38px;
+  border-bottom-right-radius: var(--lumi-sys-shape--large-max);
+  background: linear-gradient(135deg, transparent 49%, var(--surface-bright) 50%);
+  content: '';
+  transition: width 150ms ease, height 150ms ease, filter 150ms ease;
+}
+
 .resize-handle::after {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  width: 8px;
-  height: 1px;
-  background: var(--on-surface-variant);
-  content: '';
-  transform: rotate(-45deg);
-}
-
-.resize-handle::after {
-  right: 4px;
+  right: 7px;
   bottom: 7px;
-  width: 5px;
+  width: 12px;
+  height: 12px;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    var(--on-surface-variant) 3px 4px,
+    transparent 4px 7px
+  );
+  content: '';
+  opacity: 0.9;
 }
 
 .resize-handle:hover,
 .resize-handle:focus-visible {
-  opacity: 1;
-  border-color: var(--primary);
-  outline: 2px solid color-mix(in srgb, var(--primary), transparent 65%);
+  background: color-mix(in srgb, var(--primary), transparent 92%);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--primary), transparent 55%));
+  outline: none;
+}
+
+.resize-handle:hover::before,
+.resize-handle:focus-visible::before {
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--primary), transparent 55%));
+}
+
+.resize-handle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -3px;
+}
+
+.resize-handle:active::after {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    var(--primary) 3px 4px,
+    transparent 4px 7px
+  );
 }
 
 .widget-viewport.is-expanded {
