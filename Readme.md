@@ -34,6 +34,9 @@
             ✅ distence between each "class" is determin by the hight value
             ✅ connect and became a 3d object
             ✅ 主指標與次級指標：2D 雷達圖已經有「主指標收合」、「單一主指標子指標」與「展開全部子指標」三種視圖，3D 也能沿用同一套 getVisibleMetrics 與分數計算規則。
+            ✅ radar flooring 
+            - when user point at a note , display the labe and the value
+                - the node pointing at will projet to the flooor
         ✅ controller
             ✅ MVP : simple toggle to enabel 3d mode
             ✅ different controls-deck , i think the way to select what to disply on 3d mode is by control-dect, when change to 3d mod, the class list will be disable .

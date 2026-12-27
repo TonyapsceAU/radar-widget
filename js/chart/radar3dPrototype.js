@@ -76,12 +76,16 @@ function getThemeColors() {
   const series = Array.from({ length: 10 }, (_, index) =>
     cs.getPropertyValue(`--chart-${index + 1}`).trim()
   ).filter(Boolean);
+  const metricGroups = Array.from({ length: 6 }, (_, index) =>
+    cs.getPropertyValue(`--metric-group-${index + 1}`).trim()
+  ).filter(Boolean);
 
   return {
     text: cs.getPropertyValue('--on-surface').trim() || '#e2e8f0',
     muted: cs.getPropertyValue('--on-surface-variant').trim() || '#94a3b8',
     grid: cs.getPropertyValue('--stroke-default').trim() || 'rgba(148, 163, 184, 0.25)',
     background: cs.getPropertyValue('--surface-dim').trim() || '#f2f0f0',
+    metricGroups: metricGroups.length ? metricGroups : ['#0369a1', '#b45309', '#047857', '#be123c', '#6d28d9', '#be185d'],
     series: series.length ? series : ['#2575fc', '#5b6e9e', '#228a49']
   };
 }
@@ -240,6 +244,81 @@ function buildTowers(data, state, colors) {
   });
 }
 
+function drawFloorRadar(ctx, metrics, sourceMetrics, centerX, centerY, scale, floorY, colors, darkTheme, scoreMax) {
+  if (!metrics.length) return;
+
+  const maxRadius = 1.4;
+  const ringCount = 5;
+  const axisPoints = metrics.map((metric, index) => {
+    const angle = -Math.PI / 2 + (index / metrics.length) * Math.PI * 2;
+    return {
+      metric,
+      angle,
+      x: Math.cos(angle),
+      z: Math.sin(angle)
+    };
+  });
+
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.font = '11px sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.strokeStyle = colors.grid;
+  ctx.fillStyle = colors.muted;
+
+  // Concentric score rings laid on the ground plane make the tower shapes readable as radar values.
+  for (let ring = 1; ring <= ringCount; ring += 1) {
+    const radius = (ring / ringCount) * maxRadius;
+    const ringPoints = axisPoints.map(({ x, z }) =>
+      projectPoint(x * radius, floorY, z * radius, centerX, centerY, scale)
+    );
+    ctx.beginPath();
+    ringPoints.forEach((point, index) => {
+      if (index === 0) ctx.moveTo(point.sx, point.sy);
+      else ctx.lineTo(point.sx, point.sy);
+    });
+    ctx.closePath();
+    ctx.globalAlpha = ring === ringCount ? 0.62 : 0.34;
+    ctx.stroke();
+
+    const score = (scoreMax * ring) / ringCount;
+    const scorePoint = projectPoint(-0.035, floorY, -radius, centerX, centerY, scale);
+    ctx.globalAlpha = 0.9;
+    ctx.textAlign = 'right';
+    ctx.fillText(Number.isInteger(score) ? String(score) : score.toFixed(1), scorePoint.sx - 3, scorePoint.sy - 2);
+  }
+
+  axisPoints.forEach(({ metric, x, z }) => {
+    const sourceMetricId = metric.parentMetricId || metric.id;
+    const metricIndex = sourceMetrics.findIndex((sourceMetric) => sourceMetric.id === sourceMetricId);
+    const metricColor = metricIndex >= 0
+      ? colors.metricGroups[metricIndex % colors.metricGroups.length]
+      : (darkTheme ? '#e2e8f0' : '#334155');
+    const end = projectPoint(x * maxRadius, floorY, z * maxRadius, centerX, centerY, scale);
+    const labelPoint = projectPoint(x * 1.72, floorY, z * 1.72, centerX, centerY, scale);
+    const origin = projectPoint(0, floorY, 0, centerX, centerY, scale);
+
+    ctx.strokeStyle = metricColor;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(origin.sx, origin.sy);
+    ctx.lineTo(end.sx, end.sy);
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+    ctx.textAlign = Math.abs(x) < 0.2 ? 'center' : x > 0 ? 'left' : 'right';
+    ctx.fillStyle = metricColor;
+    ctx.fillText(metric.name || '', labelPoint.sx, labelPoint.sy);
+  });
+
+  ctx.globalAlpha = 0.85;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = darkTheme ? '#cbd5e1' : '#475569';
+  const scaleLabelPoint = projectPoint(0.06, floorY, -maxRadius * 0.72, centerX, centerY, scale);
+  ctx.fillText(`分數 / ${scoreMax}`, scaleLabelPoint.sx + 4, scaleLabelPoint.sy - 5);
+  ctx.restore();
+}
+
 function drawFrame() {
   if (!canvasEl || !currentData || !currentState) return;
 
@@ -267,6 +346,8 @@ function drawFrame() {
 
   const metrics = getVisibleMetrics(currentData, currentState);
   const towers = buildTowers(currentData, currentState, colors);
+  const scoreMax = currentData.systemConfig?.limits?.scoreMax || 10;
+  const floorY = towers.length ? Math.min(...towers.map((tower) => tower.minY)) - 0.3 : -0.3;
 
   // 1. Bounding box across all towers for auto-fit & centering
   const baseScale = Math.min(w, h) * 0.25;
@@ -281,6 +362,10 @@ function drawFrame() {
         rawPts.push(projectPoint(pt.x, pt.y, pt.z, 0, 0, baseScale));
       });
     });
+  });
+  metrics.forEach((metric, index) => {
+    const angle = -Math.PI / 2 + (index / Math.max(1, metrics.length)) * Math.PI * 2;
+    rawPts.push(projectPoint(Math.cos(angle) * 1.72, floorY, Math.sin(angle) * 1.72, 0, 0, baseScale));
   });
 
   let minPx = Infinity, maxPx = -Infinity, minPy = Infinity, maxPy = -Infinity;
@@ -302,6 +387,7 @@ function drawFrame() {
 
   // 2. Draw each tower on the shared center axis
   const darkTheme = isDarkTheme();
+  drawFloorRadar(ctx, metrics, currentData.metrics, centerX, centerY, scale, floorY, colors, darkTheme, scoreMax);
   towers.forEach((tower) => {
     const { layers, towerColor, towerOffsetX, towerIndex, towerCount, minY, maxY } = tower;
     // Fan labels left/right horizontally so overlapping towers keep their labels separated.
