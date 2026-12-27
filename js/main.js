@@ -391,6 +391,34 @@ function waitForChart(data, state, tries = 100) {
           state.activeBranchId = null;
           commitDirtyChange();
         },
+        onUpdateBranchField(branchId, field, value) {
+          const faction = data.factions.find((item) => item.definition.id === state.activeFactionId);
+          const branches = faction?.definition.branches || [];
+          const target = branches.find((item) => item.id === branchId);
+          if (!target) return;
+
+          if (field === 'id') {
+            if (value === branchId) return;
+            if (branches.some((item) => item.id === value)) {
+              alert(`分支 ID「${value}」已存在。`);
+              handleStateChange();
+              return;
+            }
+            target.id = value;
+            renameMapKey(faction.scores?.branches, branchId, value);
+            state.activeProfiles.forEach((profile) => {
+              if (profile.factionId === faction.definition.id && profile.branchId === branchId) {
+                profile.branchId = value;
+              }
+            });
+            if (state.activeBranchId === branchId) state.activeBranchId = value;
+            commitDirtyChange();
+            return;
+          }
+
+          target[field] = value;
+          commitDirtyChange({ renderEditor: false });
+        },
         onAddClass() {
           const faction = data.factions.find((item) => item.definition.id === state.activeFactionId);
           if (!faction) return;

@@ -118,7 +118,6 @@
     
 
 # Bugs
-change branch card dont trigger "unsave change" and woulnt enable save button and cant save
 3d mode dont have a light mode background
 only export metrics.json correctly and 2 empty folder "factions" and "scores", files too lage takes too long to download and connectionlost.
 

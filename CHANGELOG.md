@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.2.4
+change branch card dont trigger "unsave change" and woulnt enable save button and cant save
+
 ## v4.2.3.5
 alchemy fill
 
