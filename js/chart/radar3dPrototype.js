@@ -295,7 +295,8 @@ function drawFloorRadar(ctx, metrics, sourceMetrics, centerX, centerY, scale, fl
       ? colors.metricGroups[metricIndex % colors.metricGroups.length]
       : (darkTheme ? '#e2e8f0' : '#334155');
     const end = projectPoint(x * maxRadius, floorY, z * maxRadius, centerX, centerY, scale);
-    const labelPoint = projectPoint(x * 1.72, floorY, z * 1.72, centerX, centerY, scale);
+    const dist = 2;
+    const labelPoint = projectPoint(x * dist, floorY, z * dist, centerX, centerY, scale);
     const origin = projectPoint(0, floorY, 0, centerX, centerY, scale);
 
     ctx.strokeStyle = metricColor;
@@ -306,7 +307,7 @@ function drawFloorRadar(ctx, metrics, sourceMetrics, centerX, centerY, scale, fl
     ctx.stroke();
 
     ctx.globalAlpha = 1;
-    ctx.textAlign = Math.abs(x) < 0.2 ? 'center' : x > 0 ? 'left' : 'right';
+    ctx.textAlign = 'center';
     ctx.fillStyle = metricColor;
     ctx.fillText(metric.name || '', labelPoint.sx, labelPoint.sy);
   });
@@ -315,7 +316,7 @@ function drawFloorRadar(ctx, metrics, sourceMetrics, centerX, centerY, scale, fl
   ctx.textAlign = 'left';
   ctx.fillStyle = darkTheme ? '#cbd5e1' : '#475569';
   const scaleLabelPoint = projectPoint(0.06, floorY, -maxRadius * 0.72, centerX, centerY, scale);
-  ctx.fillText(`分數 / ${scoreMax}`, scaleLabelPoint.sx + 4, scaleLabelPoint.sy - 5);
+  //tx.fillText(`分數 / ${scoreMax}`, scaleLabelPoint.sx + 4, scaleLabelPoint.sy - 5);
   ctx.restore();
 }
 
