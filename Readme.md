@@ -111,10 +111,10 @@
                 - 整包覆蓋
                 - 同步與重繪：寫入 localStorage（radar-workspace）並清理或驗證過期的使用者狀態（如 radar_widget_state_v4 中的無效 activeProfiles / editingProfileKey）後，更新介面與標題（含 systemConfig.title）。
                 - 操作回饋：完成後顯示簡要摘要（例如匯入了幾個體系、指標或哪幾個檔案），並順手收起 ⋯ 選單。
-- allow user to drag to adjust the size of eahc window/card
-- setting page
-    - title
-    - limits
+✅ allow user to drag to adjust the size of eahc window/card
+✅ setting page
+    ✅ title
+    ✅ limits
     
 
 # Bugs

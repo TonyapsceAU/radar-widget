@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.4.0
+setting page
+
 ## v4.3.1
 resixzer ui
 

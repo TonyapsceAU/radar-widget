@@ -32,6 +32,145 @@
   display: none;
 }
 
+.settings-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-width: 620px;
+  max-height: min(84vh, 760px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--stroke-default);
+  border-radius: 20px;
+  background: var(--surface-bright);
+  color: var(--on-surface);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+}
+
+.settings-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+.settings-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings-dialog-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.settings-dialog-header p {
+  margin: 5px 0 0;
+  color: var(--on-surface-variant);
+  font-size: 13px;
+}
+
+.settings-close {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 10px;
+  background: var(--surface-dim);
+  color: var(--on-surface-variant);
+  font: 24px/1 var(--ff-sans);
+  cursor: pointer;
+}
+
+.settings-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.settings-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 9px;
+  background: var(--surface-dim);
+  color: var(--on-surface);
+  font: 400 14px/1.4 var(--ff-sans);
+}
+
+.settings-field input:focus-visible {
+  border-color: var(--primary);
+}
+
+.settings-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 14px;
+}
+
+.settings-limits legend {
+  padding: 0 7px;
+  color: var(--on-surface);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-error {
+  margin: -8px 0 0;
+  color: #b3261e;
+  font-size: 13px;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.settings-actions button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--stroke-default);
+  border-radius: 9px;
+  background: var(--surface-dim);
+  color: var(--on-surface);
+  font: 500 13px/1.2 var(--ff-sans);
+  cursor: pointer;
+}
+
+.settings-actions .settings-save {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface-bright);
+}
+
+@media (max-width: 520px) {
+  .settings-form {
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .settings-limits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+}
+
 /* ============================================================
  * GLOBAL ACTION BUTTONS
  * Shared top-level actions displayed in the radar card header.

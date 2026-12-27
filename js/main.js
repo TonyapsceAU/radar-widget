@@ -423,7 +423,12 @@ function waitForChart(data, state, tries = 100) {
         onAddClass() {
           const faction = data.factions.find((item) => item.definition.id === state.activeFactionId);
           if (!faction) return;
-          const newClass = { id: `class-${Date.now()}`, name: '新階位', height: 1, desc: '' };
+          const newClass = {
+            id: `class-${Date.now()}`,
+            name: '新階位',
+            height: data.systemConfig.limits.classHeightMin ?? 1,
+            desc: ''
+          };
           faction.definition.classes = [...(faction.definition.classes || []), newClass];
           faction.scores ??= { version: 1, factionId: faction.definition.id, branches: {} };
           faction.scores.branches ??= {};
@@ -706,6 +711,86 @@ function waitForChart(data, state, tries = 100) {
         ensureLatestWorkspaceSaved(data, state, handlers);
         exportRadarCanvasPdf('radar-chart.pdf');
         closeAppMenu();
+      });
+
+      const settingsDialog = document.getElementById('settingsDialog');
+      const settingsForm = document.getElementById('settingsForm');
+      const settingsError = document.getElementById('settingsError');
+      const settingLimitNames = [
+        'maxSelectedProfiles',
+        'minActiveMetrics',
+        'scoreMin',
+        'scoreMax',
+        'scoreStep',
+        'classHeightMin',
+        'classHeightMax',
+        'classHeightStep'
+      ];
+
+      const openSettings = () => {
+        if (!settingsDialog || !settingsForm) return;
+        const limits = data.systemConfig.limits || {};
+        settingsForm.elements.title.value = data.systemConfig.title || '';
+        settingsForm.elements.minActiveMetrics.max = String(data.metrics.length);
+        settingLimitNames.forEach((name) => {
+          settingsForm.elements[name].value = limits[name] ?? '';
+        });
+        if (settingsError) {
+          settingsError.hidden = true;
+          settingsError.textContent = '';
+        }
+        closeAppMenu();
+        document.getElementById('settingsButton')?.setAttribute('aria-expanded', 'true');
+        settingsDialog.showModal();
+        settingsForm.elements.title.focus();
+      };
+
+      document.getElementById('settingsButton')?.addEventListener('click', openSettings);
+      document.getElementById('settingsClose')?.addEventListener('click', () => settingsDialog?.close());
+      document.getElementById('settingsCancel')?.addEventListener('click', () => settingsDialog?.close());
+      settingsDialog?.addEventListener('close', () => {
+        document.getElementById('settingsButton')?.setAttribute('aria-expanded', 'false');
+      });
+      settingsDialog?.addEventListener('click', (event) => {
+        if (event.target === settingsDialog) settingsDialog.close();
+      });
+      settingsForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!settingsForm.reportValidity()) return;
+
+        const formData = new FormData(settingsForm);
+        const nextLimits = Object.fromEntries(settingLimitNames.map((name) => [name, Number(formData.get(name))]));
+        const title = String(formData.get('title') || '').trim();
+        let errorMessage = '';
+
+        if (!title) errorMessage = '請輸入圖表標題。';
+        else if (nextLimits.minActiveMetrics > data.metrics.length) errorMessage = `最少啟用主指標不可超過目前的 ${data.metrics.length} 個指標。`;
+        else if (nextLimits.minActiveMetrics > state.enabledMetrics.length) errorMessage = '目前啟用的主指標數少於設定的最小值，請先啟用足夠的主指標。';
+        else if (nextLimits.scoreMin >= nextLimits.scoreMax) errorMessage = '分數上限必須大於分數下限。';
+        else if (nextLimits.scoreStep > nextLimits.scoreMax - nextLimits.scoreMin) errorMessage = '分數調整步進不可大於分數範圍。';
+        else if (nextLimits.classHeightMin >= nextLimits.classHeightMax) errorMessage = '階位高度上限必須大於下限。';
+        else if (nextLimits.classHeightStep > nextLimits.classHeightMax - nextLimits.classHeightMin) errorMessage = '高度調整步進不可大於高度範圍。';
+
+        if (errorMessage) {
+          settingsError.textContent = errorMessage;
+          settingsError.hidden = false;
+          return;
+        }
+
+        data.systemConfig = {
+          ...data.systemConfig,
+          title,
+          limits: { ...data.systemConfig.limits, ...nextLimits }
+        };
+        if (state.activeProfiles.length > nextLimits.maxSelectedProfiles) {
+          state.activeProfiles = state.activeProfiles.slice(0, nextLimits.maxSelectedProfiles);
+        }
+        applyChartTitle(data);
+        const workspaceWithSettings = loadRadarWorkspace();
+        workspaceWithSettings.systemConfig = structuredClone(data.systemConfig);
+        saveRadarData(workspaceWithSettings);
+        settingsDialog.close();
+        handleStateChange();
       });
 
       // Initial render

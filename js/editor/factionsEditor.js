@@ -62,7 +62,7 @@ export function renderFactionsEditor(data,state,handlers) {
             renderBranchManagement(faction,state,handlers,content);
             break;
         case 'classes':
-            renderClassManagement(faction, state, handlers, content);
+            renderClassManagement(faction, state, handlers, content, data.systemConfig?.limits);
             break;
     }
     editorBody.append(selectorRow,tabs,content);
@@ -238,7 +238,7 @@ function renderBranchDetail(branch,handlers,content){
     content.appendChild(detail);
 }
 
-function renderClassManagement(faction, state, handlers, content) {
+function renderClassManagement(faction, state, handlers, content, limits = {}) {
     const classes = faction.definition.classes || [];
     if (!state.activeClassId) {
         renderEntityListView(content, {
@@ -285,8 +285,13 @@ function renderClassManagement(faction, state, handlers, content) {
             },
             {
                 label: 'Height',
-                value: classItem.height ?? 1,
-                options: { type: 'number', min: 1, max: 12, step: 1 },
+                value: classItem.height ?? limits.classHeightMin ?? 1,
+                options: {
+                    type: 'number',
+                    min: limits.classHeightMin ?? 1,
+                    max: limits.classHeightMax ?? 12,
+                    step: limits.classHeightStep ?? 1
+                },
                 onInput: (val) => {
                     const parsed = Number(val);
                     if (Number.isFinite(parsed)) {

@@ -54,6 +54,9 @@
             <button id="exportPDFButton" type="button">
               匯出（PDF）
             </button>
+            <button id="settingsButton" type="button" aria-haspopup="dialog">
+              設定
+            </button>
           </div>
           <input type="file" id="importFile" accept=".json" hidden>
         </div>
@@ -110,6 +113,65 @@
           </div>
         </aside>
       </div>
+
+      <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+        <form id="settingsForm" class="settings-form">
+          <div class="settings-dialog-header">
+            <div>
+              <h2 id="settingsTitle">系統設定</h2>
+              <p>調整圖表標題與系統限制。</p>
+            </div>
+            <button class="settings-close" id="settingsClose" type="button" aria-label="關閉設定">×</button>
+          </div>
+
+          <label class="settings-field settings-title-field" for="settingsTitleInput">
+            <span>圖表標題</span>
+            <input id="settingsTitleInput" name="title" type="text" maxlength="100" required>
+          </label>
+
+          <fieldset class="settings-limits">
+            <legend>系統限制</legend>
+            <label class="settings-field" for="setting-maxSelectedProfiles">
+              <span>最多比較項目</span>
+              <input id="setting-maxSelectedProfiles" name="maxSelectedProfiles" type="number" min="1" max="3" step="1" required>
+            </label>
+            <label class="settings-field" for="setting-minActiveMetrics">
+              <span>最少啟用主指標</span>
+              <input id="setting-minActiveMetrics" name="minActiveMetrics" type="number" min="3" step="1" required>
+            </label>
+            <label class="settings-field" for="setting-scoreMin">
+              <span>分數下限</span>
+              <input id="setting-scoreMin" name="scoreMin" type="number" step="any" required>
+            </label>
+            <label class="settings-field" for="setting-scoreMax">
+              <span>分數上限</span>
+              <input id="setting-scoreMax" name="scoreMax" type="number" step="any" required>
+            </label>
+            <label class="settings-field" for="setting-scoreStep">
+              <span>分數調整步進</span>
+              <input id="setting-scoreStep" name="scoreStep" type="number" min="0.01" step="any" required>
+            </label>
+            <label class="settings-field" for="setting-classHeightMin">
+              <span>階位高度下限</span>
+              <input id="setting-classHeightMin" name="classHeightMin" type="number" step="any" required>
+            </label>
+            <label class="settings-field" for="setting-classHeightMax">
+              <span>階位高度上限</span>
+              <input id="setting-classHeightMax" name="classHeightMax" type="number" step="any" required>
+            </label>
+            <label class="settings-field" for="setting-classHeightStep">
+              <span>高度調整步進</span>
+              <input id="setting-classHeightStep" name="classHeightStep" type="number" min="0.01" step="any" required>
+            </label>
+          </fieldset>
+
+          <p class="settings-error" id="settingsError" role="alert" hidden></p>
+          <div class="settings-actions">
+            <button class="settings-cancel" id="settingsCancel" type="button">取消</button>
+            <button class="settings-save" type="submit">儲存設定</button>
+          </div>
+        </form>
+      </dialog>
 
       <div class="tactical-panel" id="tacticalBanner">
         <div>詳情：懸停或使用鍵盤選取圖表節點以查看指標說明。</div>
